@@ -1,0 +1,4 @@
+# Generated: the API writes openapi.json, openapi-typescript writes schema.d.ts, TanStack Router writes the route tree.
+src/api/openapi.json
+src/api/schema.d.ts
+src/routeTree.gen.ts
