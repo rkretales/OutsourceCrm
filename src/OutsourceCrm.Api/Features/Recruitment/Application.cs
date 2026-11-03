@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Persistence;
 
@@ -38,6 +39,9 @@ public sealed class Application : ICompanyOwned, IClientOwned
     public string? Reason { get; private set; }
 
     public DateTimeOffset? ClientApprovedAt { get; private set; }
+
+    /// <summary>When the client declined the candidate. A flag of its own, so no internal reason text can make an application visible to the client.</summary>
+    public DateTimeOffset? ClientDeclinedAt { get; private set; }
     public DateTimeOffset StageChangedAt { get; private set; }
     public int Version { get; private set; }
 
@@ -46,9 +50,13 @@ public sealed class Application : ICompanyOwned, IClientOwned
     /// <summary>At Offer or Hired: a candidate can hold only one such application at a time.</summary>
     public bool IsCommitted => Stage is ApplicationStage.Offer or ApplicationStage.Hired;
 
-    /// <summary>The client sees the candidate from SubmittedToClient on.</summary>
-    public bool IsVisibleToClient => Stage >= ApplicationStage.SubmittedToClient && Stage <= ApplicationStage.Hired
-        || Reason == DeclinedByClient;
+    /// <summary>
+    /// What the client sees: applications submitted to them (from SubmittedToClient to Hired) and the ones they declined.
+    /// Never an application before SubmittedToClient (SPEC §4).
+    /// </summary>
+    public static readonly Expression<Func<Application, bool>> VisibleToClient = a =>
+        a.Stage == ApplicationStage.SubmittedToClient || a.Stage == ApplicationStage.ClientInterview
+        || a.Stage == ApplicationStage.Offer || a.Stage == ApplicationStage.Hired || a.ClientDeclinedAt != null;
 
     private Application() { }
 
@@ -82,14 +90,16 @@ public sealed class Application : ICompanyOwned, IClientOwned
 
         if (stage == ApplicationStage.Offer)
         {
+            if (request.Status != HeadcountRequestStatus.Open)
+            {
+                throw new DomainException(request.Status == HeadcountRequestStatus.AwaitingContract
+                    ? "The request has no rate yet. Add the role to the client's contract before making an offer."
+                    : $"The request is {request.Status.ToString().ToLowerInvariant()}, so no more offers can be made on it.");
+            }
+
             if (ClientApprovedAt is null)
             {
                 throw new DomainException("The client has to approve the candidate before an offer.");
-            }
-
-            if (request.RateLineId is null)
-            {
-                throw new DomainException("The request has no rate yet. Add the role to the client's contract before making an offer.");
             }
         }
 
@@ -118,6 +128,7 @@ public sealed class Application : ICompanyOwned, IClientOwned
         }
 
         Close(ApplicationStage.Rejected, DeclinedByClient, now);
+        ClientDeclinedAt = now;
     }
 
     public void Reject(string reason, DateTimeOffset now) => Close(ApplicationStage.Rejected, reason, now);

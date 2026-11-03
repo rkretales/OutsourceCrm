@@ -11,9 +11,9 @@ import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { useMe } from '@/features/auth/session'
-import { teamOptionsQuery } from '@/features/clients/api'
+import { clientOptionsQuery, teamOptionsQuery } from '@/features/clients/api'
 import { isoDatePattern } from '@/lib/format'
-import { dealClientsQuery, useOpenDeal } from './api'
+import { useOpenDeal } from './api'
 
 const schema = z.object({
   clientId: z.string().min(1, 'Choose a client or prospect.'),
@@ -39,7 +39,7 @@ const fields = ['clientId', 'title', 'seats', 'roleTitle', 'monthlyRate', 'expec
  */
 export function DealDialog({ onClose }: { onClose: () => void }) {
   const { company } = useMe()
-  const { data: clients = [] } = useQuery(dealClientsQuery)
+  const { data: clients = [] } = useQuery(clientOptionsQuery)
   const { data: people = [] } = useQuery(teamOptionsQuery)
   const open = useOpenDeal()
   const navigate = useNavigate()

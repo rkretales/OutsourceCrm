@@ -1950,7 +1950,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AddedCandidate"
+                  "$ref": "#/components/schemas/AddCandidateResponse"
                 }
               }
             }
@@ -2181,6 +2181,18 @@
           }
         }
       },
+      "AddCandidateResponse": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "AddContactRequest": {
         "required": [
           "name"
@@ -2215,18 +2227,6 @@
           "isPrimary": {
             "type": "boolean",
             "default": false
-          }
-        }
-      },
-      "AddedCandidate": {
-        "required": [
-          "id"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
           }
         }
       },

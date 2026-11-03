@@ -25,6 +25,7 @@ internal static class FeatureRegistration
         // Contracts renew before renewal deals are looked for, so a renewed contract is judged by its new end date.
         builder.Services.AddScoped<IHourlyJob, ContractRenewals>();
         builder.Services.AddScoped<IHourlyJob, RenewalDeals>();
+        builder.Services.AddScoped<IHourlyJob, OpenAwaitingRequests>();
         builder.Services.AddHostedService<HourlyJobs>();
 
         builder.Services.Configure<DemoOptions>(builder.Configuration.GetSection(DemoOptions.Section));

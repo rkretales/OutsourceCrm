@@ -24,7 +24,7 @@ Conventions:
 - A record that belongs to another company, or is outside the user's data scope, returns **404**, never 403, so its existence is not leaked. A missing permission returns **403**.
 - IDs are UUID v7. Money is `numeric(18,2)` in the company's currency. Timestamps are stored in UTC, and calendar periods use the company's time zone.
 - Time comes from `TimeProvider` everywhere, so tests control the clock.
-- Lists of business records (clients, deals, candidates, staff, timesheets, invoices, requests) page with `?page=&pageSize=` (default 25, maximum 100) and return `{ items, page, pageSize, total }`. Bounded admin lists (users, roles, the permission catalogue) return plain arrays.
+- Lists of business records (clients, deals, candidates, staff, timesheets, invoices, requests) page with `?page=&pageSize=` (default 25, maximum 100) and return `{ items, page, pageSize, total }`. Bounded lists (users, roles, the permission catalogue, a client's contacts, a request's applications, renewals due) return plain arrays.
 - Every endpoint is under `/api`. Portal endpoints are under `/api/portal` and accept portal users only. Session endpoints (`auth/*`, `me`, invitation acceptance) accept anyone they apply to. Every other endpoint accepts internal users only, enforced by a policy on the route group as well as by permissions.
 
 ## 3. Tenancy and access
@@ -104,7 +104,11 @@ Portal permissions: `portal.team.view`, `portal.timesheets.approve`, `portal.inv
   - A candidate can be at Offer or Hired on only one open application at a time.
   - Candidate emails are unique per company.
 - **Hiring** creates a staff member (or reuses the bench staff member linked to the candidate) and a **Pending** deployment on the request's rate line, starting on the agreed start date.
-- **No-show:** cancelling a Pending deployment moves its application to Withdrawn ("No-show") and reopens the position.
+- **No-show:** cancelling a Pending deployment (on or before its start date) moves its application to Withdrawn ("No-show") and reopens the position.
+- An offer needs an *Open* request, so none is made on a request awaiting a contract, filled or cancelled. A hire's start date must be covered by the request's rate line and an active contract.
+- A request awaiting a contract opens as soon as a matching rate line is added, or, for a rate or contract that starts later, on the day it starts (an hourly job).
+- A request with a hire who has not started cannot be cancelled; cancel that deployment first.
+- A client decline is recorded as such, not inferred from the reason text, so an internal rejection is never shown to the client.
 - A **replacement** request links to a deployment that is ending and does not add seats.
 
 ### Deployments and bench

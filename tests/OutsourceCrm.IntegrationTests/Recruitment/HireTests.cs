@@ -79,6 +79,27 @@ public sealed class HireTests(ApiFactory api)
             .ShouldBeProblemAsync(HttpStatusCode.BadRequest);
     }
 
+    [Fact]
+    public async Task A_start_date_the_client_rate_does_not_cover_is_refused()
+    {
+        var hiring = await HiringAsync(positions: 1);
+        var application = await hiring.OfferAsync(await hiring.AddCandidateAsync("Maya Lindqvist"), hiring.Request);
+
+        var response = await hiring.Admin.PostAsync($"/api/applications/{application}/hire", new { startDate = Today.AddYears(2) });
+
+        (await response.ShouldBeProblemAsync(HttpStatusCode.BadRequest)).GetProperty("errors").TryGetProperty("startDate", out _).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task A_request_with_a_hire_waiting_to_start_cannot_be_cancelled()
+    {
+        var hiring = await HiringAsync(positions: 2);
+        var application = await hiring.OfferAsync(await hiring.AddCandidateAsync("Maya Lindqvist"), hiring.Request);
+        await hiring.Admin.PostAsync($"/api/applications/{application}/hire", new { startDate = Today.AddDays(7) });
+
+        await (await hiring.Admin.PostAsync($"/api/headcount-requests/{hiring.Request}/cancel", new { })).ShouldBeProblemAsync(HttpStatusCode.BadRequest);
+    }
+
     private static async Task<JsonElement> RequestAsync(Hiring hiring) =>
         await (await hiring.Admin.GetAsync($"/api/headcount-requests/{hiring.Request}")).ShouldBeJsonAsync();
 

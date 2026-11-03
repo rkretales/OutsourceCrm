@@ -27,6 +27,7 @@ internal sealed class DeploymentConfiguration : IEntityTypeConfiguration<Deploym
     {
         builder.Property(d => d.Status).HasConversion<string>().HasMaxLength(16);
         builder.Property(d => d.Version).IsConcurrencyToken();
+        builder.Ignore(d => d.IsCurrent);
         builder.HasOne<StaffMember>().WithMany().HasForeignKey(d => d.StaffMemberId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Client>().WithMany().HasForeignKey(d => d.ClientId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<RateLine>().WithMany().HasForeignKey(d => d.RateLineId).OnDelete(DeleteBehavior.Restrict);

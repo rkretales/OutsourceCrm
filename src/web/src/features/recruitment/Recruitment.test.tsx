@@ -118,8 +118,8 @@ test('an existing candidate can be put forward for the request', async () => {
 
   await user.click(await screen.findByRole('button', { name: 'Add candidate' }))
   const dialog = await screen.findByRole('dialog', { name: 'Add candidate' })
-  await user.click(within(dialog).getByRole('button', { name: /Candidate/ }))
-  await user.click(await screen.findByRole('option', { name: /Ana Costa/ }))
+  await user.type(within(dialog).getByRole('searchbox', { name: 'Find a candidate' }), 'ana')
+  await user.click(await within(dialog).findByRole('radio', { name: /Ana Costa/ }))
   await user.click(within(dialog).getByRole('button', { name: 'Add to request' }))
 
   await waitFor(() => expect(sent).toContainEqual({ url: '/api/headcount-requests/h1/applications', body: { candidateId: 'k3' } }))
@@ -155,4 +155,15 @@ test('people who can only view recruitment see no actions', async () => {
   await screen.findByRole('row', { name: /Maya Lindqvist/ })
   expect(screen.queryByRole('button', { name: 'Add candidate' })).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /Move/ })).not.toBeInTheDocument()
+})
+
+test('an offer is unavailable until the client approves, and says so', async () => {
+  recruitmentApi()
+  const user = userEvent.setup()
+  render(<App initialPath="/recruitment/requests/h1" />)
+
+  const row = await screen.findByRole('row', { name: /Maya Lindqvist/ })
+  await user.click(within(row).getByRole('button', { name: 'Move Maya Lindqvist' }))
+
+  expect(await screen.findByRole('menuitem', { name: 'Offer (needs client approval)' })).toHaveAttribute('aria-disabled', 'true')
 })

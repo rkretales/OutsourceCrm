@@ -70,12 +70,6 @@ export const candidatesQuery = (page: number, search: string) =>
     placeholderData: keepPreviousData,
   })
 
-/** Candidates to pick from when putting one forward; the largest page the API serves. */
-export const candidateOptionsQuery = queryOptions({
-  queryKey: ['candidates', 'options'],
-  queryFn: async () => (await api.GET('/api/candidates', { params: { query: { pageSize: 100 } } })).data!.items,
-})
-
 function useInvalidateRecruitment() {
   const queryClient = useQueryClient()
   return () =>

@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Persistence;
 
@@ -32,6 +33,9 @@ public sealed class Deployment : ICompanyOwned, IClientOwned
     /// <summary>Pending or Active: the staff member is committed to this client.</summary>
     public bool IsCurrent => Status is DeploymentStatus.Pending or DeploymentStatus.Active;
 
+    /// <summary><see cref="IsCurrent"/> as a query filter. The unique index on current deployments spells the same rule in SQL.</summary>
+    public static readonly Expression<Func<Deployment, bool>> Current = d => d.Status == DeploymentStatus.Pending || d.Status == DeploymentStatus.Active;
+
     private Deployment() { }
 
     public static Deployment Plan(
@@ -56,10 +60,10 @@ public sealed class Deployment : ICompanyOwned, IClientOwned
         };
     }
 
-    /// <summary>Calls off a deployment that has not started, such as a hire who never turned up.</summary>
-    public void Cancel()
+    /// <summary>Calls off a deployment that has not started, such as a hire who never turned up on their first day.</summary>
+    public void Cancel(DateOnly today)
     {
-        if (Status != DeploymentStatus.Pending)
+        if (Status != DeploymentStatus.Pending || today > StartDate)
         {
             throw new DomainException("Only a deployment that has not started can be cancelled. End an active one instead.");
         }

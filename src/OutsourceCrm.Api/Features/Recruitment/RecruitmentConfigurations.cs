@@ -23,6 +23,7 @@ internal sealed class ApplicationConfiguration : IEntityTypeConfiguration<Applic
     {
         builder.Property(a => a.Stage).HasConversion<string>().HasMaxLength(20);
         builder.Property(a => a.Reason).HasMaxLength(500);
+        builder.Ignore(a => a.IsOpen);
         builder.Property(a => a.Version).IsConcurrencyToken();
         builder.HasOne<Client>().WithMany().HasForeignKey(a => a.ClientId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<HeadcountRequest>().WithMany().HasForeignKey(a => a.HeadcountRequestId).OnDelete(DeleteBehavior.Restrict);

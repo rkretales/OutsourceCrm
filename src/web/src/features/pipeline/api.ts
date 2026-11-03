@@ -43,12 +43,6 @@ export const dealQuery = (id: string) =>
     queryFn: async () => (await api.GET('/api/deals/{id}', { params: { path: { id } } })).data!,
   })
 
-/** Clients a deal can be for. A company's clients and prospects fit in one page of the API's largest size. */
-export const dealClientsQuery = queryOptions({
-  queryKey: ['clients', 'deal-options'],
-  queryFn: async () => (await api.GET('/api/clients', { params: { query: { pageSize: 100 } } })).data!.items,
-})
-
 export function useOpenDeal() {
   const queryClient = useQueryClient()
   return useMutation({

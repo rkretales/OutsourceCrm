@@ -162,7 +162,11 @@ public sealed partial class DemoSeeder(
             db.HeadcountRequests.Add(request);
             foreach (var step in demo.Applications)
             {
-                db.Applications.Add(Advance(Application.Start(request, candidates[step.Candidate].Id, now), request, step, now));
+                // A demo started long ago may have contracts that have since ended; skip the offer rather than fail to start.
+                var reachable = request.Status == HeadcountRequestStatus.Open || step.Stage != ApplicationStage.Offer
+                    ? step
+                    : step with { Stage = ApplicationStage.ClientInterview };
+                db.Applications.Add(Advance(Application.Start(request, candidates[step.Candidate].Id, now), request, reachable, now));
             }
         }
 

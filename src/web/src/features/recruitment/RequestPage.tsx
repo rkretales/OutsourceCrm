@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { Form } from 'react-aria-components'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { FormSelect, FormTextField } from '@/components/form/fields'
+import { FormTextField } from '@/components/form/fields'
 import { applyServerErrors } from '@/components/form/serverErrors'
 import { ActionMenu } from '@/components/ui/ActionMenu'
 import { Alert } from '@/components/ui/Alert'
@@ -13,11 +13,14 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { ConfirmDialog, Dialog } from '@/components/ui/Dialog'
+import { RadioGroup } from '@/components/ui/RadioGroup'
+import { SearchField } from '@/components/ui/SearchField'
 import { useCan } from '@/features/auth/permissions'
 import { formatDate, isoDatePattern } from '@/lib/format'
+import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import {
   applicationsQuery,
-  candidateOptionsQuery,
+  candidatesQuery,
   forwardStages,
   requestQuery,
   requestStatusLabel,
@@ -67,7 +70,7 @@ export function RequestPage({ requestId }: { requestId: string }) {
       ),
     },
     { header: 'Updated', cell: (a) => formatDate(a.stageChangedAt.slice(0, 10)) },
-    ...(canManage
+    ...(canManage && isLive
       ? [
           {
             header: 'Actions',
@@ -76,6 +79,7 @@ export function RequestPage({ requestId }: { requestId: string }) {
             cell: (a: Application) => (
               <ApplicationActions
                 application={a}
+                requestOpen={request.status === 'Open'}
                 onHire={setHiring}
                 onClose={setClosing}
                 onMove={(stage) => move.mutate({ id: a.id, stage })}
@@ -112,6 +116,7 @@ export function RequestPage({ requestId }: { requestId: string }) {
         {request.status === 'AwaitingContract' && 'No offer can be made until the client’s contract has a rate for this role.'}
       </p>
       {move.error && <Alert>{move.error.message}</Alert>}
+      {cancel.error && <Alert>{cancel.error.message}</Alert>}
       <DataTable
         label="Candidates"
         columns={columns}
@@ -121,7 +126,13 @@ export function RequestPage({ requestId }: { requestId: string }) {
         empty="No candidates yet."
       />
 
-      {adding && <AddCandidateDialog requestId={requestId} onClose={() => setAdding(false)} />}
+      {adding && (
+        <AddCandidateDialog
+          requestId={requestId}
+          appliedIds={(applications ?? []).map((a) => a.candidateId)}
+          onClose={() => setAdding(false)}
+        />
+      )}
       {hiring && <HireDialog application={hiring} onClose={() => setHiring(null)} />}
       {closing && <CloseDialog closing={closing} onClose={() => setClosing(null)} />}
       <ConfirmDialog
@@ -140,11 +151,14 @@ export function RequestPage({ requestId }: { requestId: string }) {
 
 function ApplicationActions({
   application,
+  requestOpen,
   onHire,
   onClose,
   onMove,
 }: {
   application: Application
+  /** Offers and hires need an open request: not one awaiting a contract, filled or cancelled. */
+  requestOpen: boolean
   onHire: (a: Application) => void
   onClose: (c: Closing) => void
   onMove: (stage: Application['stage']) => void
@@ -154,7 +168,7 @@ function ApplicationActions({
   const later = forwardStages.slice(current + 1)
   return (
     <span className="flex justify-end gap-1">
-      {application.stage === 'Offer' && (
+      {application.stage === 'Offer' && requestOpen && (
         <Button size="sm" variant="primary" aria-label={`Hire ${application.candidateName}`} onPress={() => onHire(application)}>
           Hire
         </Button>
@@ -165,9 +179,8 @@ function ApplicationActions({
         items={[
           ...later.map((stage) => ({
             id: stage,
-            label: stageLabel[stage],
-            // An offer waits for the client's approval.
-            isDisabled: stage === 'Offer' && !application.clientApproved,
+            label: stage === 'Offer' ? offerLabel(application, requestOpen) : stageLabel[stage],
+            isDisabled: stage === 'Offer' && (!application.clientApproved || !requestOpen),
           })),
           { id: 'reject', label: 'Reject…', separated: true },
           { id: 'withdraw', label: 'Withdraw…' },
@@ -180,27 +193,33 @@ function ApplicationActions({
   )
 }
 
-const addSchema = z.object({ candidateId: z.string().min(1, 'Choose a candidate.') })
-
-function AddCandidateDialog({ requestId, onClose }: { requestId: string; onClose: () => void }) {
-  const { data: candidates = [] } = useQuery(candidateOptionsQuery)
+/** Finds a candidate by name or email, on the server, leaving out anyone already on this request. */
+function AddCandidateDialog({ requestId, appliedIds, onClose }: { requestId: string; appliedIds: string[]; onClose: () => void }) {
+  const [text, setText] = useState('')
+  const search = useDebouncedValue(text)
+  const { data, isFetching } = useQuery({ ...candidatesQuery(1, search), enabled: search.trim().length > 0 })
   const apply = useApply(requestId)
+  const [chosen, setChosen] = useState<string | null>(null)
   const [failure, setFailure] = useState<string | null>(null)
-  const { control, handleSubmit, setError } = useForm({ resolver: zodResolver(addSchema), defaultValues: { candidateId: '' } })
+  const matches = (data?.items ?? []).filter((c) => !appliedIds.includes(c.id))
 
-  const submit = handleSubmit(async ({ candidateId }) => {
+  const submit = async () => {
+    if (!chosen) {
+      setFailure('Choose a candidate.')
+      return
+    }
     setFailure(null)
     try {
-      await apply.mutateAsync(candidateId)
+      await apply.mutateAsync(chosen)
       onClose()
     } catch (error) {
-      setFailure(applyServerErrors(error, ['candidateId'], setError) || null)
+      setFailure(error instanceof Error ? error.message : 'Something went wrong. Try again.')
     }
-  })
+  }
 
   return (
     <Dialog title="Add candidate" isOpen onOpenChange={(open) => !open && onClose()}>
-      <Form onSubmit={submit} validationBehavior="aria" className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4">
         <p className="text-sm text-muted">
           Put an existing candidate forward. To add someone new, use{' '}
           <Link to="/recruitment/candidates" className="text-accent underline">
@@ -209,20 +228,27 @@ function AddCandidateDialog({ requestId, onClose }: { requestId: string; onClose
           .
         </p>
         {failure && <Alert>{failure}</Alert>}
-        <FormSelect
-          control={control}
-          name="candidateId"
-          label="Candidate"
-          isRequired
-          options={candidates.map((c) => ({ value: c.id, label: `${c.fullName} (${c.email})` }))}
-        />
+        <SearchField label="Find a candidate" value={text} onChange={setText} />
+        {search.trim() &&
+          (isFetching && !data ? (
+            <p className="text-sm text-muted">Searching…</p>
+          ) : matches.length === 0 ? (
+            <p className="text-sm text-muted">No candidates match, or they are already on this request.</p>
+          ) : (
+            <RadioGroup
+              label="Candidate"
+              value={chosen}
+              onChange={setChosen}
+              options={matches.map((c) => ({ value: c.id, label: c.fullName, description: c.headline ?? c.email }))}
+            />
+          ))}
         <div className="flex justify-end gap-2">
           <Button onPress={onClose}>Cancel</Button>
-          <Button type="submit" variant="primary" isDisabled={apply.isPending}>
+          <Button variant="primary" onPress={submit} isDisabled={apply.isPending}>
             Add to request
           </Button>
         </div>
-      </Form>
+      </div>
     </Dialog>
   )
 }
@@ -299,4 +325,11 @@ function CloseDialog({ closing, onClose }: { closing: Closing; onClose: () => vo
       </Form>
     </Dialog>
   )
+}
+
+/** A disabled menu item cannot show a tooltip to everyone, so the reason is part of its label. */
+function offerLabel(application: Application, requestOpen: boolean) {
+  if (!requestOpen) return 'Offer (request not open)'
+  if (!application.clientApproved) return 'Offer (needs client approval)'
+  return 'Offer'
 }

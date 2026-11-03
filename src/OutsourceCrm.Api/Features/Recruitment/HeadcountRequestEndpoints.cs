@@ -31,7 +31,7 @@ internal static class HeadcountRequestEndpoints
         Guid Id, Guid ClientId, string ClientName, string RoleTitle, int Positions, int Hires, HeadcountRequestStatus Status,
         Guid? RateLineId, Guid? DealId, DateTimeOffset CreatedAt);
 
-    /// <summary>Live requests first (awaiting a contract, then open), newest first within each.</summary>
+    /// <summary>Open requests first, then those awaiting a contract, then the rest; newest first within each.</summary>
     private static async Task<Paged<HeadcountRequestResponse>> ListRequests(
         [AsParameters] PageRequest page, HeadcountRequestStatus? status, Guid? clientId, CrmDbContext db, CancellationToken ct)
     {

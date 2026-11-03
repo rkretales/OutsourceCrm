@@ -26,6 +26,12 @@ export const clientQuery = (id: string) =>
     queryFn: async () => (await api.GET('/api/clients/{id}', { params: { path: { id } } })).data!,
   })
 
+/** Clients to pick from in a form (a deal, a headcount request): the API's largest page, which covers a company's client list. */
+export const clientOptionsQuery = queryOptions({
+  queryKey: ['clients', 'options'],
+  queryFn: async () => (await api.GET('/api/clients', { params: { query: { pageSize: 100 } } })).data!.items,
+})
+
 export const teamOptionsQuery = queryOptions({
   queryKey: ['clients', 'team-options'],
   queryFn: async () => (await api.GET('/api/clients/team-options')).data ?? [],

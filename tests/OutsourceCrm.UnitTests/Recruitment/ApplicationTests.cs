@@ -139,4 +139,30 @@ public sealed class ApplicationTests
 
         Should.Throw<DomainException>(() => Application.Start(request, Guid.CreateVersion7(), Now));
     }
+
+    [Fact]
+    public void Only_a_client_decline_shows_a_rejected_application_to_the_client()
+    {
+        var request = OpenRequest();
+        var rejected = Sourced(request);
+        rejected.Reject(Application.DeclinedByClient, Now);
+        var declined = Sourced(request);
+        declined.MoveTo(ApplicationStage.SubmittedToClient, request, Now);
+        declined.DeclineByClient(Now);
+
+        var visible = Application.VisibleToClient.Compile();
+        (visible(rejected), visible(declined)).ShouldBe((false, true));
+    }
+
+    [Fact]
+    public void No_offer_is_made_on_a_filled_request()
+    {
+        var request = OpenRequest(positions: 1);
+        var application = Sourced(request);
+        application.MoveTo(ApplicationStage.SubmittedToClient, request, Now);
+        application.ApproveByClient(Now);
+        request.RecordHire();
+
+        Should.Throw<DomainException>(() => application.MoveTo(ApplicationStage.Offer, request, Now));
+    }
 }

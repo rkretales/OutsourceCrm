@@ -710,6 +710,10 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("client_approved_at");
 
+                    b.Property<DateTimeOffset?>("ClientDeclinedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("client_declined_at");
+
                     b.Property<Guid>("ClientId")
                         .HasColumnType("uuid")
                         .HasColumnName("client_id");

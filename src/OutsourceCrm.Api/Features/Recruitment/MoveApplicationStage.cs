@@ -32,7 +32,7 @@ internal static class MoveApplicationStage
                 .AnyAsync(a => a.CandidateId == application.CandidateId && a.Id != id && a.Stage == ApplicationStage.Offer, ct);
             var staffId = await db.StaffMembers.Where(s => s.CandidateId == application.CandidateId).Select(s => (Guid?)s.Id).SingleOrDefaultAsync(ct);
             var deployed = staffId is not null && await db.Deployments.IgnoreQueryFilters([CrmDbContext.ClientFilter])
-                .AnyAsync(d => d.StaffMemberId == staffId && (d.Status == DeploymentStatus.Pending || d.Status == DeploymentStatus.Active), ct);
+                .Where(Deployment.Current).AnyAsync(d => d.StaffMemberId == staffId, ct);
             if (offeredElsewhere || deployed)
             {
                 throw new DomainException("This candidate already holds an offer, or is placed with a client, on another request.");

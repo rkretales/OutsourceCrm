@@ -51,11 +51,12 @@ export function PortalCandidatesPage() {
               size="sm"
               variant="primary"
               aria-label={`Approve ${c.candidateName}`}
+              isDisabled={decide.isPending}
               onPress={() => decide.mutate({ id: c.applicationId, decision: 'approve' })}
             >
               Approve
             </Button>
-            <Button size="sm" aria-label={`Decline ${c.candidateName}`} onPress={() => setDeclining(c)}>
+            <Button size="sm" aria-label={`Decline ${c.candidateName}`} isDisabled={decide.isPending} onPress={() => setDeclining(c)}>
               Decline
             </Button>
           </span>

@@ -15,7 +15,7 @@ import { Dialog } from '@/components/ui/Dialog'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Pagination } from '@/components/ui/Pagination'
 import { useCan } from '@/features/auth/permissions'
-import { dealClientsQuery } from '@/features/pipeline/api'
+import { clientOptionsQuery } from '@/features/clients/api'
 import { formatDate } from '@/lib/format'
 import { requestStatusLabel, requestStatusTone, requestsQuery, useRaiseRequest, type HeadcountRequest } from './api'
 
@@ -81,7 +81,7 @@ const schema = z.object({
 })
 
 function NewRequestDialog({ onClose }: { onClose: () => void }) {
-  const { data: clients = [] } = useQuery(dealClientsQuery)
+  const { data: clients = [] } = useQuery(clientOptionsQuery)
   const raise = useRaiseRequest()
   const navigate = useNavigate()
   const [failure, setFailure] = useState<string | null>(null)

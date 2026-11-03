@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
+using OutsourceCrm.Api.Features.Staff;
+using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Persistence;
 
 namespace OutsourceCrm.Api.Features.Recruitment;
@@ -15,9 +17,14 @@ internal static class CancelHeadcountRequest
             return TypedResults.NotFound();
         }
 
+        if (await db.Deployments.AnyAsync(d => d.HeadcountRequestId == id && d.Status == DeploymentStatus.Pending, ct))
+        {
+            throw new DomainException("Someone hired on this request has not started yet. Cancel their deployment first.");
+        }
+
         request.Cancel();
-        var open = await db.Applications.Where(a => a.HeadcountRequestId == id).ToListAsync(ct);
-        foreach (var application in open.Where(a => a.IsOpen))
+        var applications = await db.Applications.Where(a => a.HeadcountRequestId == id).ToListAsync(ct);
+        foreach (var application in applications.Where(a => a.IsOpen))
         {
             application.Withdraw(Application.RequestCancelled, clock.GetUtcNow());
         }

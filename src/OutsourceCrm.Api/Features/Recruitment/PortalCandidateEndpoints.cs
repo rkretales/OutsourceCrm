@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using OutsourceCrm.Api.Features.Access;
@@ -27,17 +26,14 @@ internal static class PortalCandidateEndpoints
         Guid ApplicationId, Guid HeadcountRequestId, string RoleTitle, string CandidateName, string? CandidateHeadline,
         ApplicationStage Stage, bool ClientApproved, string? Reason, DateTimeOffset StageChangedAt);
 
-    private static readonly Expression<Func<Application, bool>> SubmittedToClient = a =>
-        a.Stage == ApplicationStage.SubmittedToClient || a.Stage == ApplicationStage.ClientInterview
-        || a.Stage == ApplicationStage.Offer || a.Stage == ApplicationStage.Hired || a.Reason == Application.DeclinedByClient;
-
     private static async Task<Paged<PortalCandidate>> ListSubmitted([AsParameters] PageRequest page, CrmDbContext db, CancellationToken ct) =>
         await db.Applications
-            .Where(SubmittedToClient)
+            .Where(Application.VisibleToClient)
             .OrderByDescending(a => a.StageChangedAt).ThenBy(a => a.Id)
-            .Join(db.Candidates, a => a.CandidateId, c => c.Id, (a, c) => new { a, c })
-            .Join(db.HeadcountRequests, x => x.a.HeadcountRequestId, r => r.Id, (x, r) => new PortalCandidate(
-                x.a.Id, r.Id, r.RoleTitle, x.c.FullName, x.c.Headline, x.a.Stage, x.a.ClientApprovedAt != null, x.a.Reason, x.a.StageChangedAt))
+            .Join(db.Candidates, a => a.CandidateId, c => c.Id, (application, candidate) => new { application, candidate })
+            .Join(db.HeadcountRequests, x => x.application.HeadcountRequestId, r => r.Id, (x, request) => new PortalCandidate(
+                x.application.Id, request.Id, request.RoleTitle, x.candidate.FullName, x.candidate.Headline, x.application.Stage,
+                x.application.ClientApprovedAt != null, x.application.Reason, x.application.StageChangedAt))
             .ToPagedAsync(page, ct);
 
     private static Task<Results<NoContent, NotFound>> Approve(Guid id, CrmDbContext db, TimeProvider clock, CancellationToken ct) =>
@@ -48,7 +44,7 @@ internal static class PortalCandidateEndpoints
 
     private static async Task<Results<NoContent, NotFound>> ActAsync(Guid id, CrmDbContext db, Action<Application> act, CancellationToken ct)
     {
-        var application = await db.Applications.Where(SubmittedToClient).SingleOrDefaultAsync(a => a.Id == id, ct);
+        var application = await db.Applications.Where(Application.VisibleToClient).SingleOrDefaultAsync(a => a.Id == id, ct);
         if (application is null)
         {
             return TypedResults.NotFound();

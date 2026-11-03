@@ -2217,7 +2217,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["AddedCandidate"];
+                        "application/json": components["schemas"]["AddCandidateResponse"];
                     };
                 };
             };
@@ -2469,6 +2469,10 @@ export interface components {
             phone?: null | string;
             headline?: null | string;
         };
+        AddCandidateResponse: {
+            /** Format: uuid */
+            id: string;
+        };
         AddContactRequest: {
             name: string;
             email?: null | string;
@@ -2476,10 +2480,6 @@ export interface components {
             jobTitle?: null | string;
             /** @default false */
             isPrimary: boolean;
-        };
-        AddedCandidate: {
-            /** Format: uuid */
-            id: string;
         };
         AddRateLineRequest: {
             roleTitle: string;

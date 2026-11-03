@@ -1,3 +1,4 @@
+using OutsourceCrm.Api.Features.Recruitment;
 using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Persistence;
 
@@ -21,13 +22,13 @@ public sealed class StaffMember : ICompanyOwned
 
     private StaffMember() { }
 
-    public static StaffMember FromCandidate(Guid candidateId, string fullName, string email, string? phone, DateOnly hiredOn) => new()
+    public static StaffMember FromCandidate(Candidate candidate, DateOnly hiredOn) => new()
     {
         Id = Guid.CreateVersion7(),
-        CandidateId = candidateId,
-        FullName = Text.Required(fullName, "fullName"),
-        Email = Text.Required(email, "email"),
-        Phone = Text.OrNull(phone),
+        CandidateId = candidate.Id,
+        FullName = Text.Required(candidate.FullName, "fullName"),
+        Email = Text.Required(candidate.Email, "email"),
+        Phone = Text.OrNull(candidate.Phone),
         HiredOn = hiredOn,
     };
 
