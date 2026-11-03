@@ -39,6 +39,8 @@ public sealed class CrmDbContext(DbContextOptions<CrmDbContext> options, Company
     public DbSet<Contract> Contracts => Set<Contract>();
     public DbSet<Deal> Deals => Set<Deal>();
     public DbSet<HeadcountRequest> HeadcountRequests => Set<HeadcountRequest>();
+    public DbSet<Candidate> Candidates => Set<Candidate>();
+    public DbSet<Application> Applications => Set<Application>();
 
     /// <summary>
     /// Users of the current company. Identity's own lookups (sign-in by email, security stamp checks)

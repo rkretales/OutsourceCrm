@@ -54,5 +54,7 @@ internal static class FeatureRegistration
         internalApi.MapContracts();
         internalApi.MapPipeline();
         internalApi.MapHeadcountRequests();
+        internalApi.MapCandidates();
+        internalApi.MapApplications();
     }
 }

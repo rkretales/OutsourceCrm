@@ -695,6 +695,121 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("deals", (string)null);
                 });
 
+            modelBuilder.Entity("OutsourceCrm.Api.Features.Recruitment.Application", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CandidateId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("candidate_id");
+
+                    b.Property<DateTimeOffset?>("ClientApprovedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("client_approved_at");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("client_id");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<Guid>("HeadcountRequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("headcount_request_id");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("Stage")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("stage");
+
+                    b.Property<DateTimeOffset>("StageChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("stage_changed_at");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_applications");
+
+                    b.HasIndex("ClientId")
+                        .HasDatabaseName("ix_applications_client_id");
+
+                    b.HasIndex("CandidateId", "Stage")
+                        .HasDatabaseName("ix_applications_candidate_id_stage");
+
+                    b.HasIndex("HeadcountRequestId", "CandidateId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_applications_headcount_request_id_candidate_id");
+
+                    b.ToTable("applications", (string)null);
+                });
+
+            modelBuilder.Entity("OutsourceCrm.Api.Features.Recruitment.Candidate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("citext")
+                        .HasColumnName("email");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("full_name");
+
+                    b.Property<string>("Headline")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("headline");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("phone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_candidates");
+
+                    b.HasIndex("CompanyId", "Email")
+                        .IsUnique()
+                        .HasDatabaseName("ix_candidates_company_id_email");
+
+                    b.ToTable("candidates", (string)null);
+                });
+
             modelBuilder.Entity("OutsourceCrm.Api.Features.Recruitment.HeadcountRequest", b =>
                 {
                     b.Property<Guid>("Id")
@@ -953,6 +1068,30 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_deals_users_owner_id");
+                });
+
+            modelBuilder.Entity("OutsourceCrm.Api.Features.Recruitment.Application", b =>
+                {
+                    b.HasOne("OutsourceCrm.Api.Features.Recruitment.Candidate", null)
+                        .WithMany()
+                        .HasForeignKey("CandidateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_applications_candidates_candidate_id");
+
+                    b.HasOne("OutsourceCrm.Api.Features.Clients.Client", null)
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_applications_clients_client_id");
+
+                    b.HasOne("OutsourceCrm.Api.Features.Recruitment.HeadcountRequest", null)
+                        .WithMany()
+                        .HasForeignKey("HeadcountRequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_applications_headcount_requests_headcount_request_id");
                 });
 
             modelBuilder.Entity("OutsourceCrm.Api.Features.Recruitment.HeadcountRequest", b =>
