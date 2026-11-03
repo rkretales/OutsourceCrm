@@ -22,6 +22,8 @@ dotnet_diagnostic.CA1852.severity = suggestion
 dotnet_diagnostic.CA1062.severity = none
 # xUnit test names use underscores.
 dotnet_diagnostic.CA1707.severity = none
+# "Permission" is a domain term here (GLOSSARY.md), not a code-access-security type.
+dotnet_diagnostic.CA1711.severity = none
 
 [**/Migrations/*.cs]
 generated_code = true

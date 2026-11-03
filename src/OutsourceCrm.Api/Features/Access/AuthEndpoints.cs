@@ -27,7 +27,9 @@ internal static class AuthEndpoints
 
     public sealed record MeCompany(Guid Id, string Name, string Currency, string TimeZoneId);
 
-    public sealed record Me(Guid Id, string Email, string DisplayName, UserKind Kind, Guid? ClientId, MeCompany Company);
+    public sealed record Me(
+        Guid Id, string Email, string DisplayName, UserKind Kind, Guid? ClientId, MeCompany Company,
+        IReadOnlyList<string> Permissions, DataScope DataScope);
 
     private static AntiforgeryToken IssueAntiforgeryToken(HttpContext context, IAntiforgery antiforgery) =>
         new(antiforgery.GetAndStoreTokens(context).RequestToken!);
@@ -57,15 +59,23 @@ internal static class AuthEndpoints
         return TypedResults.NoContent();
     }
 
-    private static async Task<Results<Ok<Me>, UnauthorizedHttpResult>> GetMe(CurrentUser current, CrmDbContext db, CancellationToken ct)
+    private static async Task<Results<Ok<Me>, UnauthorizedHttpResult>> GetMe(
+        CurrentUser current, UserAccess userAccess, CrmDbContext db, CancellationToken ct)
     {
-        var me = await db.Users
+        var user = await db.CompanyUsers
             .Where(u => u.Id == current.UserId)
-            .Join(db.Companies, u => u.CompanyId, c => c.Id, (u, c) => new Me(
-                u.Id, u.Email!, u.DisplayName, u.Kind, u.ClientId, new MeCompany(c.Id, c.Name, c.Currency, c.TimeZoneId)))
+            .Join(db.Companies, u => u.CompanyId, c => c.Id, (u, c) => new { User = u, Company = c })
             .SingleOrDefaultAsync(ct);
+        if (user is null)
+        {
+            return TypedResults.Unauthorized();
+        }
 
-        return me is null ? TypedResults.Unauthorized() : TypedResults.Ok(me);
+        var access = await userAccess.GetAsync(ct);
+        var (u, c) = (user.User, user.Company);
+        return TypedResults.Ok(new Me(
+            u.Id, u.Email!, u.DisplayName, u.Kind, u.ClientId, new MeCompany(c.Id, c.Name, c.Currency, c.TimeZoneId),
+            [.. access.Permissions.Order(StringComparer.Ordinal)], access.DataScope));
     }
 
     // One message for every failure (unknown email, wrong password, locked out, deactivated),

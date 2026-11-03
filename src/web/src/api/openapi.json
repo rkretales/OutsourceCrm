@@ -76,6 +76,83 @@
           }
         }
       }
+    },
+    "/api/permissions": {
+      "get": {
+        "tags": [
+          "Roles"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Permission"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/roles": {
+      "get": {
+        "tags": [
+          "Roles"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RoleResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/roles/{id}": {
+      "get": {
+        "tags": [
+          "Roles"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -91,6 +168,12 @@
           }
         }
       },
+      "DataScope": {
+        "enum": [
+          "Assigned",
+          "All"
+        ]
+      },
       "Me": {
         "required": [
           "id",
@@ -98,7 +181,9 @@
           "displayName",
           "kind",
           "clientId",
-          "company"
+          "company",
+          "permissions",
+          "dataScope"
         ],
         "type": "object",
         "properties": {
@@ -124,6 +209,15 @@
           },
           "company": {
             "$ref": "#/components/schemas/MeCompany"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dataScope": {
+            "$ref": "#/components/schemas/DataScope"
           }
         }
       },
@@ -148,6 +242,73 @@
           },
           "timeZoneId": {
             "type": "string"
+          }
+        }
+      },
+      "Permission": {
+        "required": [
+          "name",
+          "area",
+          "kind",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "area": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/UserKind"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      },
+      "RoleResponse": {
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "dataScope",
+          "isLocked",
+          "permissions",
+          "userCount"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/UserKind"
+          },
+          "dataScope": {
+            "$ref": "#/components/schemas/DataScope"
+          },
+          "isLocked": {
+            "type": "boolean"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "userCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -177,6 +338,9 @@
   "tags": [
     {
       "name": "Auth"
+    },
+    {
+      "name": "Roles"
     }
   ]
 }

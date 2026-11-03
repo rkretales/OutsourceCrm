@@ -12,9 +12,12 @@ internal static class PersistenceRegistration
     /// </summary>
     public static WebApplicationBuilder AddPersistence(this WebApplicationBuilder builder)
     {
-        builder.Services.AddDbContext<CrmDbContext>(options => options
+        builder.Services.AddScoped<CompanyScope>();
+        builder.Services.AddSingleton<CompanyIsolationInterceptor>();
+        builder.Services.AddDbContext<CrmDbContext>((services, options) => options
             .UseNpgsql(builder.Configuration.GetConnectionString(ConnectionName))
-            .UseSnakeCaseNamingConvention());
+            .UseSnakeCaseNamingConvention()
+            .AddInterceptors(services.GetRequiredService<CompanyIsolationInterceptor>()));
         builder.EnrichNpgsqlDbContext<CrmDbContext>();
         return builder;
     }
