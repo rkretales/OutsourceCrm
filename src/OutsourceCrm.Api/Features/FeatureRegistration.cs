@@ -44,6 +44,7 @@ internal static class FeatureRegistration
         var portal = api.MapGroup("/portal").RequireAuthorization(UserKindPolicies.Portal);
         portal.MapPortalColleagues();
         portal.MapPortalHeadcountRequests();
+        portal.MapPortalCandidates();
 
         var internalApi = api.MapGroup("").RequireAuthorization(UserKindPolicies.Internal);
         internalApi.MapRoles();
