@@ -5,6 +5,10 @@ import { AppShell, type NavSection } from '@/features/shell/AppShell'
 const sections: NavSection[] = [
   { items: [{ label: 'Home', to: '/' }] },
   {
+    title: 'Sales',
+    items: [{ label: 'Pipeline', to: '/pipeline', permission: 'pipeline.view' }],
+  },
+  {
     title: 'Accounts',
     items: [
       { label: 'Clients', to: '/clients', permission: 'clients.view' },

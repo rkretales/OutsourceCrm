@@ -24,7 +24,7 @@ Each slice is a thin vertical cut (API + UI + tests), committed when green. A mo
 | 3.1 | Contracts with rate lines and effective dates (bill rates show under `contracts.view`; `rates.view` redaction starts with staff cost in module 6) | ✓ |
 | 3.2 | Renewals due, auto-renew job, demo contracts (the 90-day renewal deal arrives with the pipeline in module 4) | ✓ |
 | **4** | **Pipeline** | |
-| 4.1 | Deals, stages, board and list, weighted forecast | |
+| 4.1 | Deals, stages, board and list, weighted forecast | ✓ |
 | 4.2 | Win and lose; prospect → client; headcount request from won deals; renewal deals at 90 days | |
 | **5** | **Recruitment** | |
 | 5.1 | Headcount requests (internal and portal), Awaiting contract / Open / Filled / Cancelled | |
