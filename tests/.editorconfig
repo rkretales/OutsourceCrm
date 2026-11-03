@@ -1,0 +1,3 @@
+[*.cs]
+# Inline arrays in request bodies read better in tests than hoisted static fields.
+dotnet_diagnostic.CA1861.severity = none

@@ -34,6 +34,7 @@ public sealed class CrmDbContext(DbContextOptions<CrmDbContext> options, Company
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+        builder.HasPostgresExtension("citext");
         builder.ApplyConfigurationsFromAssembly(typeof(CrmDbContext).Assembly);
 
         foreach (var entity in builder.Model.GetEntityTypes().Where(e => typeof(ICompanyOwned).IsAssignableFrom(e.ClrType)))

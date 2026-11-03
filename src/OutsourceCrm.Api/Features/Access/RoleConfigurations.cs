@@ -7,7 +7,7 @@ internal sealed class RoleConfiguration : IEntityTypeConfiguration<Role>
 {
     public void Configure(EntityTypeBuilder<Role> builder)
     {
-        builder.Property(r => r.Name).HasMaxLength(100);
+        builder.Property(r => r.Name).HasMaxLength(100).HasColumnType("citext");
         builder.Property(r => r.Kind).HasConversion<string>().HasMaxLength(16);
         builder.Property(r => r.DataScope).HasConversion<string>().HasMaxLength(16);
         builder.HasIndex(r => new { r.CompanyId, r.Name }).IsUnique();

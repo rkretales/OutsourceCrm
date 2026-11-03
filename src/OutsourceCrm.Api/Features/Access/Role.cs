@@ -35,13 +35,15 @@ public sealed class Role : ICompanyOwned
 
     public static Role Create(Guid companyId, string name, UserKind kind, DataScope dataScope, IEnumerable<string> permissions, bool isLocked = false)
     {
-        var role = new Role { Id = Guid.CreateVersion7(), CompanyId = companyId, Kind = kind, IsLocked = isLocked };
+        var role = new Role { Id = Guid.CreateVersion7(), CompanyId = companyId, Kind = kind };
         role.Change(name, dataScope, permissions);
+        role.IsLocked = isLocked;
         return role;
     }
 
     public void Change(string name, DataScope dataScope, IEnumerable<string> permissions)
     {
+        EnsureEditable();
         var granted = permissions.Distinct().Order(StringComparer.Ordinal).ToList();
         var unknown = granted.Where(p => Access.Permissions.Find(p) is null).ToList();
         if (unknown.Count > 0)
@@ -59,6 +61,14 @@ public sealed class Role : ICompanyOwned
         // Portal users are always limited to their own client, so a portal role's scope is fixed.
         DataScope = Kind == UserKind.Portal ? DataScope.Assigned : dataScope;
         Permissions = granted;
+    }
+
+    public void EnsureEditable()
+    {
+        if (IsLocked)
+        {
+            throw new DomainException($"The {Name} role cannot be changed or deleted.");
+        }
     }
 }
 
