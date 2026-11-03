@@ -202,7 +202,8 @@ public sealed partial class DemoSeeder(
         var today = CompanyCalendar.Today(company.TimeZoneId, clock);
         var clients = await db.Clients.ToDictionaryAsync(c => c.Name, c => c.Id, ct);
         // Each company draws names from its own range, so re-seeding one company never reuses another's names.
-        var index = DemoAccounts.Companies.ToList().IndexOf(company) * 100;
+        var index = DemoAccounts.Companies.ToList().IndexOf(company) * 200;
+        var yearAgo = today.AddMonths(-12);
         foreach (var seats in DemoStaff.Seats.Where(s => s.Company == company))
         {
             var rate = await RateCard.CurrentRateAsync(db, clients[seats.Client], seats.RoleTitle, today, ct);
@@ -211,11 +212,23 @@ public sealed partial class DemoSeeder(
                 continue;
             }
 
+            // The team grows over the year: people arrive spread across the first four fifths of it.
+            var from = rate.EffectiveFrom > yearAgo ? rate.EffectiveFrom : yearAgo;
+            var span = (today.DayNumber - from.DayNumber) * 4 / 5;
             for (var person = 0; person < seats.People; person++)
             {
-                var start = rate.EffectiveFrom.AddDays(7 * (index % 9));
-                var staff = PlaceDemoStaff(DemoStaff.NameFor(index++), company, start, rate.Rate);
-                AddDeployment(staff, clients[seats.Client], rate.Id, start, today);
+                var start = from.AddDays(span * person / seats.People);
+                var staff = PlaceDemoStaff(DemoStaff.NameFor(index), company, start, rate.Rate);
+                var deployment = AddDeployment(staff, clients[seats.Client], rate.Id, start, today);
+
+                // About one in nine leaves a few months in, and a replacement starts a week later: attrition in the history.
+                if (index++ % 9 == 4 && start < today.AddMonths(-6))
+                {
+                    var lastDay = start.AddMonths(3 + (index % 3));
+                    deployment.End(lastDay, index % 2 == 0 ? EndReason.Resigned : EndReason.Terminated, today);
+                    var replacement = PlaceDemoStaff(DemoStaff.NameFor(index++), company, lastDay.AddDays(8), rate.Rate);
+                    AddDeployment(replacement, clients[seats.Client], rate.Id, lastDay.AddDays(8), today);
+                }
             }
         }
 
@@ -308,8 +321,8 @@ public sealed partial class DemoSeeder(
     }
 
     /// <summary>
-    /// Runs the last three months through the real invoice run: the oldest issued and paid, the next issued and
-    /// awaiting payment, and last month left as drafts for the demo user to review and issue.
+    /// Runs the last twelve months through the real invoice run: older months issued and paid (one client slow to pay),
+    /// the month before last issued and awaiting payment, and last month left as drafts to review and issue.
     /// </summary>
     private async Task SeedInvoicesAsync(DemoCompany company, CancellationToken ct)
     {
@@ -321,7 +334,9 @@ public sealed partial class DemoSeeder(
 
         var today = CompanyCalendar.Today(company.TimeZoneId, clock);
         var thisMonth = BillingMonth.Of(today);
-        for (var monthsAgo = 3; monthsAgo >= 1; monthsAgo--)
+        // One client has an invoice from four months ago still unpaid, well overdue: its health shows it.
+        var slowPayer = await db.Clients.Where(c => c.Name == "Kestrel Retail Group").Select(c => (Guid?)c.Id).SingleOrDefaultAsync(ct);
+        for (var monthsAgo = 12; monthsAgo >= 1; monthsAgo--)
         {
             var month = BillingMonth.Of(thisMonth.First.AddMonths(-monthsAgo));
             var run = await InvoiceRun.RunAsync(db, month, ct);
@@ -336,9 +351,10 @@ public sealed partial class DemoSeeder(
             foreach (var invoice in drafts.OrderBy(i => i.Id))
             {
                 invoice.Issue(await InvoiceNumbers.NextAsync(db, company.Id, issuedOn.Year, ct), issuedOn, terms[invoice.ContractId]);
-                if (monthsAgo == 3)
+                var unpaid = monthsAgo <= 2 || (monthsAgo == 4 && invoice.ClientId == slowPayer);
+                if (!unpaid)
                 {
-                    invoice.MarkPaid(issuedOn.AddDays(18), today);
+                    invoice.MarkPaid(issuedOn.AddDays(12 + (monthsAgo % 4) * 5), today);
                 }
             }
 

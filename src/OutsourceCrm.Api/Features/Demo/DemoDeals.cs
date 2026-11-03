@@ -33,5 +33,20 @@ public static class DemoDeals
             DealStage.Lost, -20, LostReason: "Kept the work in-house after a budget review"),
         new(DemoAccounts.Meridian, "Northlight Software", DealKind.NewClient, "Platform engineering pod", Samuel, 4, "Senior Developer", 3900m,
             DealStage.Proposal, 30),
+        // The year behind: deals won and lost, so the sales dashboard has a history.
+        new(DemoAccounts.HarborPine, DemoClients.Brightwater, DealKind.Expansion, "Peak season support", Priya, 4, "Customer Support Agent", 1850m,
+            DealStage.Won, -300),
+        new(DemoAccounts.HarborPine, "Northgate Health", DealKind.Expansion, "Billing backlog", Margaret, 3, "Medical Billing Specialist", 2100m,
+            DealStage.Won, -240),
+        new(DemoAccounts.HarborPine, "Halden Insurance", DealKind.Expansion, "Claims surge team", Margaret, 4, "Claims Processor", 2250m,
+            DealStage.Won, -150),
+        new(DemoAccounts.HarborPine, "Copperline Telecom", DealKind.Expansion, "Overnight support", Margaret, 3, "Technical Support Agent", 1950m,
+            DealStage.Lost, -120, LostReason: "Chose an in-house night shift"),
+        new(DemoAccounts.HarborPine, "Kestrel Retail Group", DealKind.Expansion, "Returns desk", Priya, 3, "Customer Support Agent", 1800m,
+            DealStage.Won, -75),
+        new(DemoAccounts.HarborPine, DemoClients.Brightwater, DealKind.Expansion, "Second QA analyst", Priya, 1, "QA Analyst", 2400m,
+            DealStage.Won, -45),
+        new(DemoAccounts.HarborPine, "Halden Insurance", DealKind.Expansion, "Developer for the claims portal", Margaret, 1, "Senior Developer", 4200m,
+            DealStage.Lost, -30, LostReason: "Project postponed to next year"),
     ];
 }

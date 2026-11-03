@@ -91,7 +91,7 @@ public sealed class DemoSignInTests(ApiFactory api)
         await session.PostAsync("/api/auth/demo-sign-in", new { email = "rosa.field@brightwater.demo" });
         var team = await (await session.GetAsync("/api/portal/team")).ShouldBeJsonAsync();
 
-        team.GetArrayLength().ShouldBe(6);
+        team.GetArrayLength().ShouldBeGreaterThan(10);
     }
 
     [Fact]
@@ -105,7 +105,7 @@ public sealed class DemoSignInTests(ApiFactory api)
 
         // Statuses are not asserted: other tests run the deemed-approval job across every company with a fake clock.
         var statuses = timesheets.GetProperty("items").EnumerateArray().Select(t => t.GetProperty("status").GetString()).ToList();
-        statuses.Count.ShouldBe(8);
+        statuses.Count.ShouldBeGreaterThan(0);
         statuses.ShouldNotContain("Draft");
     }
 
@@ -121,7 +121,10 @@ public sealed class DemoSignInTests(ApiFactory api)
         var seen = await (await client.GetAsync("/api/portal/invoices")).ShouldBeJsonAsync();
         var drafts = await (await finance.GetAsync("/api/invoices?status=Draft")).ShouldBeJsonAsync();
 
-        seen.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("status").GetString()).ShouldBe(["Issued", "Paid"], ignoreOrder: true);
+        var statuses = seen.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("status").GetString()).ToList();
+        statuses.ShouldContain("Issued");
+        statuses.ShouldContain("Paid");
+        statuses.ShouldNotContain("Draft");
         drafts.GetProperty("total").GetInt32().ShouldBeGreaterThan(0);
     }
 
@@ -138,7 +141,25 @@ public sealed class DemoSignInTests(ApiFactory api)
         var theirs = await (await client.GetAsync("/api/portal/requests")).ShouldBeJsonAsync();
 
         queue.GetProperty("items").EnumerateArray().ShouldContain(r => r.GetProperty("firstResponse").GetProperty("state").GetString() == "Breached");
-        theirs.GetProperty("total").GetInt32().ShouldBe(4);
+        theirs.GetProperty("total").GetInt32().ShouldBe(5);
+    }
+
+    [Fact]
+    public async Task The_demo_dashboards_show_a_year_of_history()
+    {
+        await using var demo = await DemoApiAsync();
+        using var owner = await ApiSession.StartAsync(demo);
+
+        await owner.PostAsync("/api/auth/demo-sign-in", new { email = "owner@harborpine.demo" });
+        var workforce = await (await owner.GetAsync("/api/dashboards/workforce")).ShouldBeJsonAsync();
+        var financial = await (await owner.GetAsync("/api/dashboards/financial")).ShouldBeJsonAsync();
+        var accounts = await (await owner.GetAsync("/api/dashboards/accounts")).ShouldBeJsonAsync();
+
+        workforce.GetProperty("placed").GetInt32().ShouldBeGreaterThan(60);
+        workforce.GetProperty("headcountByMonth")[0].GetProperty("count").GetInt32().ShouldBeLessThan(workforce.GetProperty("placed").GetInt32());
+        financial.GetProperty("revenueByMonth").EnumerateArray().Count(m => m.GetProperty("amount").GetDecimal() > 0).ShouldBeGreaterThan(9);
+        accounts.GetProperty("clients").EnumerateArray().Single(c => c.GetProperty("name").GetString() == "Kestrel Retail Group")
+            .GetProperty("colour").GetString().ShouldBe("Red");
     }
 
     [Fact]

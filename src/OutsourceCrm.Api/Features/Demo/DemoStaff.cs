@@ -14,22 +14,23 @@ public static class DemoStaff
 
     public static IReadOnlyList<DemoSeats> Seats { get; } =
     [
-        new(DemoAccounts.HarborPine, DemoClients.Brightwater, "Customer Support Agent", 4),
-        new(DemoAccounts.HarborPine, DemoClients.Brightwater, "Team Lead", 1),
-        new(DemoAccounts.HarborPine, "Northgate Health", "Medical Billing Specialist", 2),
-        new(DemoAccounts.HarborPine, "Northgate Health", "Patient Support Agent", 2),
-        new(DemoAccounts.HarborPine, "Kestrel Retail Group", "Customer Support Agent", 3),
-        new(DemoAccounts.HarborPine, "Halden Insurance", "Claims Processor", 3),
-        new(DemoAccounts.HarborPine, "Halden Insurance", "Senior Developer", 1),
-        new(DemoAccounts.HarborPine, "Copperline Telecom", "Technical Support Agent", 3),
-        new(DemoAccounts.HarborPine, "Copperline Telecom", "Team Lead", 1),
-        new(DemoAccounts.HarborPine, "Fairway Property Management", "Virtual Assistant", 2),
+        new(DemoAccounts.HarborPine, DemoClients.Brightwater, "Customer Support Agent", 12),
+        new(DemoAccounts.HarborPine, DemoClients.Brightwater, "Team Lead", 2),
+        new(DemoAccounts.HarborPine, "Northgate Health", "Medical Billing Specialist", 6),
+        new(DemoAccounts.HarborPine, "Northgate Health", "Patient Support Agent", 6),
+        new(DemoAccounts.HarborPine, "Kestrel Retail Group", "Customer Support Agent", 9),
+        new(DemoAccounts.HarborPine, "Halden Insurance", "Claims Processor", 8),
+        new(DemoAccounts.HarborPine, "Halden Insurance", "Senior Developer", 2),
+        new(DemoAccounts.HarborPine, "Copperline Telecom", "Technical Support Agent", 8),
+        new(DemoAccounts.HarborPine, "Copperline Telecom", "Team Lead", 2),
+        new(DemoAccounts.HarborPine, "Fairway Property Management", "Virtual Assistant", 4),
+        new(DemoAccounts.Meridian, "Bramble & Co Accounting", "Paralegal", 5),
+        new(DemoAccounts.Meridian, "Seaview Hotels Group", "Reservations Agent", 8),
         // Billed by the hour, so they keep timesheets.
-        new(DemoAccounts.HarborPine, DemoClients.Brightwater, "QA Analyst", 1),
-        new(DemoAccounts.HarborPine, "Kestrel Retail Group", "Chat Support Agent", 2),
-        new(DemoAccounts.HarborPine, "Fairway Property Management", "Bookkeeper", 1),
-        new(DemoAccounts.Meridian, "Bramble & Co Accounting", "Paralegal", 2),
-        new(DemoAccounts.Meridian, "Seaview Hotels Group", "Reservations Agent", 3),
+        new(DemoAccounts.HarborPine, DemoClients.Brightwater, "QA Analyst", 2),
+        new(DemoAccounts.HarborPine, "Kestrel Retail Group", "Chat Support Agent", 4),
+        new(DemoAccounts.HarborPine, "Fairway Property Management", "Bookkeeper", 2),
+        new(DemoAccounts.Meridian, "Bramble & Co Accounting", "Bookkeeper", 2),
     ];
 
     private static readonly string[] FirstNames =

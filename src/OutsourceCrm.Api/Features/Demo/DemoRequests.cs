@@ -42,5 +42,16 @@ public static class DemoRequests
             "Can you share the onboarding pack you use for our support agents?", [new Reply(10, "Sending it over today.")]),
         new("Fairway Property Management", "New contact for invoices", RequestCategory.BillingQuery, RequestPriority.P4, 20,
             "Please send invoices to our new finance lead from next month.", []),
+        // Earlier in the year: answered and resolved, closed since. One took too long, within the last month.
+        new("Northgate Health", "Coding errors on last week's claims", RequestCategory.StaffIssue, RequestPriority.P2, 240,
+            "Several claims went out with the wrong codes.", [new Reply(2, "Looking into it with the team now."), new Move(30, RequestStatus.Resolved)]),
+        new(DemoClients.Brightwater, "Holiday rota for December", RequestCategory.General, RequestPriority.P3, 2200,
+            "Please share who is off over the holidays.", [new Reply(4, "Rota attached."), new Move(6, RequestStatus.Resolved)]),
+        new("Kestrel Retail Group", "Replacement for an agent who left", RequestCategory.Replacement, RequestPriority.P2, 3600,
+            "One of the agents has resigned.", [new Reply(1, "We will have someone in place within two weeks."), new Move(20, RequestStatus.Resolved)]),
+        new("Copperline Telecom", "Query on the March invoice", RequestCategory.BillingQuery, RequestPriority.P4, 5400,
+            "The March invoice shows one seat more than we expected.", [new Reply(8, "A starter joined on the 28th; the line is prorated."), new Move(9, RequestStatus.Resolved)]),
+        new("Halden Insurance", "Access badges for two new starters", RequestCategory.General, RequestPriority.P3, 6800,
+            "Two people start on Monday and need badges.", [new Reply(3, "Requested with your facilities team."), new Move(40, RequestStatus.Resolved)]),
     ];
 }
