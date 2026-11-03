@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OutsourceCrm.Api/OutsourceCrm.Api.csproj" />
+    <Project Path="src/OutsourceCrm.AppHost/OutsourceCrm.AppHost.csproj" />
+    <Project Path="src/OutsourceCrm.ServiceDefaults/OutsourceCrm.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OutsourceCrm.IntegrationTests/OutsourceCrm.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

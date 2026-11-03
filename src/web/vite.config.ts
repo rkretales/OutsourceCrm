@@ -1,0 +1,24 @@
+import { defineConfig } from 'vitest/config'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import { tanstackRouter } from '@tanstack/router-plugin/vite'
+import path from 'node:path'
+
+// Under Aspire the API address arrives as service-discovery variables. Proxying /api keeps the
+// browser on a single origin, so the session cookie is first-party and needs no CORS.
+const apiTarget =
+  process.env.services__api__http__0 ?? process.env.API_HTTP ?? 'http://localhost:5080'
+
+export default defineConfig({
+  plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss()],
+  resolve: { alias: { '@': path.resolve(__dirname, './src') } },
+  server: {
+    port: Number(process.env.PORT) || 5173,
+    proxy: { '/api': { target: apiTarget, changeOrigin: true } },
+  },
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    setupFiles: ['./src/test/setup.ts'],
+  },
+})
