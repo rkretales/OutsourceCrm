@@ -1,25 +1,28 @@
 import { Outlet, createFileRoute, redirect } from '@tanstack/react-router'
-import { meQuery, useMe } from '@/features/auth/session'
+import { meQuery } from '@/features/auth/session'
+import { AppShell, type NavSection } from '@/features/shell/AppShell'
 
-/** Everything behind sign-in renders inside this layout. */
+const sections: NavSection[] = [
+  { items: [{ label: 'Home', to: '/' }] },
+  {
+    title: 'Administration',
+    items: [
+      { label: 'Users', to: '/settings/users', permission: 'admin.users' },
+      { label: 'Roles', to: '/settings/roles', permission: 'admin.roles' },
+    ],
+  },
+]
+
+/** The internal app. Portal users are sent to the portal; signed-out visitors to sign-in. */
 export const Route = createFileRoute('/_app')({
   beforeLoad: async ({ context }) => {
-    if (!(await context.queryClient.ensureQueryData(meQuery))) throw redirect({ to: '/sign-in' })
+    const me = await context.queryClient.ensureQueryData(meQuery)
+    if (!me) throw redirect({ to: '/sign-in' })
+    if (me.kind === 'Portal') throw redirect({ to: '/portal' })
   },
-  component: AppLayout,
+  component: () => (
+    <AppShell navLabel="Main" sections={sections}>
+      <Outlet />
+    </AppShell>
+  ),
 })
-
-function AppLayout() {
-  const me = useMe()
-  return (
-    <div className="min-h-screen">
-      <header className="flex h-14 items-center justify-between border-b border-line bg-surface px-6">
-        <span className="font-semibold">{me.company.name}</span>
-        <span className="text-muted">{me.displayName}</span>
-      </header>
-      <main className="p-6">
-        <Outlet />
-      </main>
-    </div>
-  )
-}

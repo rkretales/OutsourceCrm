@@ -351,10 +351,6 @@
         }
       },
       "ChangeUserRequest": {
-        "required": [
-          "roleIds",
-          "isActive"
-        ],
         "type": "object",
         "properties": {
           "roleIds": {

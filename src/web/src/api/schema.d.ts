@@ -505,8 +505,8 @@ export interface components {
             token: string;
         };
         ChangeUserRequest: {
-            roleIds: null | string[];
-            isActive: null | boolean;
+            roleIds?: null | string[];
+            isActive?: null | boolean;
         };
         /** @enum {unknown} */
         DataScope: "Assigned" | "All";

@@ -39,7 +39,7 @@ internal static partial class UserEndpoints
 
     public sealed record InvitedUserResponse(Guid Id, string Email, string InvitationLink, DateTimeOffset ExpiresAt);
 
-    public sealed record ChangeUserRequest(IReadOnlyList<Guid>? RoleIds, bool? IsActive);
+    public sealed record ChangeUserRequest(IReadOnlyList<Guid>? RoleIds = null, bool? IsActive = null);
 
     public sealed record AcceptInvitationRequest([property: Required, MinLength(12)] string Password);
 
