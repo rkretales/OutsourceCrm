@@ -21,5 +21,6 @@ internal static class FeatureRegistration
         api.MapAuth();
         api.MapDemo();
         api.MapRoles();
+        api.MapUsers();
     }
 }

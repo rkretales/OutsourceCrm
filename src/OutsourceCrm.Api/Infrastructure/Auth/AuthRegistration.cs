@@ -28,7 +28,11 @@ internal static class AuthRegistration
         builder.Services.AddIdentityCore<AppUser>(options =>
             {
                 options.User.RequireUniqueEmail = true;
-                options.Password.RequiredLength = 10;
+                // Length over composition rules, as NIST SP 800-63B recommends.
+                options.Password.RequiredLength = 12;
+                options.Password.RequireDigit = false;
+                options.Password.RequireLowercase = false;
+                options.Password.RequireUppercase = false;
                 options.Password.RequireNonAlphanumeric = false;
                 options.Lockout.MaxFailedAccessAttempts = 5;
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
@@ -51,8 +55,9 @@ internal static class AuthRegistration
             options.Events.OnRedirectToAccessDenied = context => SetStatus(context, StatusCodes.Status403Forbidden);
         });
 
-        // Deactivating a user changes their security stamp; checking it every minute ends their open sessions quickly.
-        builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.FromMinutes(1));
+        // Deactivating a user changes their security stamp. Checking it on every request ends their open sessions at once;
+        // it costs one indexed lookup, which the per-request permission load already pays for.
+        builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
 
         builder.Services.AddAntiforgery(options =>
         {
