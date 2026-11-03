@@ -1,6 +1,7 @@
 import { useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form'
 import { CheckboxGroup } from '@/components/ui/CheckboxGroup'
 import { RadioGroup } from '@/components/ui/RadioGroup'
+import { Select } from '@/components/ui/Select'
 import { TextField, type TextFieldProps } from '@/components/ui/TextField'
 
 /*
@@ -39,6 +40,15 @@ export function FormCheckboxGroup<T extends FieldValues>({
 }: Bound<T> & { label: string; options: { value: string; label: string; description?: string }[] }) {
   const { field } = useController({ control, name })
   return <CheckboxGroup label={label} value={field.value} onChange={field.onChange} options={options} />
+}
+
+export function FormSelect<T extends FieldValues>({
+  control,
+  name,
+  ...props
+}: Bound<T> & { label: string; options: { value: string; label: string }[]; isRequired?: boolean; placeholder?: string }) {
+  const { field, fieldState } = useController({ control, name })
+  return <Select {...props} value={field.value || null} onChange={field.onChange} errorMessage={fieldState.error?.message} />
 }
 
 export function FormRadioGroup<T extends FieldValues>({

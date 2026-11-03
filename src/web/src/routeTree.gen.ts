@@ -15,6 +15,8 @@ import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AcceptInvitationTokenRouteImport } from './routes/accept-invitation.$token'
 import { Route as PortalIndexRouteImport } from './routes/portal/index'
+import { Route as AppClientsIndexRouteImport } from './routes/_app/clients/index'
+import { Route as AppClientsClientIdRouteImport } from './routes/_app/clients/$clientId'
 import { Route as AppSettingsRolesRouteImport } from './routes/_app/settings/roles'
 import { Route as AppSettingsUsersRouteImport } from './routes/_app/settings/users'
 
@@ -47,6 +49,16 @@ const PortalIndexRoute = PortalIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PortalRoute,
 } as any)
+const AppClientsIndexRoute = AppClientsIndexRouteImport.update({
+  id: '/clients/',
+  path: '/clients/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppClientsClientIdRoute = AppClientsClientIdRouteImport.update({
+  id: '/clients/$clientId',
+  path: '/clients/$clientId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsRolesRoute = AppSettingsRolesRouteImport.update({
   id: '/settings/roles',
   path: '/settings/roles',
@@ -64,16 +76,20 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof SignInRoute
   '/accept-invitation/$token': typeof AcceptInvitationTokenRoute
   '/portal/': typeof PortalIndexRoute
+  '/clients/$clientId': typeof AppClientsClientIdRoute
   '/settings/roles': typeof AppSettingsRolesRoute
   '/settings/users': typeof AppSettingsUsersRoute
+  '/clients/': typeof AppClientsIndexRoute
 }
 export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/accept-invitation/$token': typeof AcceptInvitationTokenRoute
   '/': typeof AppIndexRoute
   '/portal': typeof PortalIndexRoute
+  '/clients/$clientId': typeof AppClientsClientIdRoute
   '/settings/roles': typeof AppSettingsRolesRoute
   '/settings/users': typeof AppSettingsUsersRoute
+  '/clients': typeof AppClientsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -83,8 +99,10 @@ export interface FileRoutesById {
   '/accept-invitation/$token': typeof AcceptInvitationTokenRoute
   '/_app/': typeof AppIndexRoute
   '/portal/': typeof PortalIndexRoute
+  '/_app/clients/$clientId': typeof AppClientsClientIdRoute
   '/_app/settings/roles': typeof AppSettingsRolesRoute
   '/_app/settings/users': typeof AppSettingsUsersRoute
+  '/_app/clients/': typeof AppClientsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -94,16 +112,20 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/accept-invitation/$token'
     | '/portal/'
+    | '/clients/$clientId'
     | '/settings/roles'
     | '/settings/users'
+    | '/clients/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/sign-in'
     | '/accept-invitation/$token'
     | '/'
     | '/portal'
+    | '/clients/$clientId'
     | '/settings/roles'
     | '/settings/users'
+    | '/clients'
   id:
     | '__root__'
     | '/_app'
@@ -112,8 +134,10 @@ export interface FileRouteTypes {
     | '/accept-invitation/$token'
     | '/_app/'
     | '/portal/'
+    | '/_app/clients/$clientId'
     | '/_app/settings/roles'
     | '/_app/settings/users'
+    | '/_app/clients/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -167,6 +191,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalIndexRouteImport
       parentRoute: typeof PortalRoute
     }
+    '/_app/clients/': {
+      id: '/_app/clients/'
+      path: '/clients'
+      fullPath: '/clients/'
+      preLoaderRoute: typeof AppClientsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/clients/$clientId': {
+      id: '/_app/clients/$clientId'
+      path: '/clients/$clientId'
+      fullPath: '/clients/$clientId'
+      preLoaderRoute: typeof AppClientsClientIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/roles': {
       id: '/_app/settings/roles'
       path: '/settings/roles'
@@ -186,14 +224,18 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
+  AppClientsClientIdRoute: typeof AppClientsClientIdRoute
   AppSettingsRolesRoute: typeof AppSettingsRolesRoute
   AppSettingsUsersRoute: typeof AppSettingsUsersRoute
+  AppClientsIndexRoute: typeof AppClientsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
+  AppClientsClientIdRoute: AppClientsClientIdRoute,
   AppSettingsRolesRoute: AppSettingsRolesRoute,
   AppSettingsUsersRoute: AppSettingsUsersRoute,
+  AppClientsIndexRoute: AppClientsIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

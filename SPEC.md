@@ -13,7 +13,7 @@ Internal software for staff-augmentation companies, with a client portal. There 
 | Part | Technology |
 |---|---|
 | API | .NET 10, ASP.NET Core Minimal APIs in vertical slices (ADR 0004), EF Core 10 + PostgreSQL (Npgsql) |
-| Web | React 19, TypeScript, Vite, TanStack Router / Query / Table, React Hook Form + Zod, React Aria Components, Tailwind v4 |
+| Web | React 19, TypeScript, Vite, TanStack Router and Query, React Hook Form + Zod, React Aria Components, Tailwind v4. Lists are paged and sorted by the API, so tables are plain semantic HTML with typed column definitions rather than a client-side table engine. |
 | Auth | ASP.NET Core Identity with cookies and antiforgery; Authentik over OpenID Connect, optional (ADR 0003) |
 | Local orchestration | .NET Aspire 13: Postgres, migration and seed worker, API on **:5080**, Vite on **:5173**, optional Authentik |
 | Tests | xUnit v3; WebApplicationFactory + Testcontainers PostgreSQL; Vitest + Testing Library |

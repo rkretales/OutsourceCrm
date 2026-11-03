@@ -1,0 +1,42 @@
+import { keepPreviousData, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
+import { api } from '@/api/client'
+import type { components } from '@/api/schema'
+
+export type ClientListItem = components['schemas']['ClientListItem']
+export type ClientDetail = components['schemas']['ClientDetail']
+export type ClientStatus = components['schemas']['ClientStatus']
+export type Person = components['schemas']['PersonSummary']
+
+export interface ClientFilters {
+  page: number
+  search: string
+}
+
+export const clientsQuery = ({ page, search }: ClientFilters) =>
+  queryOptions({
+    queryKey: ['clients', { page, search }],
+    queryFn: async () => (await api.GET('/api/clients', { params: { query: { page, search: search || undefined } } })).data!,
+    // Keep the current page on screen while the next one loads, instead of flashing an empty table.
+    placeholderData: keepPreviousData,
+  })
+
+export const clientQuery = (id: string) =>
+  queryOptions({
+    queryKey: ['clients', id],
+    queryFn: async () => (await api.GET('/api/clients/{id}', { params: { path: { id } } })).data!,
+  })
+
+export const teamOptionsQuery = queryOptions({
+  queryKey: ['clients', 'team-options'],
+  queryFn: async () => (await api.GET('/api/clients/team-options')).data ?? [],
+})
+
+export function useCreateClient() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (body: components['schemas']['CreateClientRequest']) => (await api.POST('/api/clients', { body })).data!,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['clients'] }),
+  })
+}
+
+export const statusTone = { Prospect: 'accent', Active: 'ok', Former: 'neutral' } as const

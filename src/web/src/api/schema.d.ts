@@ -617,6 +617,178 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Page?: number;
+                    PageSize?: number;
+                    search?: string;
+                    status?: components["schemas"]["ClientStatus"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PagedOfClientListItem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateClientRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreateClientResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/clients/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ClientDetail"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChangeClientRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/clients/team-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PersonSummary"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -627,6 +799,16 @@ export interface components {
         AntiforgeryToken: {
             token: string;
         };
+        ChangeClientRequest: {
+            name?: null | string;
+            status?: null | components["schemas"]["ClientStatus"];
+            /** Format: uuid */
+            accountManagerId?: null | string;
+            industry?: null | string;
+            country?: null | string;
+            /** Format: uri */
+            website?: null | string;
+        };
         ChangeRoleRequest: {
             name: string;
             dataScope: components["schemas"]["DataScope"];
@@ -635,6 +817,44 @@ export interface components {
         ChangeUserRequest: {
             roleIds?: null | string[];
             isActive?: null | boolean;
+        };
+        ClientDetail: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            status: components["schemas"]["ClientStatus"];
+            industry: null | string;
+            country: null | string;
+            website: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            accountManager: components["schemas"]["PersonSummary"];
+            accountTeam: components["schemas"]["PersonSummary"][];
+        };
+        ClientListItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            status: components["schemas"]["ClientStatus"];
+            industry: null | string;
+            country: null | string;
+            accountManager: components["schemas"]["PersonSummary"];
+        };
+        /** @enum {unknown} */
+        ClientStatus: "Prospect" | "Active" | "Former";
+        CreateClientRequest: {
+            name: string;
+            status: components["schemas"]["ClientStatus"];
+            /** Format: uuid */
+            accountManagerId: string;
+            industry?: null | string;
+            country?: null | string;
+            /** Format: uri */
+            website?: null | string;
+        };
+        CreateClientResponse: {
+            /** Format: uuid */
+            id: string;
         };
         CreateRoleRequest: {
             name: string;
@@ -685,11 +905,26 @@ export interface components {
             currency: string;
             timeZoneId: string;
         };
+        PagedOfClientListItem: {
+            items: components["schemas"]["ClientListItem"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            total: number;
+        };
         Permission: {
             name: string;
             area: string;
             kind: components["schemas"]["UserKind"];
             description: string;
+        };
+        PersonSummary: {
+            /** Format: uuid */
+            id: string;
+            displayName: string;
+            email: string;
         };
         RoleResponse: {
             /** Format: uuid */
@@ -700,7 +935,7 @@ export interface components {
             isLocked: boolean;
             permissions: string[];
             /** Format: int32 */
-            userCount: number | string;
+            userCount: number;
         };
         SignInRequest: {
             email: string;

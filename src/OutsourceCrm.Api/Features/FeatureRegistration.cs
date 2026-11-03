@@ -1,4 +1,5 @@
 using OutsourceCrm.Api.Features.Access;
+using OutsourceCrm.Api.Features.Clients;
 using OutsourceCrm.Api.Features.Demo;
 using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Auth;
@@ -31,5 +32,6 @@ internal static class FeatureRegistration
         var internalApi = api.MapGroup("").RequireAuthorization(UserKindPolicies.Internal);
         internalApi.MapRoles();
         internalApi.MapUsers();
+        internalApi.MapClients();
     }
 }

@@ -13,6 +13,7 @@ internal static class PersistenceRegistration
     public static WebApplicationBuilder AddPersistence(this WebApplicationBuilder builder)
     {
         builder.Services.AddScoped<CompanyScope>();
+        builder.Services.AddScoped<ClientScope>();
         builder.Services.AddSingleton<CompanyIsolationInterceptor>();
         builder.Services.AddDbContext<CrmDbContext>((services, options) => options
             .UseNpgsql(builder.Configuration.GetConnectionString(ConnectionName))

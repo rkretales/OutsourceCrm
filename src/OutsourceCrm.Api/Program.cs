@@ -25,7 +25,11 @@ builder.Services.AddOpenApi(options =>
         : OpenApiOptions.CreateDefaultSchemaReferenceId(type));
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.ConfigureHttpJsonOptions(options =>
-    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+{
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    // Numbers are numbers: the web default also accepts "12" for 12, which types every integer as string | number in OpenAPI.
+    options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+});
 
 var app = builder.Build();
 
@@ -61,7 +65,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapDefaultEndpoints();
-app.MapGroup("/api").RequireAuthorization().MapFeatures();
+// Every API route needs a session, and resolves the caller's data scope before touching client data.
+app.MapGroup("/api").RequireAuthorization().AddEndpointFilter<ResolveClientScopeFilter>().MapFeatures();
 
 // Client-side routes fall back to the SPA; unknown /api paths stay 404 ProblemDetails.
 app.MapFallbackToFile("{*path:regex(^(?!api/).*$)}", "index.html");

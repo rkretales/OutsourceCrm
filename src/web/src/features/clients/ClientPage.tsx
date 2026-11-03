@@ -1,0 +1,65 @@
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
+import { Badge } from '@/components/ui/Badge'
+import { clientQuery, statusTone } from './api'
+
+export function ClientPage({ clientId }: { clientId: string }) {
+  const { data: client } = useSuspenseQuery(clientQuery(clientId))
+
+  return (
+    <>
+      <nav aria-label="Breadcrumb" className="mb-2 text-sm text-muted">
+        <Link to="/clients" className="hover:text-ink hover:underline">
+          Clients
+        </Link>
+      </nav>
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <h1 className="text-xl font-semibold">{client.name}</h1>
+        <Badge tone={statusTone[client.status]}>{client.status}</Badge>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <section aria-labelledby="details-heading" className="rounded-lg border border-line bg-surface p-5 lg:col-span-2">
+          <h2 id="details-heading" className="mb-3 text-sm font-semibold">
+            Details
+          </h2>
+          <dl className="grid grid-cols-[10rem_1fr] gap-y-2 text-sm">
+            <dt className="text-muted">Industry</dt>
+            <dd>{client.industry ?? '—'}</dd>
+            <dt className="text-muted">Country</dt>
+            <dd>{client.country ?? '—'}</dd>
+            <dt className="text-muted">Website</dt>
+            <dd>
+              {client.website ? (
+                <a href={client.website} className="text-accent underline" target="_blank" rel="noreferrer">
+                  {client.website}
+                </a>
+              ) : (
+                '—'
+              )}
+            </dd>
+            <dt className="text-muted">Client since</dt>
+            <dd>{new Date(client.createdAt).toLocaleDateString()}</dd>
+          </dl>
+        </section>
+
+        <section aria-labelledby="team-heading" className="rounded-lg border border-line bg-surface p-5">
+          <h2 id="team-heading" className="mb-3 text-sm font-semibold">
+            Account team
+          </h2>
+          <ul aria-label="Account team" className="flex flex-col gap-2 text-sm">
+            {client.accountTeam.map((person) => (
+              <li key={person.id} className="flex items-center justify-between gap-2">
+                <span>
+                  <span className="block font-medium">{person.displayName}</span>
+                  <span className="block text-xs text-muted">{person.email}</span>
+                </span>
+                {person.id === client.accountManager.id && <Badge tone="accent">Account manager</Badge>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </>
+  )
+}
