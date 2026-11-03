@@ -20,6 +20,10 @@ if (args is ["migrate", ..])
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
+// In a container the built React app sits in wwwroot and is served from the API's own origin.
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.MapOpenApi();
 if (app.Environment.IsDevelopment())
 {
@@ -27,6 +31,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapDefaultEndpoints();
+
+// Client-side routes fall back to the SPA; unknown /api paths stay 404 ProblemDetails.
+app.MapFallbackToFile("{*path:regex(^(?!api/).*$)}", "index.html");
 
 await app.RunAsync();
 

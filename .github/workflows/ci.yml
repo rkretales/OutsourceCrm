@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API build and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - run: dotnet restore OutsourceCrm.slnx
+      - run: dotnet build OutsourceCrm.slnx --no-restore --configuration Release
+      # Integration tests start PostgreSQL with Testcontainers on the runner's Docker.
+      - run: dotnet test --solution OutsourceCrm.slnx --no-build --configuration Release
+      - name: OpenAPI document matches the committed one
+        run: git diff --exit-code -- src/web/src/api/openapi.json
+
+  web:
+    name: Web lint, typecheck and tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/web/package-lock.json
+      - run: npm ci
+      - name: Generated API types are up to date
+        run: npm run api:types && git diff --exit-code -- src/api/schema.d.ts
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  image:
+    name: Container image builds
+    runs-on: ubuntu-latest
+    needs: [api, web]
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build --tag outsourcecrm:ci .
