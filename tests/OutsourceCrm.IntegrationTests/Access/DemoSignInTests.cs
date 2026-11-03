@@ -138,7 +138,7 @@ public sealed class DemoSignInTests(ApiFactory api)
         var theirs = await (await client.GetAsync("/api/portal/requests")).ShouldBeJsonAsync();
 
         queue.GetProperty("items").EnumerateArray().ShouldContain(r => r.GetProperty("firstResponse").GetProperty("state").GetString() == "Breached");
-        theirs.GetProperty("total").GetInt32().ShouldBe(3);
+        theirs.GetProperty("total").GetInt32().ShouldBe(4);
     }
 
     [Fact]

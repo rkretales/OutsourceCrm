@@ -29,8 +29,9 @@ public static class DemoRequests
         new(DemoClients.Brightwater, "Copy of the September invoice", RequestCategory.BillingQuery, RequestPriority.P4, 480,
             "Could you send another copy of the September invoice?",
             [new Reply(4, "Attached in the portal under Invoices."), new Move(5, RequestStatus.Resolved)]),
-        new("Northgate Health", "Agent cannot sign in to the billing system", RequestCategory.StaffIssue, RequestPriority.P1, 3,
-            "Elena is locked out of the billing system and claims are piling up.", []),
+        // Raised by the client and not yet answered, so its first-response target is breached.
+        new(DemoClients.Brightwater, "Agent cannot sign in to the dispatch system", RequestCategory.StaffIssue, RequestPriority.P1, 3,
+            "Maya is locked out of the dispatch system and orders are piling up.", []),
         new("Kestrel Retail Group", "Weekend cover for the spring sale", RequestCategory.General, RequestPriority.P2, 26,
             "We expect double the chat volume next weekend.",
             [new Reply(0.5, "Understood. Checking who can work Saturday and Sunday."), new Reply(1, "Chat agents prefer paid overtime over swapped days.", Internal: true)]),
