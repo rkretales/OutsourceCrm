@@ -15,6 +15,8 @@ import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AcceptInvitationTokenRouteImport } from './routes/accept-invitation.$token'
 import { Route as PortalIndexRouteImport } from './routes/portal/index'
+import { Route as PortalCandidatesRouteImport } from './routes/portal/candidates'
+import { Route as PortalHeadcountRouteImport } from './routes/portal/headcount'
 import { Route as PortalUsersRouteImport } from './routes/portal/users'
 import { Route as AppClientsIndexRouteImport } from './routes/_app/clients/index'
 import { Route as AppClientsClientIdRouteImport } from './routes/_app/clients/$clientId'
@@ -22,8 +24,11 @@ import { Route as AppContractsIndexRouteImport } from './routes/_app/contracts/i
 import { Route as AppContractsContractIdRouteImport } from './routes/_app/contracts/$contractId'
 import { Route as AppDealsDealIdRouteImport } from './routes/_app/deals/$dealId'
 import { Route as AppPipelineIndexRouteImport } from './routes/_app/pipeline/index'
+import { Route as AppRecruitmentIndexRouteImport } from './routes/_app/recruitment/index'
+import { Route as AppRecruitmentCandidatesRouteImport } from './routes/_app/recruitment/candidates'
 import { Route as AppSettingsRolesRouteImport } from './routes/_app/settings/roles'
 import { Route as AppSettingsUsersRouteImport } from './routes/_app/settings/users'
+import { Route as AppRecruitmentRequestsRequestIdRouteImport } from './routes/_app/recruitment/requests/$requestId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -52,6 +57,16 @@ const AcceptInvitationTokenRoute = AcceptInvitationTokenRouteImport.update({
 const PortalIndexRoute = PortalIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalCandidatesRoute = PortalCandidatesRouteImport.update({
+  id: '/candidates',
+  path: '/candidates',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalHeadcountRoute = PortalHeadcountRouteImport.update({
+  id: '/headcount',
+  path: '/headcount',
   getParentRoute: () => PortalRoute,
 } as any)
 const PortalUsersRoute = PortalUsersRouteImport.update({
@@ -89,6 +104,17 @@ const AppPipelineIndexRoute = AppPipelineIndexRouteImport.update({
   path: '/pipeline/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppRecruitmentIndexRoute = AppRecruitmentIndexRouteImport.update({
+  id: '/recruitment/',
+  path: '/recruitment/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRecruitmentCandidatesRoute =
+  AppRecruitmentCandidatesRouteImport.update({
+    id: '/recruitment/candidates',
+    path: '/recruitment/candidates',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppSettingsRolesRoute = AppSettingsRolesRouteImport.update({
   id: '/settings/roles',
   path: '/settings/roles',
@@ -99,37 +125,53 @@ const AppSettingsUsersRoute = AppSettingsUsersRouteImport.update({
   path: '/settings/users',
   getParentRoute: () => AppRoute,
 } as any)
+const AppRecruitmentRequestsRequestIdRoute =
+  AppRecruitmentRequestsRequestIdRouteImport.update({
+    id: '/recruitment/requests/$requestId',
+    path: '/recruitment/requests/$requestId',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/portal': typeof PortalRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/accept-invitation/$token': typeof AcceptInvitationTokenRoute
+  '/portal/candidates': typeof PortalCandidatesRoute
+  '/portal/headcount': typeof PortalHeadcountRoute
   '/portal/users': typeof PortalUsersRoute
   '/portal/': typeof PortalIndexRoute
   '/clients/$clientId': typeof AppClientsClientIdRoute
   '/contracts/$contractId': typeof AppContractsContractIdRoute
   '/deals/$dealId': typeof AppDealsDealIdRoute
+  '/recruitment/candidates': typeof AppRecruitmentCandidatesRoute
   '/settings/roles': typeof AppSettingsRolesRoute
   '/settings/users': typeof AppSettingsUsersRoute
   '/clients/': typeof AppClientsIndexRoute
   '/contracts/': typeof AppContractsIndexRoute
   '/pipeline/': typeof AppPipelineIndexRoute
+  '/recruitment/': typeof AppRecruitmentIndexRoute
+  '/recruitment/requests/$requestId': typeof AppRecruitmentRequestsRequestIdRoute
 }
 export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/accept-invitation/$token': typeof AcceptInvitationTokenRoute
+  '/portal/candidates': typeof PortalCandidatesRoute
+  '/portal/headcount': typeof PortalHeadcountRoute
   '/portal/users': typeof PortalUsersRoute
   '/': typeof AppIndexRoute
   '/portal': typeof PortalIndexRoute
   '/clients/$clientId': typeof AppClientsClientIdRoute
   '/contracts/$contractId': typeof AppContractsContractIdRoute
   '/deals/$dealId': typeof AppDealsDealIdRoute
+  '/recruitment/candidates': typeof AppRecruitmentCandidatesRoute
   '/settings/roles': typeof AppSettingsRolesRoute
   '/settings/users': typeof AppSettingsUsersRoute
   '/clients': typeof AppClientsIndexRoute
   '/contracts': typeof AppContractsIndexRoute
   '/pipeline': typeof AppPipelineIndexRoute
+  '/recruitment': typeof AppRecruitmentIndexRoute
+  '/recruitment/requests/$requestId': typeof AppRecruitmentRequestsRequestIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -137,17 +179,22 @@ export interface FileRoutesById {
   '/portal': typeof PortalRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/accept-invitation/$token': typeof AcceptInvitationTokenRoute
+  '/portal/candidates': typeof PortalCandidatesRoute
+  '/portal/headcount': typeof PortalHeadcountRoute
   '/portal/users': typeof PortalUsersRoute
   '/_app/': typeof AppIndexRoute
   '/portal/': typeof PortalIndexRoute
   '/_app/clients/$clientId': typeof AppClientsClientIdRoute
   '/_app/contracts/$contractId': typeof AppContractsContractIdRoute
   '/_app/deals/$dealId': typeof AppDealsDealIdRoute
+  '/_app/recruitment/candidates': typeof AppRecruitmentCandidatesRoute
   '/_app/settings/roles': typeof AppSettingsRolesRoute
   '/_app/settings/users': typeof AppSettingsUsersRoute
   '/_app/clients/': typeof AppClientsIndexRoute
   '/_app/contracts/': typeof AppContractsIndexRoute
   '/_app/pipeline/': typeof AppPipelineIndexRoute
+  '/_app/recruitment/': typeof AppRecruitmentIndexRoute
+  '/_app/recruitment/requests/$requestId': typeof AppRecruitmentRequestsRequestIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -156,48 +203,63 @@ export interface FileRouteTypes {
     | '/portal'
     | '/sign-in'
     | '/accept-invitation/$token'
+    | '/portal/candidates'
+    | '/portal/headcount'
     | '/portal/users'
     | '/portal/'
     | '/clients/$clientId'
     | '/contracts/$contractId'
     | '/deals/$dealId'
+    | '/recruitment/candidates'
     | '/settings/roles'
     | '/settings/users'
     | '/clients/'
     | '/contracts/'
     | '/pipeline/'
+    | '/recruitment/'
+    | '/recruitment/requests/$requestId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/sign-in'
     | '/accept-invitation/$token'
+    | '/portal/candidates'
+    | '/portal/headcount'
     | '/portal/users'
     | '/'
     | '/portal'
     | '/clients/$clientId'
     | '/contracts/$contractId'
     | '/deals/$dealId'
+    | '/recruitment/candidates'
     | '/settings/roles'
     | '/settings/users'
     | '/clients'
     | '/contracts'
     | '/pipeline'
+    | '/recruitment'
+    | '/recruitment/requests/$requestId'
   id:
     | '__root__'
     | '/_app'
     | '/portal'
     | '/sign-in'
     | '/accept-invitation/$token'
+    | '/portal/candidates'
+    | '/portal/headcount'
     | '/portal/users'
     | '/_app/'
     | '/portal/'
     | '/_app/clients/$clientId'
     | '/_app/contracts/$contractId'
     | '/_app/deals/$dealId'
+    | '/_app/recruitment/candidates'
     | '/_app/settings/roles'
     | '/_app/settings/users'
     | '/_app/clients/'
     | '/_app/contracts/'
     | '/_app/pipeline/'
+    | '/_app/recruitment/'
+    | '/_app/recruitment/requests/$requestId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -251,6 +313,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalIndexRouteImport
       parentRoute: typeof PortalRoute
     }
+    '/portal/candidates': {
+      id: '/portal/candidates'
+      path: '/candidates'
+      fullPath: '/portal/candidates'
+      preLoaderRoute: typeof PortalCandidatesRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/portal/headcount': {
+      id: '/portal/headcount'
+      path: '/headcount'
+      fullPath: '/portal/headcount'
+      preLoaderRoute: typeof PortalHeadcountRouteImport
+      parentRoute: typeof PortalRoute
+    }
     '/portal/users': {
       id: '/portal/users'
       path: '/users'
@@ -300,6 +376,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPipelineIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/recruitment/': {
+      id: '/_app/recruitment/'
+      path: '/recruitment'
+      fullPath: '/recruitment/'
+      preLoaderRoute: typeof AppRecruitmentIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/recruitment/candidates': {
+      id: '/_app/recruitment/candidates'
+      path: '/recruitment/candidates'
+      fullPath: '/recruitment/candidates'
+      preLoaderRoute: typeof AppRecruitmentCandidatesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/roles': {
       id: '/_app/settings/roles'
       path: '/settings/roles'
@@ -314,6 +404,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsUsersRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/recruitment/requests/$requestId': {
+      id: '/_app/recruitment/requests/$requestId'
+      path: '/recruitment/requests/$requestId'
+      fullPath: '/recruitment/requests/$requestId'
+      preLoaderRoute: typeof AppRecruitmentRequestsRequestIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -322,11 +419,14 @@ interface AppRouteChildren {
   AppClientsClientIdRoute: typeof AppClientsClientIdRoute
   AppContractsContractIdRoute: typeof AppContractsContractIdRoute
   AppDealsDealIdRoute: typeof AppDealsDealIdRoute
+  AppRecruitmentCandidatesRoute: typeof AppRecruitmentCandidatesRoute
   AppSettingsRolesRoute: typeof AppSettingsRolesRoute
   AppSettingsUsersRoute: typeof AppSettingsUsersRoute
   AppClientsIndexRoute: typeof AppClientsIndexRoute
   AppContractsIndexRoute: typeof AppContractsIndexRoute
   AppPipelineIndexRoute: typeof AppPipelineIndexRoute
+  AppRecruitmentIndexRoute: typeof AppRecruitmentIndexRoute
+  AppRecruitmentRequestsRequestIdRoute: typeof AppRecruitmentRequestsRequestIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -334,21 +434,28 @@ const AppRouteChildren: AppRouteChildren = {
   AppClientsClientIdRoute: AppClientsClientIdRoute,
   AppContractsContractIdRoute: AppContractsContractIdRoute,
   AppDealsDealIdRoute: AppDealsDealIdRoute,
+  AppRecruitmentCandidatesRoute: AppRecruitmentCandidatesRoute,
   AppSettingsRolesRoute: AppSettingsRolesRoute,
   AppSettingsUsersRoute: AppSettingsUsersRoute,
   AppClientsIndexRoute: AppClientsIndexRoute,
   AppContractsIndexRoute: AppContractsIndexRoute,
   AppPipelineIndexRoute: AppPipelineIndexRoute,
+  AppRecruitmentIndexRoute: AppRecruitmentIndexRoute,
+  AppRecruitmentRequestsRequestIdRoute: AppRecruitmentRequestsRequestIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 interface PortalRouteChildren {
+  PortalCandidatesRoute: typeof PortalCandidatesRoute
+  PortalHeadcountRoute: typeof PortalHeadcountRoute
   PortalUsersRoute: typeof PortalUsersRoute
   PortalIndexRoute: typeof PortalIndexRoute
 }
 
 const PortalRouteChildren: PortalRouteChildren = {
+  PortalCandidatesRoute: PortalCandidatesRoute,
+  PortalHeadcountRoute: PortalHeadcountRoute,
   PortalUsersRoute: PortalUsersRoute,
   PortalIndexRoute: PortalIndexRoute,
 }

@@ -27,10 +27,10 @@ Each slice is a thin vertical cut (API + UI + tests), committed when green. A mo
 | 4.1 | Deals, stages, board and list, weighted forecast | ✓ |
 | 4.2 | Win and lose; prospect → client; headcount request from won deals; renewal deals at 90 days (value estimated from the rate card until deployments exist) | ✓ |
 | **5** | **Recruitment** | |
-| 5.1 | Headcount requests (internal and portal), Awaiting contract / Open / Filled / Cancelled | |
-| 5.2 | Candidates and applications, stage rules | |
-| 5.3 | Portal: candidates submitted to client, approve and decline | |
-| 5.4 | Hire → staff member + pending deployment; no-show | |
+| 5.1 | Headcount requests (internal and portal), Awaiting contract / Open / Filled / Cancelled | ✓ |
+| 5.2 | Candidates and applications, stage rules | ✓ |
+| 5.3 | Portal: candidates submitted to client, approve and decline | ✓ |
+| 5.4 | Hire → staff member + pending deployment; no-show | ✓ |
 | **6** | **Staff and deployments** | |
 | 6.1 | Staff members with staff cost (`rates.view`) | |
 | 6.2 | Deployments: activation, ending with reason, cancellation; bench | |

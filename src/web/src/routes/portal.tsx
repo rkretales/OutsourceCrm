@@ -4,6 +4,13 @@ import { AppShell, type NavSection } from '@/features/shell/AppShell'
 
 const sections: NavSection[] = [
   { items: [{ label: 'Home', to: '/portal' }] },
+  {
+    title: 'Hiring',
+    items: [
+      { label: 'Headcount requests', to: '/portal/headcount', permission: 'portal.headcount.request' },
+      { label: 'Candidates', to: '/portal/candidates', permission: 'portal.headcount.request' },
+    ],
+  },
   { title: 'Administration', items: [{ label: 'Portal users', to: '/portal/users', permission: 'portal.users.manage' }] },
 ]
 

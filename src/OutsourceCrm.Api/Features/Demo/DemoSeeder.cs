@@ -4,6 +4,7 @@ using OutsourceCrm.Api.Features.Access;
 using OutsourceCrm.Api.Features.Clients;
 using OutsourceCrm.Api.Features.Contracts;
 using OutsourceCrm.Api.Features.Pipeline;
+using OutsourceCrm.Api.Features.Recruitment;
 using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Persistence;
 
@@ -38,6 +39,8 @@ public sealed partial class DemoSeeder(
             await SeedContractsAsync(company, ct);
             await SeedDealsAsync(company, ct);
         }
+
+        await SeedRecruitmentAsync(DemoAccounts.HarborPine, ct);
 
         foreach (var account in DemoAccounts.Portal)
         {
@@ -137,6 +140,64 @@ public sealed partial class DemoSeeder(
         LogSeededDeals(logger, company.Name);
     }
 
+    private async Task SeedRecruitmentAsync(DemoCompany company, CancellationToken ct)
+    {
+        using var _ = db.CompanyScope.Enter(company.Id);
+        if (await db.Candidates.AnyAsync(ct))
+        {
+            return;
+        }
+
+        var now = clock.GetUtcNow();
+        var today = CompanyCalendar.Today(company.TimeZoneId, clock);
+        var candidates = DemoRecruitment.Candidates.ToDictionary(c => c.FullName, c => Candidate.Add(c.FullName, c.Email, phone: null, c.Headline, now));
+        db.Candidates.AddRange(candidates.Values);
+
+        var clients = await db.Clients.ToDictionaryAsync(c => c.Name, c => c.Id, ct);
+        foreach (var demo in DemoRecruitment.Requests)
+        {
+            var clientId = clients[demo.Client];
+            var rate = await RateCard.CurrentRateAsync(db, clientId, demo.RoleTitle, today, ct);
+            var request = HeadcountRequest.Raise(clientId, demo.RoleTitle, demo.Positions, rate?.Id, dealId: null, now);
+            db.HeadcountRequests.Add(request);
+            foreach (var step in demo.Applications)
+            {
+                db.Applications.Add(Advance(Application.Start(request, candidates[step.Candidate].Id, now), request, step, now));
+            }
+        }
+
+        await db.SaveChangesAsync(ct);
+        LogSeededRecruitment(logger, company.Name);
+    }
+
+    /// <summary>Takes a new application to its demo stage through the same rules a recruiter follows.</summary>
+    private static Application Advance(Application application, HeadcountRequest request, DemoApplication step, DateTimeOffset now)
+    {
+        if (step.Stage == ApplicationStage.Rejected)
+        {
+            application.Reject(step.Reason!, now);
+            return application;
+        }
+
+        var target = step.Stage == ApplicationStage.Offer ? ApplicationStage.ClientInterview : step.Stage;
+        if (target != ApplicationStage.Sourced)
+        {
+            application.MoveTo(target, request, now);
+        }
+
+        if (step.ClientApproved)
+        {
+            application.ApproveByClient(now);
+        }
+
+        if (step.Stage == ApplicationStage.Offer)
+        {
+            application.MoveTo(ApplicationStage.Offer, request, now);
+        }
+
+        return application;
+    }
+
     private async Task<Guid> ClientIdAsync(DemoCompany company, string clientName, CancellationToken ct)
     {
         using var _ = db.CompanyScope.Enter(company.Id);
@@ -170,6 +231,9 @@ public sealed partial class DemoSeeder(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Seeded demo clients for {Company}")]
     private static partial void LogSeededClients(ILogger logger, string company);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Seeded demo recruitment for {Company}")]
+    private static partial void LogSeededRecruitment(ILogger logger, string company);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Seeded demo deals for {Company}")]
     private static partial void LogSeededDeals(ILogger logger, string company);

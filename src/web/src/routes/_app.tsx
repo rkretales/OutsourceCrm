@@ -16,6 +16,13 @@ const sections: NavSection[] = [
     ],
   },
   {
+    title: 'Recruitment',
+    items: [
+      { label: 'Headcount requests', to: '/recruitment', permission: 'recruitment.view' },
+      { label: 'Candidates', to: '/recruitment/candidates', permission: 'recruitment.view' },
+    ],
+  },
+  {
     title: 'Administration',
     items: [
       { label: 'Users', to: '/settings/users', permission: 'admin.users' },
