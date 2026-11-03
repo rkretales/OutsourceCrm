@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using OutsourceCrm.Api.Features.Access;
 using OutsourceCrm.Api.Features.Clients;
 using OutsourceCrm.Api.Features.Contracts;
+using OutsourceCrm.Api.Features.Pipeline;
 
 namespace OutsourceCrm.Api.Infrastructure.Persistence;
 
@@ -35,6 +36,7 @@ public sealed class CrmDbContext(DbContextOptions<CrmDbContext> options, Company
     public DbSet<UserRole> UserRoles => Set<UserRole>();
     public DbSet<Client> Clients => Set<Client>();
     public DbSet<Contract> Contracts => Set<Contract>();
+    public DbSet<Deal> Deals => Set<Deal>();
 
     /// <summary>
     /// Users of the current company. Identity's own lookups (sign-in by email, security stamp checks)

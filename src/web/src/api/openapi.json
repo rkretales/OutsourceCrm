@@ -1209,6 +1209,218 @@
           }
         }
       }
+    },
+    "/api/deals": {
+      "get": {
+        "tags": [
+          "Pipeline"
+        ],
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/DealStage"
+            }
+          },
+          {
+            "name": "clientId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "open",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedOfDealResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Pipeline"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenDealRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenDealResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/deals/forecast": {
+      "get": {
+        "tags": [
+          "Pipeline"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forecast"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/deals/{id}": {
+      "get": {
+        "tags": [
+          "Pipeline"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Pipeline"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeDealRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/deals/{id}/stage": {
+      "post": {
+        "tags": [
+          "Pipeline"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveDealStageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1456,6 +1668,55 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "ChangeDealRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "maxLength": 200,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ownerId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "seats": {
+            "maximum": 10000,
+            "minimum": 1,
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "roleTitle": {
+            "maxLength": 100,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "monthlyRate": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "expectedCloseDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
           }
         }
       },
@@ -1942,6 +2203,112 @@
           "All"
         ]
       },
+      "DealKind": {
+        "enum": [
+          "NewClient",
+          "Expansion",
+          "Renewal"
+        ]
+      },
+      "DealResponse": {
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "stage",
+          "clientId",
+          "clientName",
+          "owner",
+          "seats",
+          "roleTitle",
+          "monthlyRate",
+          "monthlyValue",
+          "weightedValue",
+          "expectedCloseDate",
+          "closedOn",
+          "lostReason",
+          "contractId"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DealKind"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/DealStage"
+          },
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clientName": {
+            "type": "string"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/PersonSummary"
+          },
+          "seats": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "roleTitle": {
+            "type": "string"
+          },
+          "monthlyRate": {
+            "type": "number",
+            "format": "double"
+          },
+          "monthlyValue": {
+            "type": "number",
+            "format": "double"
+          },
+          "weightedValue": {
+            "type": "number",
+            "format": "double"
+          },
+          "expectedCloseDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "closedOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "lostReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "contractId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "DealStage": {
+        "enum": [
+          "Lead",
+          "Qualified",
+          "Proposal",
+          "Negotiation",
+          "Won",
+          "Lost"
+        ]
+      },
       "DemoSignInRequest": {
         "required": [
           "email"
@@ -1973,6 +2340,30 @@
           },
           "company": {
             "type": "string"
+          }
+        }
+      },
+      "Forecast": {
+        "required": [
+          "stages",
+          "monthlyTotal",
+          "weightedTotal"
+        ],
+        "type": "object",
+        "properties": {
+          "stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StageForecast"
+            }
+          },
+          "monthlyTotal": {
+            "type": "number",
+            "format": "double"
+          },
+          "weightedTotal": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -2124,6 +2515,77 @@
           }
         }
       },
+      "MoveDealStageRequest": {
+        "required": [
+          "stage"
+        ],
+        "type": "object",
+        "properties": {
+          "stage": {
+            "$ref": "#/components/schemas/DealStage"
+          }
+        }
+      },
+      "OpenDealRequest": {
+        "required": [
+          "clientId",
+          "kind",
+          "title",
+          "ownerId",
+          "seats",
+          "roleTitle",
+          "monthlyRate",
+          "expectedCloseDate"
+        ],
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DealKind"
+          },
+          "title": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "ownerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "seats": {
+            "maximum": 10000,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "roleTitle": {
+            "maxLength": 100,
+            "type": "string"
+          },
+          "monthlyRate": {
+            "type": "number",
+            "format": "double"
+          },
+          "expectedCloseDate": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "OpenDealResponse": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "PagedOfClientListItem": {
         "required": [
           "items",
@@ -2166,6 +2628,35 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ContractListItem"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PagedOfDealResponse": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DealResponse"
             }
           },
           "page": {
@@ -2429,6 +2920,32 @@
           }
         }
       },
+      "StageForecast": {
+        "required": [
+          "stage",
+          "count",
+          "monthlyValue",
+          "weightedValue"
+        ],
+        "type": "object",
+        "properties": {
+          "stage": {
+            "$ref": "#/components/schemas/DealStage"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "monthlyValue": {
+            "type": "number",
+            "format": "double"
+          },
+          "weightedValue": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "UserKind": {
         "enum": [
           "Internal",
@@ -2527,6 +3044,9 @@
     },
     {
       "name": "Clients"
+    },
+    {
+      "name": "Pipeline"
     }
   ]
 }

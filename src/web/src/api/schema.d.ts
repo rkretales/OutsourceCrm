@@ -1454,6 +1454,225 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/deals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Page?: number;
+                    PageSize?: number;
+                    stage?: components["schemas"]["DealStage"];
+                    clientId?: string;
+                    open?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PagedOfDealResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["OpenDealRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OpenDealResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deals/forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Forecast"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DealResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChangeDealRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/deals/{id}/stage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MoveDealStageRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1516,6 +1735,18 @@ export interface components {
             /** Format: int32 */
             renewalTermMonths: number;
             reference?: null | string;
+        };
+        ChangeDealRequest: {
+            title?: null | string;
+            /** Format: uuid */
+            ownerId?: null | string;
+            /** Format: int32 */
+            seats?: null | number;
+            roleTitle?: null | string;
+            /** Format: double */
+            monthlyRate?: null | number;
+            /** Format: date */
+            expectedCloseDate?: null | string;
         };
         ChangeRateLineRequest: {
             /** Format: date */
@@ -1642,6 +1873,37 @@ export interface components {
         };
         /** @enum {unknown} */
         DataScope: "Assigned" | "All";
+        /** @enum {unknown} */
+        DealKind: "NewClient" | "Expansion" | "Renewal";
+        DealResponse: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            kind: components["schemas"]["DealKind"];
+            stage: components["schemas"]["DealStage"];
+            /** Format: uuid */
+            clientId: string;
+            clientName: string;
+            owner: components["schemas"]["PersonSummary"];
+            /** Format: int32 */
+            seats: number;
+            roleTitle: string;
+            /** Format: double */
+            monthlyRate: number;
+            /** Format: double */
+            monthlyValue: number;
+            /** Format: double */
+            weightedValue: number;
+            /** Format: date */
+            expectedCloseDate: string;
+            /** Format: date */
+            closedOn: null | string;
+            lostReason: null | string;
+            /** Format: uuid */
+            contractId: null | string;
+        };
+        /** @enum {unknown} */
+        DealStage: "Lead" | "Qualified" | "Proposal" | "Negotiation" | "Won" | "Lost";
         DemoSignInRequest: {
             email: string;
         };
@@ -1650,6 +1912,13 @@ export interface components {
             displayName: string;
             role: string;
             company: string;
+        };
+        Forecast: {
+            stages: components["schemas"]["StageForecast"][];
+            /** Format: double */
+            monthlyTotal: number;
+            /** Format: double */
+            weightedTotal: number;
         };
         InvitedUser: {
             /** Format: uuid */
@@ -1689,6 +1958,28 @@ export interface components {
             currency: string;
             timeZoneId: string;
         };
+        MoveDealStageRequest: {
+            stage: components["schemas"]["DealStage"];
+        };
+        OpenDealRequest: {
+            /** Format: uuid */
+            clientId: string;
+            kind: components["schemas"]["DealKind"];
+            title: string;
+            /** Format: uuid */
+            ownerId: string;
+            /** Format: int32 */
+            seats: number;
+            roleTitle: string;
+            /** Format: double */
+            monthlyRate: number;
+            /** Format: date */
+            expectedCloseDate: string;
+        };
+        OpenDealResponse: {
+            /** Format: uuid */
+            id: string;
+        };
         PagedOfClientListItem: {
             items: components["schemas"]["ClientListItem"][];
             /** Format: int32 */
@@ -1700,6 +1991,15 @@ export interface components {
         };
         PagedOfContractListItem: {
             items: components["schemas"]["ContractListItem"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            total: number;
+        };
+        PagedOfDealResponse: {
+            items: components["schemas"]["DealResponse"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -1775,6 +2075,15 @@ export interface components {
         SignInRequest: {
             email: string;
             password: string;
+        };
+        StageForecast: {
+            stage: components["schemas"]["DealStage"];
+            /** Format: int32 */
+            count: number;
+            /** Format: double */
+            monthlyValue: number;
+            /** Format: double */
+            weightedValue: number;
         };
         /** @enum {unknown} */
         UserKind: "Internal" | "Portal";
