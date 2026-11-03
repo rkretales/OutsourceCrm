@@ -481,6 +481,113 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("contact", (string)null);
                 });
 
+            modelBuilder.Entity("OutsourceCrm.Api.Features.Contracts.Contract", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("AutoRenew")
+                        .HasColumnType("boolean")
+                        .HasColumnName("auto_renew");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("client_id");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("date")
+                        .HasColumnName("end_date");
+
+                    b.Property<int>("PaymentTermsDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("payment_terms_days");
+
+                    b.Property<string>("Reference")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("reference");
+
+                    b.Property<int>("RenewalTermMonths")
+                        .HasColumnType("integer")
+                        .HasColumnName("renewal_term_months");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date")
+                        .HasColumnName("start_date");
+
+                    b.HasKey("Id")
+                        .HasName("pk_contracts");
+
+                    b.HasIndex("ClientId")
+                        .HasDatabaseName("ix_contracts_client_id");
+
+                    b.HasIndex("CompanyId", "EndDate")
+                        .HasDatabaseName("ix_contracts_company_id_end_date");
+
+                    b.ToTable("contracts", (string)null);
+                });
+
+            modelBuilder.Entity("OutsourceCrm.Api.Features.Contracts.RateLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("BillingModel")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("billing_model");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("client_id");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<Guid>("ContractId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("contract_id");
+
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_from");
+
+                    b.Property<DateOnly?>("EffectiveTo")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_to");
+
+                    b.Property<decimal>("Rate")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("rate");
+
+                    b.Property<string>("RoleTitle")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("role_title");
+
+                    b.HasKey("Id")
+                        .HasName("pk_rate_line");
+
+                    b.HasIndex("ClientId")
+                        .HasDatabaseName("ix_rate_line_client_id");
+
+                    b.HasIndex("ContractId")
+                        .HasDatabaseName("ix_rate_line_contract_id");
+
+                    b.ToTable("rate_line", (string)null);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
                 {
                     b.HasOne("OutsourceCrm.Api.Features.Access.AppUser", null)
@@ -621,6 +728,38 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_contact_clients_client_id");
+                });
+
+            modelBuilder.Entity("OutsourceCrm.Api.Features.Contracts.Contract", b =>
+                {
+                    b.HasOne("OutsourceCrm.Api.Features.Clients.Client", null)
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_contracts_clients_client_id");
+                });
+
+            modelBuilder.Entity("OutsourceCrm.Api.Features.Contracts.RateLine", b =>
+                {
+                    b.HasOne("OutsourceCrm.Api.Features.Clients.Client", null)
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_rate_line_clients_client_id");
+
+                    b.HasOne("OutsourceCrm.Api.Features.Contracts.Contract", null)
+                        .WithMany("RateLines")
+                        .HasForeignKey("ContractId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_rate_line_contracts_contract_id");
+                });
+
+            modelBuilder.Entity("OutsourceCrm.Api.Features.Contracts.Contract", b =>
+                {
+                    b.Navigation("RateLines");
                 });
 #pragma warning restore 612, 618
         }

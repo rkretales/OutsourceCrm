@@ -1,0 +1,20 @@
+using Microsoft.EntityFrameworkCore;
+using OutsourceCrm.Api.Infrastructure.Persistence;
+
+namespace OutsourceCrm.Api.Infrastructure;
+
+/// <summary>
+/// Today's date as the current company sees it. Contract status, renewal windows and invoice months
+/// follow the company's time zone, not the server's.
+/// </summary>
+public sealed class CompanyCalendar(CrmDbContext db, TimeProvider clock)
+{
+    private TimeZoneInfo? _zone;
+
+    public async Task<DateOnly> TodayAsync(CancellationToken ct)
+    {
+        _zone ??= TimeZoneInfo.FindSystemTimeZoneById(
+            await db.Companies.Where(c => c.Id == db.CompanyScope.CompanyId).Select(c => c.TimeZoneId).SingleAsync(ct));
+        return DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), _zone).DateTime);
+    }
+}

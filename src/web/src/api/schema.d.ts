@@ -663,6 +663,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rate-lines/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EndRateLineRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
     "/api/roles": {
         parameters: {
             query?: never;
@@ -1187,6 +1233,190 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/contracts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Page?: number;
+                    PageSize?: number;
+                    clientId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PagedOfContractListItem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateContractRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreateContractResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contracts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContractDetail"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChangeContractRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/contracts/{id}/rate-lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AddRateLineRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AddRateLineResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1202,9 +1432,25 @@ export interface components {
             /** @default false */
             isPrimary: boolean;
         };
+        AddRateLineRequest: {
+            roleTitle: string;
+            billingModel: components["schemas"]["BillingModel"];
+            /** Format: double */
+            rate: number;
+            /** Format: date */
+            effectiveFrom: string;
+            /** Format: date */
+            effectiveTo?: null | string;
+        };
+        AddRateLineResponse: {
+            /** Format: uuid */
+            id: string;
+        };
         AntiforgeryToken: {
             token: string;
         };
+        /** @enum {unknown} */
+        BillingModel: "PerSeatMonthly" | "Hourly";
         ChangeClientRequest: {
             name?: null | string;
             status?: null | components["schemas"]["ClientStatus"];
@@ -1221,6 +1467,18 @@ export interface components {
             phone?: null | string;
             jobTitle?: null | string;
             isPrimary?: null | boolean;
+        };
+        ChangeContractRequest: {
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: null | string;
+            /** Format: int32 */
+            paymentTermsDays: number;
+            autoRenew: boolean;
+            /** Format: int32 */
+            renewalTermMonths: number;
+            reference?: null | string;
         };
         ChangeRoleRequest: {
             name: string;
@@ -1264,6 +1522,41 @@ export interface components {
             jobTitle: null | string;
             isPrimary: boolean;
         };
+        ContractDetail: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clientId: string;
+            clientName: string;
+            reference: null | string;
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: null | string;
+            status: components["schemas"]["ContractStatus"];
+            /** Format: int32 */
+            paymentTermsDays: number;
+            autoRenew: boolean;
+            /** Format: int32 */
+            renewalTermMonths: number;
+            rateLines: components["schemas"]["RateLineResponse"][];
+        };
+        ContractListItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clientId: string;
+            clientName: string;
+            reference: null | string;
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: null | string;
+            status: components["schemas"]["ContractStatus"];
+            autoRenew: boolean;
+        };
+        /** @enum {unknown} */
+        ContractStatus: "Upcoming" | "Active" | "Ended";
         CreateClientRequest: {
             name: string;
             status: components["schemas"]["ClientStatus"];
@@ -1275,6 +1568,28 @@ export interface components {
             website?: null | string;
         };
         CreateClientResponse: {
+            /** Format: uuid */
+            id: string;
+        };
+        CreateContractRequest: {
+            /** Format: uuid */
+            clientId: string;
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: null | string;
+            /** Format: int32 */
+            paymentTermsDays: number;
+            autoRenew: boolean;
+            /**
+             * Format: int32
+             * @default 12
+             */
+            renewalTermMonths: number;
+            reference?: null | string;
+            rateLines?: null | components["schemas"]["AddRateLineRequest"][];
+        };
+        CreateContractResponse: {
             /** Format: uuid */
             id: string;
         };
@@ -1294,6 +1609,10 @@ export interface components {
             displayName: string;
             role: string;
             company: string;
+        };
+        EndRateLineRequest: {
+            /** Format: date */
+            effectiveTo: string;
         };
         InvitedUser: {
             /** Format: uuid */
@@ -1342,6 +1661,15 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PagedOfContractListItem: {
+            items: components["schemas"]["ContractListItem"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            total: number;
+        };
         Permission: {
             name: string;
             area: string;
@@ -1361,6 +1689,18 @@ export interface components {
             displayName: string;
             status: components["schemas"]["UserStatus"];
             roles: string[];
+        };
+        RateLineResponse: {
+            /** Format: uuid */
+            id: string;
+            roleTitle: string;
+            billingModel: components["schemas"]["BillingModel"];
+            /** Format: double */
+            rate: number;
+            /** Format: date */
+            effectiveFrom: string;
+            /** Format: date */
+            effectiveTo: null | string;
         };
         ReplaceAccountTeamRequest: {
             userIds: string[];

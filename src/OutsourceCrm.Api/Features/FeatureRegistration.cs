@@ -1,5 +1,6 @@
 using OutsourceCrm.Api.Features.Access;
 using OutsourceCrm.Api.Features.Clients;
+using OutsourceCrm.Api.Features.Contracts;
 using OutsourceCrm.Api.Features.Demo;
 using OutsourceCrm.Api.Features.Portal;
 using OutsourceCrm.Api.Infrastructure;
@@ -15,6 +16,7 @@ internal static class FeatureRegistration
         builder.Services.Configure<AppOptions>(builder.Configuration.GetSection(AppOptions.Section));
         builder.Services.AddScoped<CompanyProvisioning>();
         builder.Services.AddScoped<UserInvitations>();
+        builder.Services.AddScoped<CompanyCalendar>();
 
         builder.Services.Configure<DemoOptions>(builder.Configuration.GetSection(DemoOptions.Section));
         builder.Services.AddScoped<DemoSeeder>();
@@ -40,5 +42,6 @@ internal static class FeatureRegistration
         internalApi.MapClients();
         internalApi.MapContacts();
         internalApi.MapPortalUsers();
+        internalApi.MapContracts();
     }
 }
