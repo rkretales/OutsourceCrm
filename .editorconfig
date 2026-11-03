@@ -22,3 +22,7 @@ dotnet_diagnostic.CA1852.severity = suggestion
 dotnet_diagnostic.CA1062.severity = none
 # xUnit test names use underscores.
 dotnet_diagnostic.CA1707.severity = none
+
+[**/Migrations/*.cs]
+generated_code = true
+dotnet_analyzer_diagnostic.severity = none

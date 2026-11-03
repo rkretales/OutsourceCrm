@@ -1,3 +1,6 @@
+using System.Text.Json.Serialization;
+using OutsourceCrm.Api.Features.Access;
+using OutsourceCrm.Api.Infrastructure.Auth;
 using OutsourceCrm.Api.Infrastructure.Persistence;
 using Scalar.AspNetCore;
 
@@ -5,8 +8,13 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 builder.AddPersistence();
+builder.AddAuth();
 builder.Services.AddProblemDetails();
+builder.Services.AddValidation();
 builder.Services.AddOpenApi();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 var app = builder.Build();
 
@@ -24,6 +32,10 @@ app.UseStatusCodePages();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseApiAntiforgery();
+
 app.MapOpenApi();
 if (app.Environment.IsDevelopment())
 {
@@ -31,6 +43,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapDefaultEndpoints();
+
+var api = app.MapGroup("/api").RequireAuthorization();
+api.MapAuth();
 
 // Client-side routes fall back to the SPA; unknown /api paths stay 404 ProblemDetails.
 app.MapFallbackToFile("{*path:regex(^(?!api/).*$)}", "index.html");

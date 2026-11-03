@@ -10,8 +10,13 @@ const apiTarget =
   process.env.services__api__http__0 ?? process.env.API_HTTP ?? 'http://localhost:5080'
 
 export default defineConfig({
-  plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss()],
-  resolve: { alias: { '@': path.resolve(__dirname, './src') } },
+  plugins: [
+    // Route code splitting only matters in the browser; under Vitest it just slows the first render.
+    tanstackRouter({ target: 'react', autoCodeSplitting: !process.env.VITEST }),
+    react(),
+    tailwindcss(),
+  ],
+  resolve: { alias: { '@': path.resolve(import.meta.dirname, './src') } },
   server: {
     port: Number(process.env.PORT) || 5173,
     proxy: { '/api': { target: apiTarget, changeOrigin: true } },
