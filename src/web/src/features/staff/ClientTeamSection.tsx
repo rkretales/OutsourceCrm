@@ -6,8 +6,8 @@ import { deploymentStatusTone, deploymentsQuery } from './api'
 
 /** The people placed with a client now, on the client page. */
 export function ClientTeamSection({ clientId }: { clientId: string }) {
-  const { data, isPending } = useQuery(deploymentsQuery({ clientId, page: 1 }))
-  const current = (data?.items ?? []).filter((d) => d.status === 'Active' || d.status === 'Pending')
+  const { data, isPending } = useQuery(deploymentsQuery({ clientId, current: true, page: 1 }))
+  const current = data?.items ?? []
 
   return (
     <section aria-labelledby="team-placed-heading" className="rounded-lg border border-line bg-surface p-5">
@@ -38,6 +38,11 @@ export function ClientTeamSection({ clientId }: { clientId: string }) {
             </li>
           ))}
         </ul>
+      )}
+      {data && data.total > current.length && (
+        <Link to="/staff" className="mt-2 inline-block text-sm text-accent underline">
+          All {data.total} placed staff
+        </Link>
       )}
     </section>
   )

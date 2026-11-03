@@ -1,12 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
-import { api } from '@/api/client'
-import type { components } from '@/api/schema'
 import { Badge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { formatDate } from '@/lib/format'
-
-type TeamMember = components['schemas']['TeamMember']
+import { portalTeamQuery, type TeamMember } from './teamApi'
 
 const columns: Column<TeamMember>[] = [
   { header: 'Name', cell: (m) => <span className="font-medium">{m.fullName}</span> },
@@ -27,10 +24,7 @@ const columns: Column<TeamMember>[] = [
 
 /** The people placed with the client: who is working now, who starts soon and who is leaving. */
 export function PortalTeamPage() {
-  const { data, isPending } = useQuery({
-    queryKey: ['portal', 'team'],
-    queryFn: async () => (await api.GET('/api/portal/team')).data ?? [],
-  })
+  const { data, isPending } = useQuery(portalTeamQuery)
   return (
     <>
       <PageHeader title="Your team" description="People placed with your business." />

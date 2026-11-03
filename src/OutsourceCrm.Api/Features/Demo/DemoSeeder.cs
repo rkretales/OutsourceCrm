@@ -42,10 +42,9 @@ public sealed partial class DemoSeeder(
         }
 
         await SeedRecruitmentAsync(DemoAccounts.HarborPine, ct);
-        var names = new Queue<string>(DemoStaff.Names.Where(n => n is not DemoStaff.EndedPlacement and not DemoStaff.NewHire));
         foreach (var company in DemoAccounts.Companies)
         {
-            await SeedStaffAsync(company, names, ct);
+            await SeedStaffAsync(company, ct);
         }
 
         foreach (var account in DemoAccounts.Portal)
@@ -184,7 +183,7 @@ public sealed partial class DemoSeeder(
     /// Places demo staff in their seats from when each rate began (staggered by a few weeks so the history looks
     /// lived-in), and adds a bench: one person whose placement ended and one new hire not yet placed.
     /// </summary>
-    private async Task SeedStaffAsync(DemoCompany company, Queue<string> names, CancellationToken ct)
+    private async Task SeedStaffAsync(DemoCompany company, CancellationToken ct)
     {
         using var _ = db.CompanyScope.Enter(company.Id);
         if (await db.StaffMembers.AnyAsync(ct))
@@ -194,7 +193,8 @@ public sealed partial class DemoSeeder(
 
         var today = CompanyCalendar.Today(company.TimeZoneId, clock);
         var clients = await db.Clients.ToDictionaryAsync(c => c.Name, c => c.Id, ct);
-        var index = 0;
+        // Each company draws names from its own range, so re-seeding one company never reuses another's names.
+        var index = DemoAccounts.Companies.ToList().IndexOf(company) * 100;
         foreach (var seats in DemoStaff.Seats.Where(s => s.Company == company))
         {
             var rate = await RateCard.CurrentRateAsync(db, clients[seats.Client], seats.RoleTitle, today, ct);
@@ -205,8 +205,8 @@ public sealed partial class DemoSeeder(
 
             for (var person = 0; person < seats.People; person++)
             {
-                var start = rate.EffectiveFrom.AddDays(7 * (index++ % 9));
-                var staff = PlaceDemoStaff(names.Dequeue(), company, start, rate.Rate);
+                var start = rate.EffectiveFrom.AddDays(7 * (index % 9));
+                var staff = PlaceDemoStaff(DemoStaff.NameFor(index++), company, start, rate.Rate);
                 AddDeployment(staff, clients[seats.Client], rate.Id, start, today);
             }
         }

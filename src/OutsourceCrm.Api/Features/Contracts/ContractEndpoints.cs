@@ -16,6 +16,7 @@ internal static class ContractEndpoints
         var contracts = api.MapGroup("/contracts").WithTags("Contracts");
         contracts.MapGet("/", ListContracts).RequirePermission(Permissions.ContractsView);
         contracts.MapGet("/renewals-due", ListRenewalsDue).RequirePermission(Permissions.ContractsView);
+        contracts.MapGet("/current-rates", ListCurrentRates).RequirePermission(Permissions.ContractsView);
         contracts.MapGet("/{id:guid}", GetContract).RequirePermission(Permissions.ContractsView);
         contracts.MapPost("/", CreateContract.Handle).RequirePermission(Permissions.ContractsManage);
         contracts.MapPatch("/{id:guid}", ChangeContract.Handle).RequirePermission(Permissions.ContractsManage);
@@ -75,6 +76,19 @@ internal static class ContractEndpoints
             .ToListAsync(ct);
         return [.. rows.Select(r => new RenewalDue(
             r.Id, r.ClientId, r.ClientName, r.Reference, r.EndDate!.Value, r.EndDate.Value.DayNumber - today.DayNumber, r.AutoRenew))];
+    }
+
+    public sealed record CurrentRate(Guid RateLineId, string RoleTitle, BillingModel BillingModel, string? ContractReference);
+
+    /// <summary>The roles a client can be staffed in today: each rate line in effect on an active contract. For placing people.</summary>
+    private static async Task<IReadOnlyList<CurrentRate>> ListCurrentRates(Guid clientId, CrmDbContext db, CompanyCalendar calendar, CancellationToken ct)
+    {
+        var today = await calendar.TodayAsync(ct);
+        var contracts = await db.Contracts.AsNoTracking().Include(c => c.RateLines).Where(c => c.ClientId == clientId).ToListAsync(ct);
+        return [.. contracts
+            .Where(c => c.StatusOn(today) == ContractStatus.Active)
+            .SelectMany(c => c.RateLines.Where(l => l.IsEffectiveOn(today)).Select(l => new CurrentRate(l.Id, l.RoleTitle, l.BillingModel, c.Reference)))
+            .OrderBy(r => r.RoleTitle, StringComparer.OrdinalIgnoreCase)];
     }
 
     private static async Task<Results<Ok<ContractDetail>, NotFound>> GetContract(

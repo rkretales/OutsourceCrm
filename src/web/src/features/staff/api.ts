@@ -38,7 +38,7 @@ export const benchQuery = (page: number) =>
     placeholderData: keepPreviousData,
   })
 
-export const deploymentsQuery = (filter: { staffMemberId?: string; clientId?: string; page?: number }) =>
+export const deploymentsQuery = (filter: { staffMemberId?: string; clientId?: string; current?: boolean; page?: number }) =>
   queryOptions({
     queryKey: ['deployments', filter],
     queryFn: async () => (await api.GET('/api/deployments', { params: { query: filter } })).data!,
@@ -81,6 +81,25 @@ export function useEndDeployment() {
     onSuccess: invalidate,
   })
 }
+
+/** The roles a client can be staffed in today, for placing someone from the bench. */
+export const currentRatesQuery = (clientId: string) =>
+  queryOptions({
+    queryKey: ['contracts', 'current-rates', clientId],
+    queryFn: async () => (await api.GET('/api/contracts/current-rates', { params: { query: { clientId } } })).data ?? [],
+    enabled: clientId !== '',
+  })
+
+export function useDeployFromBench() {
+  const invalidate = useInvalidateStaff()
+  return useMutation({
+    mutationFn: async (body: components['schemas']['DeployFromBenchRequest']) => (await api.POST('/api/deployments', { body })).data!,
+    onSuccess: invalidate,
+  })
+}
+
+/** A monthly cost as typed in a form: empty, or an amount with up to two decimals. */
+export const costPattern = /^\d+(\.\d{1,2})?$/
 
 export function useCancelDeployment() {
   const invalidate = useInvalidateStaff()

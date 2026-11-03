@@ -28,13 +28,16 @@ internal static class EndDeployment
         }
 
         var today = await calendar.TodayAsync(ct);
+        // The calendar job runs hourly; act on the deployment as it stands today.
+        deployment.CatchUp(today);
         deployment.End(request.EndDate, request.Reason!.Value, today);
 
         HeadcountRequest? replacement = null;
         if (request.RequestReplacement)
         {
             var role = await db.Set<RateLine>().Where(l => l.Id == deployment.RateLineId).Select(l => l.RoleTitle).SingleAsync(ct);
-            var rate = await RateCard.CurrentRateAsync(db, deployment.ClientId, role, today, ct);
+            // The replacement starts the day after; open it on the rate in effect then.
+            var rate = await RateCard.CurrentRateAsync(db, deployment.ClientId, role, request.EndDate.AddDays(1), ct);
             replacement = HeadcountRequest.ForReplacement(deployment.ClientId, role, deployment.Id, rate?.Id, clock.GetUtcNow());
             db.HeadcountRequests.Add(replacement);
         }

@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using OutsourceCrm.Api.Features.Access;
@@ -20,11 +21,14 @@ internal static class StaffEndpoints
         staff.MapPatch("/{id:guid}", ChangeStaffMember.Handle).RequirePermission(Permissions.StaffManage);
     }
 
-    /// <summary><paramref name="MonthlyCost"/> is null for anyone without rates.view, whatever the stored value.</summary>
+    /// <summary><paramref name="MonthlyCost"/> is left out of the response for anyone without rates.view (SPEC §3: omitted, not zeroed).</summary>
     public sealed record StaffMemberResponse(
-        Guid Id, string FullName, string Email, string? Phone, DateOnly HiredOn, decimal? MonthlyCost, CurrentPlacement? Placement);
+        Guid Id, string FullName, string Email, string? Phone, DateOnly HiredOn,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] decimal? MonthlyCost,
+        CurrentPlacement? Placement);
 
-    public sealed record CurrentPlacement(Guid DeploymentId, Guid ClientId, string ClientName, string RoleTitle, DeploymentStatus Status);
+    /// <summary>Where the person works now. With a client outside the caller's data scope, only that they are placed elsewhere.</summary>
+    public sealed record CurrentPlacement(Guid DeploymentId, Guid? ClientId, string ClientName, string? RoleTitle, DeploymentStatus Status);
 
     public sealed record BenchEntry(Guid StaffMemberId, string FullName, string Email, DateOnly HiredOn, DateOnly? LastDeploymentEnded, int DaysOnBench);
 
@@ -40,7 +44,7 @@ internal static class StaffEndpoints
 
         var rows = await staff.OrderBy(s => s.FullName).ThenBy(s => s.Id).ToPagedAsync(page, ct);
         var placements = await PlacementsAsync(db, [.. rows.Items.Select(s => s.Id)], ct);
-        var seesCost = (await access.GetAsync(ct)).Has(Permissions.RatesView);
+        var seesCost = await StaffCost.CanSeeAsync(access, ct);
         return new Paged<StaffMemberResponse>(
             [.. rows.Items.Select(s => ToResponse(s, placements.GetValueOrDefault(s.Id), seesCost))], rows.Page, rows.PageSize, rows.Total);
     }
@@ -55,7 +59,7 @@ internal static class StaffEndpoints
         }
 
         var placements = await PlacementsAsync(db, [id], ct);
-        return TypedResults.Ok(ToResponse(staff, placements.GetValueOrDefault(id), (await access.GetAsync(ct)).Has(Permissions.RatesView)));
+        return TypedResults.Ok(ToResponse(staff, placements.GetValueOrDefault(id), await StaffCost.CanSeeAsync(access, ct)));
     }
 
     /// <summary>Everyone with no pending or active deployment, longest on the bench first.</summary>
@@ -80,10 +84,22 @@ internal static class StaffEndpoints
             rows.Page, rows.PageSize, rows.Total);
     }
 
-    /// <summary>Each staff member's current placement, if any, as the caller's data scope lets them see it.</summary>
-    private static async Task<Dictionary<Guid, CurrentPlacement>> PlacementsAsync(CrmDbContext db, List<Guid> staffIds, CancellationToken ct) =>
-        await DeploymentEndpoints.WithNames(db.Deployments.Where(Deployment.Current).Where(d => staffIds.Contains(d.StaffMemberId)), db)
-            .ToDictionaryAsync(d => d.StaffMemberId, d => new CurrentPlacement(d.Id, d.ClientId, d.ClientName, d.RoleTitle, d.Status), ct);
+    /// <summary>
+    /// Each staff member's current placement, if any. Placements with clients outside the caller's data scope still
+    /// show (the person is not on the bench) but without the client or role.
+    /// </summary>
+    private static async Task<Dictionary<Guid, CurrentPlacement>> PlacementsAsync(CrmDbContext db, List<Guid> staffIds, CancellationToken ct)
+    {
+        var current = await db.Deployments.IgnoreQueryFilters([CrmDbContext.ClientFilter]).Where(Deployment.Current)
+            .Where(d => staffIds.Contains(d.StaffMemberId))
+            .Select(d => new { d.Id, d.StaffMemberId, d.Status })
+            .ToListAsync(ct);
+        var ids = current.Select(d => d.Id).ToList();
+        var visible = await DeploymentViews.WithNames(db.Deployments.Where(d => ids.Contains(d.Id)), db).ToDictionaryAsync(d => d.Id, ct);
+        return current.ToDictionary(d => d.StaffMemberId, d => visible.TryGetValue(d.Id, out var v)
+            ? new CurrentPlacement(d.Id, v.ClientId, v.ClientName, v.RoleTitle, d.Status)
+            : new CurrentPlacement(d.Id, null, "Another client", null, d.Status));
+    }
 
     private static StaffMemberResponse ToResponse(StaffMember s, CurrentPlacement? placement, bool seesCost) =>
         new(s.Id, s.FullName, s.Email, s.Phone, s.HiredOn, seesCost ? s.MonthlyCost : null, placement);

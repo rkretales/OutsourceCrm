@@ -1,7 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http.HttpResults;
-using OutsourceCrm.Api.Features.Access;
-using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Auth;
 using OutsourceCrm.Api.Infrastructure.Persistence;
 
@@ -30,17 +28,5 @@ internal static class AddStaffMember
         db.StaffMembers.Add(staff);
         await db.SaveChangesAsync(ct);
         return TypedResults.Created($"/api/staff/{staff.Id}", new Response(staff.Id));
-    }
-}
-
-/// <summary>Staff cost is margin information: only rates.view can see or change it.</summary>
-internal static class StaffCost
-{
-    public static async Task EnsureCanSetAsync(UserAccess access, CancellationToken ct)
-    {
-        if (!(await access.GetAsync(ct)).Has(Permissions.RatesView))
-        {
-            throw new AccessDeniedException("Setting staff cost needs permission to see rates.");
-        }
     }
 }

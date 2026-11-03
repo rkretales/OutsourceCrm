@@ -15,8 +15,7 @@ internal sealed partial class DeploymentCalendar(CrmDbContext db, TimeProvider c
     private async Task CatchUpAsync(DateOnly today, CancellationToken ct)
     {
         var due = await db.Deployments
-            .Where(d => (d.Status == DeploymentStatus.Pending && d.StartDate <= today)
-                || (d.Status == DeploymentStatus.Active && d.EndDate != null && d.EndDate < today))
+            .Where(Deployment.DueForCatchUp(today))
             .ToListAsync(ct);
         foreach (var deployment in due)
         {

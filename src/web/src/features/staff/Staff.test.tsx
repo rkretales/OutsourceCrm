@@ -115,3 +115,51 @@ test('ending a deployment asks for the last day and reason, and can ask for a re
     }),
   )
 })
+
+test('someone on the bench is placed on a client’s current rate', async () => {
+  const { sent } = staffApi(['staff.view', 'staff.manage', 'contracts.view'])
+  server.use(
+    http.get('/api/clients', () =>
+      HttpResponse.json({
+        items: [
+          {
+            id: 'c2',
+            name: 'Brightwater Logistics',
+            status: 'Active',
+            industry: null,
+            country: null,
+            accountManager: { id: 'u', displayName: 'U', email: 'u@x' },
+          },
+        ],
+        page: 1,
+        pageSize: 100,
+        total: 1,
+      }),
+    ),
+    http.get('/api/contracts/current-rates', () =>
+      HttpResponse.json([
+        { rateLineId: 'r1', roleTitle: 'Support Agent', billingModel: 'PerSeatMonthly', contractReference: 'MSA-2025-003' },
+      ]),
+    ),
+    http.post('/api/deployments', async ({ request }) => {
+      sent.push({ url: new URL(request.url).pathname, body: await request.json() })
+      return HttpResponse.json({ id: 'd9' }, { status: 201 })
+    }),
+  )
+  const user = userEvent.setup()
+  render(<App initialPath="/staff/bench" />)
+
+  const row = await screen.findByRole('row', { name: /Jonah Reyes/ })
+  await user.click(within(row).getByRole('button', { name: 'Place Jonah Reyes' }))
+  const dialog = await screen.findByRole('dialog', { name: 'Place Jonah Reyes' })
+  await user.click(within(dialog).getByRole('button', { name: /Client/ }))
+  await user.click(await screen.findByRole('option', { name: 'Brightwater Logistics' }))
+  await user.click(within(dialog).getByRole('button', { name: /Role/ }))
+  await user.click(await screen.findByRole('option', { name: /Support Agent/ }))
+  await user.type(within(dialog).getByLabelText('Start date'), '2026-11-17')
+  await user.click(within(dialog).getByRole('button', { name: 'Place' }))
+
+  await waitFor(() =>
+    expect(sent).toContainEqual({ url: '/api/deployments', body: { staffMemberId: 's2', rateLineId: 'r1', startDate: '2026-11-17' } }),
+  )
+})

@@ -20,7 +20,10 @@ internal static class CancelDeployment
             return TypedResults.NotFound();
         }
 
-        deployment.Cancel(await calendar.TodayAsync(ct));
+        var today = await calendar.TodayAsync(ct);
+        // The calendar job runs hourly; act on the deployment as it stands today.
+        deployment.CatchUp(today);
+        deployment.Cancel(today);
         if (deployment.ApplicationId is { } applicationId)
         {
             var application = await db.Applications.SingleAsync(a => a.Id == applicationId, ct);

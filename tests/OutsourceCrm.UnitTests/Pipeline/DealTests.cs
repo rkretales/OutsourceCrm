@@ -97,7 +97,7 @@ public sealed class DealTests
     {
         var contract = Contract.Create(Guid.CreateVersion7(), new DateOnly(2025, 1, 1), new DateOnly(2026, 4, 30), 30, "MSA-1");
         contract.AddRateLine("QA Analyst", BillingModel.Hourly, 18m, new DateOnly(2025, 1, 1), null);
-        var renewal = Deal.OpenRenewal(contract, Guid.CreateVersion7(), Today);
+        var renewal = Deal.OpenRenewal(contract, Guid.CreateVersion7(), Today, new Dictionary<Guid, int>());
 
         renewal.Describe("Renewal, revised", renewal.OwnerId, renewal.Seats, renewal.RoleTitle, renewal.MonthlyRate, renewal.ExpectedCloseDate);
 

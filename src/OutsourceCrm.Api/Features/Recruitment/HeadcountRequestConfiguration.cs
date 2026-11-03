@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using OutsourceCrm.Api.Features.Clients;
 using OutsourceCrm.Api.Features.Contracts;
 using OutsourceCrm.Api.Features.Pipeline;
+using OutsourceCrm.Api.Features.Staff;
 
 namespace OutsourceCrm.Api.Features.Recruitment;
 
@@ -18,6 +19,8 @@ internal sealed class HeadcountRequestConfiguration : IEntityTypeConfiguration<H
         builder.HasOne<RateLine>().WithMany().HasForeignKey(r => r.RateLineId).OnDelete(DeleteBehavior.Restrict);
         // A deal is won once, so it asks for staff once.
         builder.HasIndex(r => r.DealId).IsUnique();
-        builder.HasOne<OutsourceCrm.Api.Features.Staff.Deployment>().WithMany().HasForeignKey(r => r.ReplacesDeploymentId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Deployment>().WithMany().HasForeignKey(r => r.ReplacesDeploymentId).OnDelete(DeleteBehavior.Restrict);
+        // A seat is replaced once.
+        builder.HasIndex(r => r.ReplacesDeploymentId).IsUnique();
     }
 }

@@ -33,7 +33,7 @@ internal static class HireApplication
 
         application.Hire(clock.GetUtcNow());
         headcount.RecordHire();
-        await EnsureRateHoldsAsync(db, headcount.RateLineId!.Value, request.StartDate, ct);
+        await RateCard.EnsureCoversAsync(db, headcount.RateLineId!.Value, request.StartDate, ct);
 
         var staff = await db.StaffMembers.SingleOrDefaultAsync(s => s.CandidateId == candidate.Id, ct);
         if (staff is null)
@@ -41,10 +41,9 @@ internal static class HireApplication
             staff = StaffMember.FromCandidate(candidate, request.StartDate);
             db.StaffMembers.Add(staff);
         }
-        // A placement with any client counts, including clients outside the caller's data scope.
-        else if (await db.Deployments.IgnoreQueryFilters([CrmDbContext.ClientFilter]).Where(Deployment.Current).AnyAsync(d => d.StaffMemberId == staff.Id, ct))
+        else
         {
-            throw new DomainException($"{staff.FullName} is already deployed. End that deployment before placing them again.");
+            await Placement.EnsureFreeAsync(db, staff, ct);
         }
 
         staff.RecordDeployment();
@@ -55,16 +54,5 @@ internal static class HireApplication
         // The request's and staff member's versions stop two hires racing for the last position or the same person.
         await db.SaveChangesAsync(ct);
         return TypedResults.Ok(new Response(staff.Id, deployment.Id, deployment.Status, deployment.StartDate));
-    }
-
-    /// <summary>The request's rate must still bill on the start date: the line in effect, on a contract active then.</summary>
-    private static async Task EnsureRateHoldsAsync(CrmDbContext db, Guid rateLineId, DateOnly startDate, CancellationToken ct)
-    {
-        var contract = await db.Contracts.Include(c => c.RateLines).SingleAsync(c => c.RateLines.Any(l => l.Id == rateLineId), ct);
-        var line = contract.RateLines.Single(l => l.Id == rateLineId);
-        if (!line.IsEffectiveOn(startDate) || contract.StatusOn(startDate) != ContractStatus.Active)
-        {
-            throw new FieldValidationException("startDate", ["The client's rate for this role does not cover this start date. Update the contract first."]);
-        }
     }
 }

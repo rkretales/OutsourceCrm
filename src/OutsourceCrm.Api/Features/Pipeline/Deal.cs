@@ -86,16 +86,19 @@ public sealed class Deal : ICompanyOwned, IClientOwned
     }
 
     /// <summary>
-    /// The renewal deal for a contract, expected to close on its end date and owned by the client's account
-    /// manager. Until deployments are tracked its value is an estimate: one seat of every role the contract
-    /// bills monthly, at today's rates. A contract billed only by the hour gives a renewal of unknown (zero) value.
+    /// The renewal deal for a contract, expected to close on its end date and owned by the client's account manager.
+    /// Its value is what the contract bills each month now: the seats filled on each per-seat rate, at that rate.
+    /// With no one placed yet it falls back to one seat of each per-seat role, and an hourly-only contract has no
+    /// value yet (zero).
     /// </summary>
-    public static Deal OpenRenewal(Contract contract, Guid ownerId, DateOnly today)
+    public static Deal OpenRenewal(Contract contract, Guid ownerId, DateOnly today, IReadOnlyDictionary<Guid, int> seatsByRateLine)
     {
         var end = contract.EndDate ?? throw new InvalidOperationException("An open-ended contract has nothing to renew.");
-        var current = contract.RateLines
-            .Where(l => l.BillingModel == BillingModel.PerSeatMonthly && l.IsEffectiveOn(today))
-            .ToList();
+        var perSeat = contract.RateLines.Where(l => l.BillingModel == BillingModel.PerSeatMonthly && l.IsEffectiveOn(today)).ToList();
+        var filled = perSeat.Select(l => (Line: l, Seats: seatsByRateLine.GetValueOrDefault(l.Id))).Where(x => x.Seats > 0).ToList();
+        var basis = filled.Count > 0 ? filled : [.. perSeat.Select(l => (Line: l, Seats: 1))];
+        var seats = basis.Sum(x => x.Seats);
+        var roles = basis.Select(x => x.Line.RoleTitle).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         return new Deal
         {
             Id = Guid.CreateVersion7(),
@@ -106,9 +109,10 @@ public sealed class Deal : ICompanyOwned, IClientOwned
             Stage = DealStage.Lead,
             Title = string.Create(CultureInfo.InvariantCulture, $"Renewal of {contract.Reference ?? "contract"} ending {end:d MMM yyyy}"),
             OwnerId = ownerId,
-            Seats = Math.Max(current.Count, 1),
-            RoleTitle = current.Count == 1 ? current[0].RoleTitle : "All roles on the contract",
-            MonthlyRate = current.Count == 0 ? 0m : decimal.Round(current.Sum(l => l.Rate) / current.Count, 2),
+            Seats = Math.Max(seats, 1),
+            RoleTitle = roles.Count == 1 ? roles[0] : "All roles on the contract",
+            // A blended rate, so seats x rate is what the contract bills each month.
+            MonthlyRate = seats == 0 ? 0m : decimal.Round(basis.Sum(x => x.Line.Rate * x.Seats) / seats, 2),
             ExpectedCloseDate = end,
         };
     }

@@ -19,7 +19,7 @@ import { useCan } from '@/features/auth/permissions'
 import { useMe } from '@/features/auth/session'
 import { formatMoney, isoDatePattern } from '@/lib/format'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
-import { deploymentStatusTone, staffQuery, useAddStaffMember, type StaffMember } from './api'
+import { costPattern, deploymentStatusTone, staffQuery, useAddStaffMember, type StaffMember } from './api'
 
 export function StaffPage() {
   const canManage = useCan('staff.manage')
@@ -47,7 +47,7 @@ export function StaffPage() {
       cell: (s) =>
         s.placement ? (
           <span className="flex flex-wrap items-center gap-1.5">
-            {s.placement.clientName} · {s.placement.roleTitle}
+            {s.placement.roleTitle ? `${s.placement.clientName} · ${s.placement.roleTitle}` : s.placement.clientName}
             {s.placement.status === 'Pending' && <Badge tone={deploymentStatusTone.Pending}>Starting</Badge>}
           </span>
         ) : (
@@ -97,7 +97,7 @@ const schema = z.object({
   email: z.email('Enter an email address.'),
   phone: z.string().max(50),
   hiredOn: z.string().regex(isoDatePattern, 'Enter the hire date.'),
-  monthlyCost: z.union([z.literal(''), z.string().regex(/^\d+(\.\d{1,2})?$/, 'Enter an amount, such as 950 or 950.50.')]),
+  monthlyCost: z.union([z.literal(''), z.string().regex(costPattern, 'Enter an amount, such as 950 or 950.50.')]),
 })
 
 /** Adds someone hired outside recruitment. The cost field appears only for people who can see rates. */

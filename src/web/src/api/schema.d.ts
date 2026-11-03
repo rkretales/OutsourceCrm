@@ -1621,6 +1621,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/contracts/current-rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    clientId: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CurrentRate"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/contracts/{id}": {
         parameters: {
             query?: never;
@@ -2462,6 +2499,7 @@ export interface paths {
                     page?: number;
                     pageSize?: number;
                     status?: components["schemas"]["DeploymentStatus"];
+                    current?: boolean;
                     clientId?: string;
                     staffMemberId?: string;
                 };
@@ -2483,7 +2521,30 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DeployFromBenchRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DeployFromBenchResponse"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2922,6 +2983,8 @@ export interface components {
             phone?: null | string;
             /** Format: double */
             monthlyCost?: null | number;
+            /** @default false */
+            clearMonthlyCost: boolean;
         };
         ChangeUserRequest: {
             roleIds?: null | string[];
@@ -3044,10 +3107,17 @@ export interface components {
             /** Format: uuid */
             deploymentId: string;
             /** Format: uuid */
-            clientId: string;
+            clientId: null | string;
             clientName: string;
-            roleTitle: string;
+            roleTitle: null | string;
             status: components["schemas"]["DeploymentStatus"];
+        };
+        CurrentRate: {
+            /** Format: uuid */
+            rateLineId: string;
+            roleTitle: string;
+            billingModel: components["schemas"]["BillingModel"];
+            contractReference: null | string;
         };
         /** @enum {unknown} */
         DataScope: "Assigned" | "All";
@@ -3092,6 +3162,18 @@ export interface components {
             displayName: string;
             role: string;
             company: string;
+        };
+        DeployFromBenchRequest: {
+            /** Format: uuid */
+            staffMemberId: string;
+            /** Format: uuid */
+            rateLineId: string;
+            /** Format: date */
+            startDate: string;
+        };
+        DeployFromBenchResponse: {
+            /** Format: uuid */
+            id: string;
         };
         DeploymentResponse: {
             /** Format: uuid */

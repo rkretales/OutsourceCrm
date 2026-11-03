@@ -93,7 +93,7 @@ Portal permissions: `portal.team.view`, `portal.timesheets.approve`, `portal.inv
 - A deal's value is monthly: seats × monthly rate. The weighted forecast uses 10, 25, 50 and 75% for the four open stages.
 - Winning a **new-client** deal converts its prospect to a client. Winning a **new-client** or **expansion** deal creates a headcount request for the deal's seats and role. If no active contract has a matching rate line, the request is created as *Awaiting contract*.
 - A new-client deal is for a prospect; an expansion is for an existing client, and winning one makes a former client active again. The kind is checked against the client again when the deal is won.
-- A **renewal deal** is won when its contract renews: winning it by hand extends the contract by one renewal term, and an automatic renewal closes the open renewal deal as won. Until deployments exist its value is estimated from the contract's per-seat rates (zero for a contract billed only by the hour). The job opens at most one renewal deal per contract end date, even on several API instances.
+- A **renewal deal** is won when its contract renews: winning it by hand extends the contract by one renewal term, and an automatic renewal closes the open renewal deal as won. Its value is what the contract bills each month now: filled seats on each per-seat rate at that rate (one seat per role when no one is placed; zero for a contract billed only by the hour). The job opens at most one renewal deal per contract end date, even on several API instances.
 
 ### Recruitment
 - Headcount request statuses: `AwaitingContract → Open → Filled | Cancelled`. A request references a rate line before any application can reach Offer. It becomes Filled when hires equal positions. Cancelling it withdraws every open application with reason "Request cancelled".
@@ -114,8 +114,8 @@ Portal permissions: `portal.team.view`, `portal.timesheets.approve`, `portal.inv
 ### Deployments and bench
 - Deployment statuses: `Pending → Active → Ended`, or `Pending → Cancelled`. A deployment becomes Active on its start date. Ending one requires an end date and a reason: `Resigned`, `Terminated`, `ClientEnded`, `ContractEnded` or `Redeployed`.
 - A staff member has at most one Pending or Active deployment at a time. A staff member with neither is **on the bench**. Days on the bench count from the end of their last deployment, or from their hire date.
-- Ending records the last day and reason; the deployment stays Active through that day and ends the day after (the hourly calendar job also activates deployments on their start date). Ending can raise a **replacement** request for one person in the same role.
-- Staff cost is returned only to holders of `rates.view`, and only they can set it.
+- Ending records the last day and reason; the deployment stays Active through that day and ends the day after (the hourly calendar job also activates deployments on their start date). Ending can raise a **replacement** request for one person in the same role, on the rate in effect the day after; a deployment is ended, and replaced, once. A no-show can be cancelled until the end of the start day. Someone on the bench can be placed directly on a client's current rate (`POST deployments`, with `GET contracts/current-rates?clientId=` listing the roles).
+- Staff cost is returned only to holders of `rates.view` (left out of the response otherwise), and only they can set or clear it. A placement with a client outside the caller's data scope shows as "Another client" without the role.
 - **Attrition** for a period: deployments ended as Resigned or Terminated, divided by average active headcount.
 
 ### Timesheets

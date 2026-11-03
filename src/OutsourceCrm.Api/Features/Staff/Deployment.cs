@@ -50,6 +50,10 @@ public sealed class Deployment : ICompanyOwned, IClientOwned
     /// <summary><see cref="IsCurrent"/> as a query filter. The unique index on current deployments spells the same rule in SQL.</summary>
     public static readonly Expression<Func<Deployment, bool>> Current = d => d.Status == DeploymentStatus.Pending || d.Status == DeploymentStatus.Active;
 
+    /// <summary>Deployments <see cref="CatchUp"/> would change today, so the calendar job loads only those.</summary>
+    public static Expression<Func<Deployment, bool>> DueForCatchUp(DateOnly today) => d =>
+        (d.Status == DeploymentStatus.Pending && d.StartDate <= today) || (d.Status == DeploymentStatus.Active && d.EndDate != null && d.EndDate < today);
+
     private Deployment() { }
 
     public static Deployment Plan(
@@ -110,6 +114,11 @@ public sealed class Deployment : ICompanyOwned, IClientOwned
                 : $"This deployment is already {Status.ToString().ToLowerInvariant()}.");
         }
 
+        if (EndDate is not null)
+        {
+            throw new DomainException("This deployment already has a last day.");
+        }
+
         if (lastDay < StartDate)
         {
             throw new FieldValidationException("endDate", ["The last day cannot be before the deployment started."]);
@@ -121,10 +130,14 @@ public sealed class Deployment : ICompanyOwned, IClientOwned
         CatchUp(today);
     }
 
-    /// <summary>Calls off a deployment that has not started, such as a hire who never turned up on their first day.</summary>
+    /// <summary>
+    /// Calls off a deployment that has not started, such as a hire who never turned up. Allowed until the end of the
+    /// start date, even though the calendar job has already made it Active that morning.
+    /// </summary>
     public void Cancel(DateOnly today)
     {
-        if (Status != DeploymentStatus.Pending || today > StartDate)
+        var notStarted = Status == DeploymentStatus.Pending || (Status == DeploymentStatus.Active && today == StartDate && EndDate is null);
+        if (!notStarted || today > StartDate)
         {
             throw new DomainException("Only a deployment that has not started can be cancelled. End an active one instead.");
         }

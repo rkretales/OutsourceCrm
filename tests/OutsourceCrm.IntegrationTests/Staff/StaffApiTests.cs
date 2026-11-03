@@ -22,7 +22,7 @@ public sealed class StaffApiTests(ApiFactory api)
         var forRecruiter = await (await recruiter.GetAsync($"/api/staff/{staff}")).ShouldBeJsonAsync();
 
         forAdmin.GetProperty("monthlyCost").GetDecimal().ShouldBe(950m);
-        forRecruiter.GetProperty("monthlyCost").ValueKind.ShouldBe(JsonValueKind.Null);
+        forRecruiter.TryGetProperty("monthlyCost", out _).ShouldBeFalse();
     }
 
     [Fact]
@@ -136,5 +136,71 @@ public sealed class StaffApiTests(ApiFactory api)
     {
         var all = await (await placements.Admin.GetAsync($"/api/deployments?clientId={placements.Client}")).ShouldBeJsonAsync();
         return all.GetProperty("items").EnumerateArray().Single(d => d.GetProperty("id").GetGuid() == deployment);
+    }
+
+    [Fact]
+    public async Task Someone_on_the_bench_is_placed_on_a_client_rate()
+    {
+        var placements = await Placements.StartAsync(api);
+        var staff = await AddStaffAsync(placements.Admin);
+        var rates = await (await placements.Admin.GetAsync($"/api/contracts/current-rates?clientId={placements.Client}")).ShouldBeJsonAsync();
+
+        var placed = await placements.Admin.PostAsync("/api/deployments", new
+        {
+            staffMemberId = staff, rateLineId = rates[0].GetProperty("rateLineId").GetGuid(), startDate = Iso(Today.AddDays(3)),
+        });
+
+        placed.StatusCode.ShouldBe(HttpStatusCode.Created);
+        var again = await placements.Admin.PostAsync("/api/deployments", new
+        {
+            staffMemberId = staff, rateLineId = rates[0].GetProperty("rateLineId").GetGuid(), startDate = Iso(Today.AddDays(30)),
+        });
+        await again.ShouldBeProblemAsync(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task A_hire_who_does_not_turn_up_on_the_first_day_is_a_no_show_even_after_activation()
+    {
+        var placements = await Placements.StartAsync(api);
+        var (_, deployment) = await placements.PlaceAsync("Maya Lindqvist", Today);
+        await placements.CatchUpDeploymentsAsync(Today);
+
+        (await placements.Admin.PostAsync($"/api/deployments/{deployment}/cancel", new { })).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+    }
+
+    [Fact]
+    public async Task A_deployment_is_ended_once()
+    {
+        var placements = await Placements.StartAsync(api);
+        var (_, deployment) = await placements.PlaceAsync("Maya Lindqvist", Today);
+        await placements.CatchUpDeploymentsAsync(Today);
+        var end = new { endDate = Iso(Today.AddDays(30)), reason = "Resigned", requestReplacement = true };
+        await placements.Admin.PostAsync($"/api/deployments/{deployment}/end", end);
+
+        await (await placements.Admin.PostAsync($"/api/deployments/{deployment}/end", end)).ShouldBeProblemAsync(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task A_cost_can_be_cleared()
+    {
+        var placements = await Placements.StartAsync(api);
+        var staff = await AddStaffAsync(placements.Admin, monthlyCost: 950m);
+
+        (await placements.Admin.PatchAsync($"/api/staff/{staff}", new { clearMonthlyCost = true })).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+
+        (await (await placements.Admin.GetAsync($"/api/staff/{staff}")).ShouldBeJsonAsync()).TryGetProperty("monthlyCost", out _).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Current_deployments_are_listed_on_their_own()
+    {
+        var placements = await Placements.StartAsync(api);
+        var (_, ended) = await placements.PlaceAsync("Maya Lindqvist", Today.AddDays(1));
+        await placements.Admin.PostAsync($"/api/deployments/{ended}/cancel", new { });
+        var (_, current) = await placements.PlaceAsync("Jonah Reyes", Today.AddDays(2));
+
+        var listed = await (await placements.Admin.GetAsync($"/api/deployments?clientId={placements.Client}&current=true")).ShouldBeJsonAsync();
+
+        listed.GetProperty("items").EnumerateArray().Select(d => d.GetProperty("id").GetGuid()).ShouldBe([current]);
     }
 }

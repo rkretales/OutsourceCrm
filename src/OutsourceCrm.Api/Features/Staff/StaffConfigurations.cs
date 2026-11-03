@@ -30,6 +30,8 @@ internal sealed class DeploymentConfiguration : IEntityTypeConfiguration<Deploym
         builder.Property(d => d.EndReason).HasConversion<string>().HasMaxLength(16);
         // The calendar job looks for deployments due to start or end.
         builder.HasIndex(d => new { d.CompanyId, d.Status, d.StartDate });
+        // The bench reads each person's last ended deployment.
+        builder.HasIndex(d => new { d.StaffMemberId, d.Status, d.EndDate });
         builder.Property(d => d.Version).IsConcurrencyToken();
         builder.Ignore(d => d.IsCurrent);
         builder.HasOne<StaffMember>().WithMany().HasForeignKey(d => d.StaffMemberId).OnDelete(DeleteBehavior.Restrict);

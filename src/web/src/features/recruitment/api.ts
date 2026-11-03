@@ -76,6 +76,9 @@ function useInvalidateRecruitment() {
     Promise.all([
       queryClient.invalidateQueries({ queryKey: ['headcount-requests'] }),
       queryClient.invalidateQueries({ queryKey: ['candidates'] }),
+      // A hire takes someone off the bench and adds a deployment.
+      queryClient.invalidateQueries({ queryKey: ['staff'] }),
+      queryClient.invalidateQueries({ queryKey: ['deployments'] }),
     ])
 }
 

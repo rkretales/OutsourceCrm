@@ -1,0 +1,158 @@
+using OutsourceCrm.Api.Infrastructure;
+using OutsourceCrm.Api.Infrastructure.Persistence;
+
+namespace OutsourceCrm.Api.Features.Timesheets;
+
+public enum TimesheetStatus
+{
+    Draft,
+    Submitted,
+    Approved,
+    Rejected,
+}
+
+/// <summary>The days a deployment covers; hours outside them must be zero.</summary>
+public sealed record WorkPeriod(DateOnly Start, DateOnly? End)
+{
+    public bool Covers(DateOnly day) => day >= Start && (End is not { } end || day <= end);
+}
+
+/// <summary>One staff member's daily hours for one Monday-to-Sunday week on one deployment, sent to the client for approval.</summary>
+public sealed class Timesheet : ICompanyOwned, IClientOwned
+{
+    public const decimal LongWeekHours = 50m;
+
+    public Guid Id { get; private set; }
+    public Guid CompanyId { get; private set; }
+    public Guid ClientId { get; private set; }
+    public Guid DeploymentId { get; private set; }
+
+    /// <summary>The Monday the week starts on.</summary>
+    public DateOnly WeekStart { get; private set; }
+
+    /// <summary>Hours for Monday to Sunday, in that order.</summary>
+    public decimal[] Hours { get; private set; } = new decimal[7];
+
+    public TimesheetStatus Status { get; private set; }
+    public DateTimeOffset? SubmittedAt { get; private set; }
+    public DateTimeOffset? DecidedAt { get; private set; }
+    public string? RejectionComment { get; private set; }
+
+    /// <summary>Approved by the company's rules because the client did not act in time, not by the client.</summary>
+    public bool DeemedApproved { get; private set; }
+
+    public int Version { get; private set; }
+
+    public decimal TotalHours => Hours.Sum();
+
+    /// <summary>More than 50 hours: accepted, but shown with a warning.</summary>
+    public bool IsLongWeek => TotalHours > LongWeekHours;
+
+    private Timesheet() { }
+
+    public static Timesheet Start(Guid deploymentId, Guid clientId, DateOnly weekStart, WorkPeriod period)
+    {
+        if (weekStart.DayOfWeek != DayOfWeek.Monday)
+        {
+            throw new FieldValidationException("weekStart", ["A timesheet week starts on a Monday."]);
+        }
+
+        if (!Enumerable.Range(0, 7).Any(day => period.Covers(weekStart.AddDays(day))))
+        {
+            throw new FieldValidationException("weekStart", ["The deployment does not cover any day of this week."]);
+        }
+
+        return new Timesheet { Id = Guid.CreateVersion7(), DeploymentId = deploymentId, ClientId = clientId, WeekStart = weekStart };
+    }
+
+    public void SetHours(IReadOnlyList<decimal> hours, WorkPeriod period)
+    {
+        EnsureDraft();
+        if (hours.Count != 7)
+        {
+            throw new FieldValidationException("hours", ["Give hours for each day from Monday to Sunday."]);
+        }
+
+        for (var day = 0; day < 7; day++)
+        {
+            if (hours[day] is < 0 or > 24 || decimal.Round(hours[day], 2) != hours[day])
+            {
+                throw new FieldValidationException($"hours[{day}]", ["Hours for a day are between 0 and 24, with at most two decimals."]);
+            }
+
+            if (hours[day] > 0 && !period.Covers(WeekStart.AddDays(day)))
+            {
+                throw new FieldValidationException($"hours[{day}]", ["The deployment does not cover this day, so it has no hours."]);
+            }
+        }
+
+        Hours = [.. hours];
+        Version++;
+    }
+
+    public void Submit(DateTimeOffset now)
+    {
+        EnsureDraft();
+        Status = TimesheetStatus.Submitted;
+        SubmittedAt = now;
+        Version++;
+    }
+
+    public void Approve(DateTimeOffset now)
+    {
+        EnsureSubmitted();
+        Status = TimesheetStatus.Approved;
+        DecidedAt = now;
+        Version++;
+    }
+
+    public void Reject(string comment, DateTimeOffset now)
+    {
+        EnsureSubmitted();
+        RejectionComment = Text.Required(comment, "comment");
+        Status = TimesheetStatus.Rejected;
+        DecidedAt = now;
+        Version++;
+    }
+
+    /// <summary>A rejected timesheet goes back to Draft to be corrected; the client's comment stays for reference.</summary>
+    public void Reopen()
+    {
+        if (Status != TimesheetStatus.Rejected)
+        {
+            throw new DomainException("Only a rejected timesheet can be reopened.");
+        }
+
+        Status = TimesheetStatus.Draft;
+        Version++;
+    }
+
+    /// <summary>Approves a timesheet the client has left submitted for <paramref name="deemedApprovalDays"/> days or more.</summary>
+    public bool DeemApproveIfDue(DateTimeOffset now, int deemedApprovalDays)
+    {
+        if (Status != TimesheetStatus.Submitted || SubmittedAt is not { } submitted || now < submitted.AddDays(deemedApprovalDays))
+        {
+            return false;
+        }
+
+        Approve(now);
+        DeemedApproved = true;
+        return true;
+    }
+
+    private void EnsureDraft()
+    {
+        if (Status != TimesheetStatus.Draft)
+        {
+            throw new DomainException($"This timesheet is {Status.ToString().ToLowerInvariant()}; only a draft can change.");
+        }
+    }
+
+    private void EnsureSubmitted()
+    {
+        if (Status != TimesheetStatus.Submitted)
+        {
+            throw new DomainException($"This timesheet is {Status.ToString().ToLowerInvariant()}; only a submitted one can be approved or rejected.");
+        }
+    }
+}

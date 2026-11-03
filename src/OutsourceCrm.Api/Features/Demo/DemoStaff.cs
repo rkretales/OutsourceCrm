@@ -28,13 +28,22 @@ public static class DemoStaff
         new(DemoAccounts.Meridian, "Seaview Hotels Group", "Reservations Agent", 3),
     ];
 
-    public static IReadOnlyList<string> Names { get; } =
+    private static readonly string[] FirstNames =
     [
-        "Amara Okafor", "Daniel Kim", "Sofia Marquez", "Liam Byrne", "Hana Sato", "Mateo Rossi", "Chloe Martin", "Ibrahim Haddad",
-        "Grace Mwangi", "Oliver Schmidt", "Aisha Rahman", "Noah Fischer", "Yuki Tanaka", "Lucia Fernandes", "Ethan Walsh", "Zara Ahmed",
-        "Felix Larsen", "Mia Novak", "Samuel Adeyemi", "Elif Demir", "Rafael Gomez", "Ingrid Berg", "Kofi Asante", "Leah Cohen",
-        "Arjun Mehta", "Clara Jensen", "Tomas Silva", "Nadia Petrov", "Pablo Ortiz", "Sienna Clarke",
+        "Amara", "Daniel", "Sofia", "Liam", "Hana", "Mateo", "Chloe", "Ibrahim", "Grace", "Oliver", "Aisha", "Noah", "Yuki", "Lucia",
+        "Ethan", "Zara", "Felix", "Mia", "Samuel", "Elif", "Rafael", "Ingrid", "Kofi", "Leah", "Tomas", "Nadia", "Pablo", "Sienna",
     ];
+
+    private static readonly string[] LastNames =
+    [
+        "Okafor", "Kim", "Marquez", "Byrne", "Sato", "Rossi", "Martin", "Haddad", "Mwangi", "Schmidt", "Rahman", "Fischer", "Tanaka",
+        "Fernandes", "Walsh", "Ahmed", "Larsen", "Novak", "Adeyemi", "Demir", "Gomez", "Berg", "Asante", "Cohen", "Silva", "Petrov",
+        "Ortiz", "Clarke", "Lindgren",
+    ];
+
+    /// <summary>The <paramref name="index"/>th demo name. Never runs out, and pairs names differently on each pass.</summary>
+    public static string NameFor(int index) =>
+        $"{FirstNames[index % FirstNames.Length]} {LastNames[(index + index / FirstNames.Length) % LastNames.Length]}";
 
     /// <summary>A Harbor &amp; Pine person whose placement ended, now on the bench, and one hired but not yet placed.</summary>
     public const string EndedPlacement = "Arjun Mehta";

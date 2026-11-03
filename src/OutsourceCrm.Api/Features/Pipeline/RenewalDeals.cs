@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using OutsourceCrm.Api.Features.Staff;
 using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Persistence;
 
@@ -30,9 +31,16 @@ internal sealed partial class RenewalDeals(CrmDbContext db, TimeProvider clock, 
 
         var clientIds = contracts.Select(c => c.ClientId).Distinct().ToList();
         var managers = await db.Clients.Where(c => clientIds.Contains(c.Id)).ToDictionaryAsync(c => c.Id, c => c.AccountManagerId, ct);
+        var lineIds = contracts.SelectMany(c => c.RateLines).Select(l => l.Id).ToList();
+        var seats = await db.Deployments
+            .Where(Deployment.Current)
+            .Where(d => lineIds.Contains(d.RateLineId))
+            .GroupBy(d => d.RateLineId)
+            .Select(g => new { RateLineId = g.Key, Seats = g.Count() })
+            .ToDictionaryAsync(g => g.RateLineId, g => g.Seats, ct);
         foreach (var contract in contracts)
         {
-            db.Deals.Add(Deal.OpenRenewal(contract, managers[contract.ClientId], today));
+            db.Deals.Add(Deal.OpenRenewal(contract, managers[contract.ClientId], today, seats));
         }
 
         await db.SaveChangesAsync(ct);

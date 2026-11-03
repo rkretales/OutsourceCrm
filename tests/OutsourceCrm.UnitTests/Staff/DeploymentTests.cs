@@ -62,7 +62,7 @@ public sealed class DeploymentTests
     public void Only_an_active_deployment_ends_and_only_a_pending_one_is_cancelled()
     {
         Should.Throw<DomainException>(() => StartingOn(Today).End(Today, EndReason.Terminated, Today.AddDays(-3)));
-        Should.Throw<DomainException>(() => ActiveSince(Today).Cancel(Today));
+        Should.Throw<DomainException>(() => ActiveSince(Today).Cancel(Today.AddDays(1)));
     }
 
     [Fact]
@@ -70,5 +70,12 @@ public sealed class DeploymentTests
     {
         Bench.DaysOn(today: Today, hiredOn: Today.AddDays(-40), lastDeploymentEnded: Today.AddDays(-12)).ShouldBe(12);
         Bench.DaysOn(today: Today, hiredOn: Today.AddDays(-40), lastDeploymentEnded: null).ShouldBe(40);
+    }
+
+    [Fact]
+    public void A_no_show_can_be_recorded_until_the_end_of_the_start_day()
+    {
+        Should.NotThrow(() => ActiveSince(Today).Cancel(Today));
+        Should.Throw<DomainException>(() => ActiveSince(Today).Cancel(Today.AddDays(1)));
     }
 }

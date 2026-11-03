@@ -1372,6 +1372,39 @@
         }
       }
     },
+    "/api/contracts/current-rates": {
+      "get": {
+        "tags": [
+          "Contracts"
+        ],
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CurrentRate"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/contracts/{id}": {
       "get": {
         "tags": [
@@ -2165,6 +2198,13 @@
             }
           },
           {
+            "name": "current",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "clientId",
             "in": "query",
             "schema": {
@@ -2188,6 +2228,33 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PagedOfDeploymentResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Staff"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeployFromBenchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeployFromBenchResponse"
                 }
               }
             }
@@ -3078,6 +3145,10 @@
               "number"
             ],
             "format": "double"
+          },
+          "clearMonthlyCost": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -3547,17 +3618,50 @@
             "format": "uuid"
           },
           "clientId": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "format": "uuid"
           },
           "clientName": {
             "type": "string"
           },
           "roleTitle": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "status": {
             "$ref": "#/components/schemas/DeploymentStatus"
+          }
+        }
+      },
+      "CurrentRate": {
+        "required": [
+          "rateLineId",
+          "roleTitle",
+          "billingModel",
+          "contractReference"
+        ],
+        "type": "object",
+        "properties": {
+          "rateLineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "roleTitle": {
+            "type": "string"
+          },
+          "billingModel": {
+            "$ref": "#/components/schemas/BillingModel"
+          },
+          "contractReference": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -3709,6 +3813,40 @@
           },
           "company": {
             "type": "string"
+          }
+        }
+      },
+      "DeployFromBenchRequest": {
+        "required": [
+          "staffMemberId",
+          "rateLineId",
+          "startDate"
+        ],
+        "type": "object",
+        "properties": {
+          "staffMemberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rateLineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "DeployFromBenchResponse": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       },

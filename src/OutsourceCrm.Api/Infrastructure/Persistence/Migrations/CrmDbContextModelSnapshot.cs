@@ -884,6 +884,7 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_headcount_requests_rate_line_id");
 
                     b.HasIndex("ReplacesDeploymentId")
+                        .IsUnique()
                         .HasDatabaseName("ix_headcount_requests_replaces_deployment_id");
 
                     b.ToTable("headcount_requests", (string)null);
@@ -966,6 +967,9 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CompanyId", "Status", "StartDate")
                         .HasDatabaseName("ix_deployments_company_id_status_start_date");
+
+                    b.HasIndex("StaffMemberId", "Status", "EndDate")
+                        .HasDatabaseName("ix_deployments_staff_member_id_status_end_date");
 
                     b.ToTable("deployments", (string)null);
                 });

@@ -17,6 +17,7 @@ import { useCan } from '@/features/auth/permissions'
 import { useMe } from '@/features/auth/session'
 import { formatDate, formatMoney, isoDatePattern } from '@/lib/format'
 import {
+  costPattern,
   deploymentStatusTone,
   deploymentsQuery,
   endReasonLabel,
@@ -208,7 +209,7 @@ const editSchema = z.object({
   fullName: z.string().trim().min(1, 'Enter the person’s name.').max(200),
   email: z.email('Enter an email address.'),
   phone: z.string().max(50),
-  monthlyCost: z.union([z.literal(''), z.string().regex(/^\d+(\.\d{1,2})?$/, 'Enter an amount, such as 950 or 950.50.')]),
+  monthlyCost: z.union([z.literal(''), z.string().regex(costPattern, 'Enter an amount, such as 950 or 950.50.')]),
 })
 
 function EditStaffDialog({ staff, onClose }: { staff: StaffMember; onClose: () => void }) {
@@ -229,8 +230,12 @@ function EditStaffDialog({ staff, onClose }: { staff: StaffMember; onClose: () =
   const submit = handleSubmit(async ({ monthlyCost, ...values }) => {
     setFailure(null)
     try {
-      // Cost is sent only by people who can see it, and only when given.
-      await change.mutateAsync({ ...values, monthlyCost: seesCost && monthlyCost ? Number(monthlyCost) : null })
+      // Cost is sent only by people who can see it; emptying the field clears it.
+      await change.mutateAsync({
+        ...values,
+        monthlyCost: seesCost && monthlyCost ? Number(monthlyCost) : null,
+        clearMonthlyCost: seesCost && !monthlyCost && staff.monthlyCost != null,
+      })
       onClose()
     } catch (error) {
       setFailure(applyServerErrors(error, ['fullName', 'email', 'phone', 'monthlyCost'], setError) || null)
