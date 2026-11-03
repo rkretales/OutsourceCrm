@@ -53,4 +53,4 @@ Each slice is a thin vertical cut (API + UI + tests), committed when green. A mo
 | 10.3 | Portal home | ✓ |
 | 10.4 | Full 12-month demo history so dashboards look real | ✓ |
 | **11** | **Authentik SSO** (optional Aspire resource, blueprint, OIDC sign-in linked by email) | ✓ |
-| **12** | **Hardening**: accessibility pass, README, CLAUDE.md, final review | |
+| **12** | **Hardening**: accessibility pass, README, CLAUDE.md, final review | ✓ |

@@ -16,7 +16,8 @@ COPY src/OutsourceCrm.Api/OutsourceCrm.Api.csproj src/OutsourceCrm.Api/
 RUN dotnet restore src/OutsourceCrm.Api/OutsourceCrm.Api.csproj
 COPY src/OutsourceCrm.ServiceDefaults/ src/OutsourceCrm.ServiceDefaults/
 COPY src/OutsourceCrm.Api/ src/OutsourceCrm.Api/
-RUN dotnet publish src/OutsourceCrm.Api/OutsourceCrm.Api.csproj --configuration Release --no-restore --output /app
+# The OpenAPI document is generated for the web app's types during development and CI, not in the image.
+RUN dotnet publish src/OutsourceCrm.Api/OutsourceCrm.Api.csproj --configuration Release --no-restore --output /app -p:OpenApiGenerateDocuments=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled
 WORKDIR /app
