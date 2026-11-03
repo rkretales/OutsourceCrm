@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider, createMemoryHistory, createRouter } from '@tanstack/react-router'
 import { useState } from 'react'
+import { RouteError } from './components/ui/RouteError'
 import { routeTree } from './routeTree.gen'
 
 export function createAppRouter(queryClient: QueryClient, initialPath?: string) {
@@ -8,6 +9,8 @@ export function createAppRouter(queryClient: QueryClient, initialPath?: string) 
     routeTree,
     context: { queryClient },
     defaultPreload: 'intent',
+    // A failed page load shows inside the layout, so navigation stays usable.
+    defaultErrorComponent: RouteError,
     history: initialPath ? createMemoryHistory({ initialEntries: [initialPath] }) : undefined,
   })
 }

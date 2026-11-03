@@ -1,0 +1,8 @@
+const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+
+/** A calendar date from the API ("2027-12-31") as "31 Dec 2027": unambiguous whatever the reader's locale. */
+export const formatDate = (isoDate: string | null | undefined) => (isoDate ? dateFormat.format(new Date(`${isoDate}T00:00:00Z`)) : '—')
+
+/** An amount in the company's currency (ADR 0005: one currency per company). */
+export const formatMoney = (amount: number, currency: string) =>
+  new Intl.NumberFormat(undefined, { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }).format(amount)

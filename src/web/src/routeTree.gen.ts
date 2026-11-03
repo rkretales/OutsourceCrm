@@ -18,6 +18,8 @@ import { Route as PortalIndexRouteImport } from './routes/portal/index'
 import { Route as PortalUsersRouteImport } from './routes/portal/users'
 import { Route as AppClientsIndexRouteImport } from './routes/_app/clients/index'
 import { Route as AppClientsClientIdRouteImport } from './routes/_app/clients/$clientId'
+import { Route as AppContractsIndexRouteImport } from './routes/_app/contracts/index'
+import { Route as AppContractsContractIdRouteImport } from './routes/_app/contracts/$contractId'
 import { Route as AppSettingsRolesRouteImport } from './routes/_app/settings/roles'
 import { Route as AppSettingsUsersRouteImport } from './routes/_app/settings/users'
 
@@ -65,6 +67,16 @@ const AppClientsClientIdRoute = AppClientsClientIdRouteImport.update({
   path: '/clients/$clientId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppContractsIndexRoute = AppContractsIndexRouteImport.update({
+  id: '/contracts/',
+  path: '/contracts/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppContractsContractIdRoute = AppContractsContractIdRouteImport.update({
+  id: '/contracts/$contractId',
+  path: '/contracts/$contractId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsRolesRoute = AppSettingsRolesRouteImport.update({
   id: '/settings/roles',
   path: '/settings/roles',
@@ -84,9 +96,11 @@ export interface FileRoutesByFullPath {
   '/portal/users': typeof PortalUsersRoute
   '/portal/': typeof PortalIndexRoute
   '/clients/$clientId': typeof AppClientsClientIdRoute
+  '/contracts/$contractId': typeof AppContractsContractIdRoute
   '/settings/roles': typeof AppSettingsRolesRoute
   '/settings/users': typeof AppSettingsUsersRoute
   '/clients/': typeof AppClientsIndexRoute
+  '/contracts/': typeof AppContractsIndexRoute
 }
 export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
@@ -95,9 +109,11 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/portal': typeof PortalIndexRoute
   '/clients/$clientId': typeof AppClientsClientIdRoute
+  '/contracts/$contractId': typeof AppContractsContractIdRoute
   '/settings/roles': typeof AppSettingsRolesRoute
   '/settings/users': typeof AppSettingsUsersRoute
   '/clients': typeof AppClientsIndexRoute
+  '/contracts': typeof AppContractsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -109,9 +125,11 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/portal/': typeof PortalIndexRoute
   '/_app/clients/$clientId': typeof AppClientsClientIdRoute
+  '/_app/contracts/$contractId': typeof AppContractsContractIdRoute
   '/_app/settings/roles': typeof AppSettingsRolesRoute
   '/_app/settings/users': typeof AppSettingsUsersRoute
   '/_app/clients/': typeof AppClientsIndexRoute
+  '/_app/contracts/': typeof AppContractsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -123,9 +141,11 @@ export interface FileRouteTypes {
     | '/portal/users'
     | '/portal/'
     | '/clients/$clientId'
+    | '/contracts/$contractId'
     | '/settings/roles'
     | '/settings/users'
     | '/clients/'
+    | '/contracts/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/sign-in'
@@ -134,9 +154,11 @@ export interface FileRouteTypes {
     | '/'
     | '/portal'
     | '/clients/$clientId'
+    | '/contracts/$contractId'
     | '/settings/roles'
     | '/settings/users'
     | '/clients'
+    | '/contracts'
   id:
     | '__root__'
     | '/_app'
@@ -147,9 +169,11 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/portal/'
     | '/_app/clients/$clientId'
+    | '/_app/contracts/$contractId'
     | '/_app/settings/roles'
     | '/_app/settings/users'
     | '/_app/clients/'
+    | '/_app/contracts/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -224,6 +248,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppClientsClientIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/contracts/': {
+      id: '/_app/contracts/'
+      path: '/contracts'
+      fullPath: '/contracts/'
+      preLoaderRoute: typeof AppContractsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/contracts/$contractId': {
+      id: '/_app/contracts/$contractId'
+      path: '/contracts/$contractId'
+      fullPath: '/contracts/$contractId'
+      preLoaderRoute: typeof AppContractsContractIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/roles': {
       id: '/_app/settings/roles'
       path: '/settings/roles'
@@ -244,17 +282,21 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppClientsClientIdRoute: typeof AppClientsClientIdRoute
+  AppContractsContractIdRoute: typeof AppContractsContractIdRoute
   AppSettingsRolesRoute: typeof AppSettingsRolesRoute
   AppSettingsUsersRoute: typeof AppSettingsUsersRoute
   AppClientsIndexRoute: typeof AppClientsIndexRoute
+  AppContractsIndexRoute: typeof AppContractsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppClientsClientIdRoute: AppClientsClientIdRoute,
+  AppContractsContractIdRoute: AppContractsContractIdRoute,
   AppSettingsRolesRoute: AppSettingsRolesRoute,
   AppSettingsUsersRoute: AppSettingsUsersRoute,
   AppClientsIndexRoute: AppClientsIndexRoute,
+  AppContractsIndexRoute: AppContractsIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

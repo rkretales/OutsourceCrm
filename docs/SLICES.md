@@ -21,7 +21,7 @@ Each slice is a thin vertical cut (API + UI + tests), committed when green. A mo
 | 2.3 | Contacts | ✓ |
 | 2.4 | Portal users: invite by internal user and by Client Admin | ✓ |
 | **3** | **Contracts** | |
-| 3.1 | Contracts with rate lines and effective dates; `rates.view` redaction | |
+| 3.1 | Contracts with rate lines and effective dates (bill rates show under `contracts.view`; `rates.view` redaction starts with staff cost in module 6) | ✓ |
 | 3.2 | Renewals due, auto-renew job | |
 | **4** | **Pipeline** | |
 | 4.1 | Deals, stages, board and list, weighted forecast | |
