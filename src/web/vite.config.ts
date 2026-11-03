@@ -7,8 +7,7 @@ import path from 'node:path'
 // Under Aspire the API address arrives as service-discovery variables. Proxying /api keeps the
 // browser on a single origin, so the session cookie is first-party and needs no CORS. The host is
 // passed through so the API builds its SSO callback and redirects for this origin, not its own.
-const apiTarget =
-  process.env.services__api__http__0 ?? process.env.API_HTTP ?? 'http://localhost:5080'
+const apiTarget = process.env.services__api__http__0 ?? process.env.API_HTTP ?? 'http://localhost:5080'
 
 export default defineConfig({
   plugins: [
