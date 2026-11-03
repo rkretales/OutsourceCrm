@@ -64,9 +64,7 @@ const demoUsers = [
 test('demo mode offers one-click sign-in for each demo account, grouped by company', async () => {
   let currentUser: string | null = null
   server.use(
-    http.get('/api/me', () =>
-      currentUser ? HttpResponse.json(signedInAs({ displayName: currentUser })) : problem(401, 'Unauthorized'),
-    ),
+    http.get('/api/me', () => (currentUser ? HttpResponse.json(signedInAs({ displayName: currentUser })) : problem(401, 'Unauthorized'))),
     http.get('/api/auth/demo-users', () => HttpResponse.json(demoUsers)),
     http.post('/api/auth/demo-sign-in', async ({ request }) => {
       const { email } = (await request.json()) as { email: string }

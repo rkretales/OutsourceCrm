@@ -33,14 +33,7 @@ export function DataTable<T>({ label, columns, rows, rowKey, isLoading, empty }:
   )
 }
 
-function TableBody<T>({
-  label,
-  columns,
-  rows,
-  rowKey,
-  status,
-  isLoading,
-}: Omit<DataTableProps<T>, 'empty'> & { status: ReactNode }) {
+function TableBody<T>({ label, columns, rows, rowKey, status, isLoading }: Omit<DataTableProps<T>, 'empty'> & { status: ReactNode }) {
   return (
     <Table label={label} isBusy={isLoading}>
       <thead>

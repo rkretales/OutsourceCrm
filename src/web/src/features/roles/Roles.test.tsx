@@ -14,7 +14,15 @@ const catalogue = [
 function rolesApi() {
   const roles = [
     { id: 'r-owner', name: 'Owner', kind: 'Internal', dataScope: 'All', isLocked: true, permissions: ['clients.view'], userCount: 1 },
-    { id: 'r-support', name: 'Support Agent', kind: 'Internal', dataScope: 'Assigned', isLocked: false, permissions: ['clients.view'], userCount: 0 },
+    {
+      id: 'r-support',
+      name: 'Support Agent',
+      kind: 'Internal',
+      dataScope: 'Assigned',
+      isLocked: false,
+      permissions: ['clients.view'],
+      userCount: 0,
+    },
   ]
   const sent: { method: string; body?: unknown }[] = []
   server.use(
@@ -30,7 +38,10 @@ function rolesApi() {
     }),
     http.delete('/api/roles/:id', ({ params }) => {
       sent.push({ method: 'DELETE' })
-      roles.splice(roles.findIndex((r) => r.id === params.id), 1)
+      roles.splice(
+        roles.findIndex((r) => r.id === params.id),
+        1,
+      )
       return new HttpResponse(null, { status: 204 })
     }),
   )

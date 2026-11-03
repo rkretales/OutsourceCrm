@@ -7,9 +7,7 @@
   "paths": {
     "/api/auth/antiforgery": {
       "get": {
-        "tags": [
-          "Auth"
-        ],
+        "tags": ["Auth"],
         "responses": {
           "200": {
             "description": "OK",
@@ -26,9 +24,7 @@
     },
     "/api/auth/sign-in": {
       "post": {
-        "tags": [
-          "Auth"
-        ],
+        "tags": ["Auth"],
         "requestBody": {
           "content": {
             "application/json": {
@@ -48,9 +44,7 @@
     },
     "/api/auth/sign-out": {
       "post": {
-        "tags": [
-          "Auth"
-        ],
+        "tags": ["Auth"],
         "responses": {
           "204": {
             "description": "No Content"
@@ -60,9 +54,7 @@
     },
     "/api/auth/providers": {
       "get": {
-        "tags": [
-          "Auth"
-        ],
+        "tags": ["Auth"],
         "responses": {
           "200": {
             "description": "OK",
@@ -79,9 +71,7 @@
     },
     "/api/auth/sso/authentik": {
       "get": {
-        "tags": [
-          "Auth"
-        ],
+        "tags": ["Auth"],
         "responses": {
           "404": {
             "description": "Not Found"
@@ -91,9 +81,7 @@
     },
     "/api/auth/sso/authentik/complete": {
       "get": {
-        "tags": [
-          "Auth"
-        ],
+        "tags": ["Auth"],
         "responses": {
           "200": {
             "description": "OK"
@@ -103,9 +91,7 @@
     },
     "/api/me": {
       "get": {
-        "tags": [
-          "Auth"
-        ],
+        "tags": ["Auth"],
         "responses": {
           "200": {
             "description": "OK",
@@ -122,9 +108,7 @@
     },
     "/api/auth/demo-users": {
       "get": {
-        "tags": [
-          "Auth"
-        ],
+        "tags": ["Auth"],
         "responses": {
           "200": {
             "description": "OK",
@@ -147,9 +131,7 @@
     },
     "/api/auth/demo-sign-in": {
       "post": {
-        "tags": [
-          "Auth"
-        ],
+        "tags": ["Auth"],
         "requestBody": {
           "content": {
             "application/json": {
@@ -172,9 +154,7 @@
     },
     "/api/portal/roles": {
       "get": {
-        "tags": [
-          "Portal"
-        ],
+        "tags": ["Portal"],
         "responses": {
           "200": {
             "description": "OK",
@@ -194,9 +174,7 @@
     },
     "/api/portal/users": {
       "get": {
-        "tags": [
-          "Portal"
-        ],
+        "tags": ["Portal"],
         "responses": {
           "200": {
             "description": "OK",
@@ -214,9 +192,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Portal"
-        ],
+        "tags": ["Portal"],
         "requestBody": {
           "content": {
             "application/json": {
@@ -243,9 +219,7 @@
     },
     "/api/portal/headcount-requests": {
       "get": {
-        "tags": [
-          "Portal"
-        ],
+        "tags": ["Portal"],
         "parameters": [
           {
             "name": "page",
@@ -297,9 +271,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Portal"
-        ],
+        "tags": ["Portal"],
         "requestBody": {
           "content": {
             "application/json": {
@@ -326,9 +298,7 @@
     },
     "/api/portal/candidates": {
       "get": {
-        "tags": [
-          "Portal"
-        ],
+        "tags": ["Portal"],
         "parameters": [
           {
             "name": "page",
@@ -367,9 +337,7 @@
     },
     "/api/portal/applications/{id}/approve": {
       "post": {
-        "tags": [
-          "Portal"
-        ],
+        "tags": ["Portal"],
         "parameters": [
           {
             "name": "id",
@@ -393,9 +361,7 @@
     },
     "/api/portal/applications/{id}/decline": {
       "post": {
-        "tags": [
-          "Portal"
-        ],
+        "tags": ["Portal"],
         "parameters": [
           {
             "name": "id",
@@ -419,9 +385,7 @@
     },
     "/api/portal/team": {
       "get": {
-        "tags": [
-          "Portal"
-        ],
+        "tags": ["Portal"],
         "responses": {
           "200": {
             "description": "OK",
@@ -441,9 +405,7 @@
     },
     "/api/portal/home": {
       "get": {
-        "tags": [
-          "Portal"
-        ],
+        "tags": ["Portal"],
         "responses": {
           "200": {
             "description": "OK",
@@ -460,9 +422,7 @@
     },
     "/api/portal/timesheets": {
       "get": {
-        "tags": [
-          "Portal"
-        ],
+        "tags": ["Portal"],
         "parameters": [
           {
             "name": "page",
@@ -501,9 +461,7 @@
     },
     "/api/portal/timesheets/{id}/approve": {
       "post": {
-        "tags": [
-          "Portal"
-        ],
+        "tags": ["Portal"],
         "parameters": [
           {
             "name": "id",
@@ -527,9 +485,7 @@
     },
     "/api/portal/timesheets/{id}/reject": {
       "post": {
-        "tags": [
-          "Portal"
-        ],
+        "tags": ["Portal"],
         "parameters": [
           {
             "name": "id",
@@ -563,9 +519,7 @@
     },
     "/api/portal/invoices": {
       "get": {
-        "tags": [
-          "Portal"
-        ],
+        "tags": ["Portal"],
         "parameters": [
           {
             "name": "page",
@@ -604,9 +558,7 @@
     },
     "/api/portal/invoices/{id}": {
       "get": {
-        "tags": [
-          "Portal"
-        ],
+        "tags": ["Portal"],
         "parameters": [
           {
             "name": "id",
@@ -637,9 +589,7 @@
     },
     "/api/portal/requests": {
       "get": {
-        "tags": [
-          "Portal"
-        ],
+        "tags": ["Portal"],
         "parameters": [
           {
             "name": "page",
@@ -676,9 +626,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Portal"
-        ],
+        "tags": ["Portal"],
         "requestBody": {
           "content": {
             "application/json": {
@@ -705,9 +653,7 @@
     },
     "/api/portal/requests/{id}": {
       "get": {
-        "tags": [
-          "Portal"
-        ],
+        "tags": ["Portal"],
         "parameters": [
           {
             "name": "id",
@@ -738,9 +684,7 @@
     },
     "/api/portal/requests/{id}/messages": {
       "post": {
-        "tags": [
-          "Portal"
-        ],
+        "tags": ["Portal"],
         "parameters": [
           {
             "name": "id",
@@ -781,9 +725,7 @@
     },
     "/api/permissions": {
       "get": {
-        "tags": [
-          "Roles"
-        ],
+        "tags": ["Roles"],
         "responses": {
           "200": {
             "description": "OK",
@@ -803,9 +745,7 @@
     },
     "/api/invitations/{token}/accept": {
       "post": {
-        "tags": [
-          "Users"
-        ],
+        "tags": ["Users"],
         "parameters": [
           {
             "name": "token",
@@ -838,9 +778,7 @@
     },
     "/api/clients/{clientId}/contacts": {
       "get": {
-        "tags": [
-          "Contacts"
-        ],
+        "tags": ["Contacts"],
         "parameters": [
           {
             "name": "clientId",
@@ -872,9 +810,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Contacts"
-        ],
+        "tags": ["Contacts"],
         "parameters": [
           {
             "name": "clientId",
@@ -915,9 +851,7 @@
     },
     "/api/contacts/{id}": {
       "patch": {
-        "tags": [
-          "Contacts"
-        ],
+        "tags": ["Contacts"],
         "parameters": [
           {
             "name": "id",
@@ -949,9 +883,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Contacts"
-        ],
+        "tags": ["Contacts"],
         "parameters": [
           {
             "name": "id",
@@ -975,9 +907,7 @@
     },
     "/api/clients/portal-roles": {
       "get": {
-        "tags": [
-          "Portal users"
-        ],
+        "tags": ["Portal users"],
         "responses": {
           "200": {
             "description": "OK",
@@ -997,9 +927,7 @@
     },
     "/api/clients/{clientId}/portal-users": {
       "get": {
-        "tags": [
-          "Portal users"
-        ],
+        "tags": ["Portal users"],
         "parameters": [
           {
             "name": "clientId",
@@ -1031,9 +959,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Portal users"
-        ],
+        "tags": ["Portal users"],
         "parameters": [
           {
             "name": "clientId",
@@ -1074,9 +1000,7 @@
     },
     "/api/rate-lines/{id}": {
       "patch": {
-        "tags": [
-          "Contracts"
-        ],
+        "tags": ["Contracts"],
         "parameters": [
           {
             "name": "id",
@@ -1110,9 +1034,7 @@
     },
     "/api/headcount-requests/{id}/applications": {
       "get": {
-        "tags": [
-          "Recruitment"
-        ],
+        "tags": ["Recruitment"],
         "parameters": [
           {
             "name": "id",
@@ -1141,9 +1063,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Recruitment"
-        ],
+        "tags": ["Recruitment"],
         "parameters": [
           {
             "name": "id",
@@ -1184,9 +1104,7 @@
     },
     "/api/invoice-runs": {
       "post": {
-        "tags": [
-          "Invoices"
-        ],
+        "tags": ["Invoices"],
         "requestBody": {
           "content": {
             "application/json": {
@@ -1213,9 +1131,7 @@
     },
     "/api/roles": {
       "get": {
-        "tags": [
-          "Roles"
-        ],
+        "tags": ["Roles"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1233,9 +1149,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Roles"
-        ],
+        "tags": ["Roles"],
         "requestBody": {
           "content": {
             "application/json": {
@@ -1262,9 +1176,7 @@
     },
     "/api/roles/{id}": {
       "get": {
-        "tags": [
-          "Roles"
-        ],
+        "tags": ["Roles"],
         "parameters": [
           {
             "name": "id",
@@ -1293,9 +1205,7 @@
         }
       },
       "put": {
-        "tags": [
-          "Roles"
-        ],
+        "tags": ["Roles"],
         "parameters": [
           {
             "name": "id",
@@ -1327,9 +1237,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Roles"
-        ],
+        "tags": ["Roles"],
         "parameters": [
           {
             "name": "id",
@@ -1353,9 +1261,7 @@
     },
     "/api/users": {
       "get": {
-        "tags": [
-          "Users"
-        ],
+        "tags": ["Users"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1373,9 +1279,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Users"
-        ],
+        "tags": ["Users"],
         "requestBody": {
           "content": {
             "application/json": {
@@ -1402,9 +1306,7 @@
     },
     "/api/users/{id}": {
       "patch": {
-        "tags": [
-          "Users"
-        ],
+        "tags": ["Users"],
         "parameters": [
           {
             "name": "id",
@@ -1438,9 +1340,7 @@
     },
     "/api/users/{id}/invitation": {
       "post": {
-        "tags": [
-          "Users"
-        ],
+        "tags": ["Users"],
         "parameters": [
           {
             "name": "id",
@@ -1471,9 +1371,7 @@
     },
     "/api/clients": {
       "get": {
-        "tags": [
-          "Clients"
-        ],
+        "tags": ["Clients"],
         "parameters": [
           {
             "name": "page",
@@ -1524,9 +1422,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Clients"
-        ],
+        "tags": ["Clients"],
         "requestBody": {
           "content": {
             "application/json": {
@@ -1553,9 +1449,7 @@
     },
     "/api/clients/{id}": {
       "get": {
-        "tags": [
-          "Clients"
-        ],
+        "tags": ["Clients"],
         "parameters": [
           {
             "name": "id",
@@ -1584,9 +1478,7 @@
         }
       },
       "patch": {
-        "tags": [
-          "Clients"
-        ],
+        "tags": ["Clients"],
         "parameters": [
           {
             "name": "id",
@@ -1620,9 +1512,7 @@
     },
     "/api/clients/team-options": {
       "get": {
-        "tags": [
-          "Clients"
-        ],
+        "tags": ["Clients"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1642,9 +1532,7 @@
     },
     "/api/clients/{id}/account-team": {
       "put": {
-        "tags": [
-          "Clients"
-        ],
+        "tags": ["Clients"],
         "parameters": [
           {
             "name": "id",
@@ -1678,9 +1566,7 @@
     },
     "/api/clients/{id}/health-override": {
       "post": {
-        "tags": [
-          "Clients"
-        ],
+        "tags": ["Clients"],
         "parameters": [
           {
             "name": "id",
@@ -1714,9 +1600,7 @@
     },
     "/api/contracts": {
       "get": {
-        "tags": [
-          "Contracts"
-        ],
+        "tags": ["Contracts"],
         "parameters": [
           {
             "name": "page",
@@ -1761,9 +1645,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Contracts"
-        ],
+        "tags": ["Contracts"],
         "requestBody": {
           "content": {
             "application/json": {
@@ -1790,9 +1672,7 @@
     },
     "/api/contracts/renewals-due": {
       "get": {
-        "tags": [
-          "Contracts"
-        ],
+        "tags": ["Contracts"],
         "parameters": [
           {
             "name": "window",
@@ -1822,9 +1702,7 @@
     },
     "/api/contracts/current-rates": {
       "get": {
-        "tags": [
-          "Contracts"
-        ],
+        "tags": ["Contracts"],
         "parameters": [
           {
             "name": "clientId",
@@ -1855,9 +1733,7 @@
     },
     "/api/contracts/{id}": {
       "get": {
-        "tags": [
-          "Contracts"
-        ],
+        "tags": ["Contracts"],
         "parameters": [
           {
             "name": "id",
@@ -1886,9 +1762,7 @@
         }
       },
       "patch": {
-        "tags": [
-          "Contracts"
-        ],
+        "tags": ["Contracts"],
         "parameters": [
           {
             "name": "id",
@@ -1922,9 +1796,7 @@
     },
     "/api/contracts/{id}/rate-lines": {
       "post": {
-        "tags": [
-          "Contracts"
-        ],
+        "tags": ["Contracts"],
         "parameters": [
           {
             "name": "id",
@@ -1965,9 +1837,7 @@
     },
     "/api/deals": {
       "get": {
-        "tags": [
-          "Pipeline"
-        ],
+        "tags": ["Pipeline"],
         "parameters": [
           {
             "name": "page",
@@ -2026,9 +1896,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Pipeline"
-        ],
+        "tags": ["Pipeline"],
         "requestBody": {
           "content": {
             "application/json": {
@@ -2055,9 +1923,7 @@
     },
     "/api/deals/forecast": {
       "get": {
-        "tags": [
-          "Pipeline"
-        ],
+        "tags": ["Pipeline"],
         "responses": {
           "200": {
             "description": "OK",
@@ -2074,9 +1940,7 @@
     },
     "/api/deals/{id}": {
       "get": {
-        "tags": [
-          "Pipeline"
-        ],
+        "tags": ["Pipeline"],
         "parameters": [
           {
             "name": "id",
@@ -2105,9 +1969,7 @@
         }
       },
       "patch": {
-        "tags": [
-          "Pipeline"
-        ],
+        "tags": ["Pipeline"],
         "parameters": [
           {
             "name": "id",
@@ -2141,9 +2003,7 @@
     },
     "/api/deals/{id}/stage": {
       "post": {
-        "tags": [
-          "Pipeline"
-        ],
+        "tags": ["Pipeline"],
         "parameters": [
           {
             "name": "id",
@@ -2177,9 +2037,7 @@
     },
     "/api/deals/{id}/win": {
       "post": {
-        "tags": [
-          "Pipeline"
-        ],
+        "tags": ["Pipeline"],
         "parameters": [
           {
             "name": "id",
@@ -2210,9 +2068,7 @@
     },
     "/api/deals/{id}/lose": {
       "post": {
-        "tags": [
-          "Pipeline"
-        ],
+        "tags": ["Pipeline"],
         "parameters": [
           {
             "name": "id",
@@ -2246,9 +2102,7 @@
     },
     "/api/headcount-requests": {
       "get": {
-        "tags": [
-          "Recruitment"
-        ],
+        "tags": ["Recruitment"],
         "parameters": [
           {
             "name": "page",
@@ -2300,9 +2154,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Recruitment"
-        ],
+        "tags": ["Recruitment"],
         "requestBody": {
           "content": {
             "application/json": {
@@ -2329,9 +2181,7 @@
     },
     "/api/headcount-requests/{id}": {
       "get": {
-        "tags": [
-          "Recruitment"
-        ],
+        "tags": ["Recruitment"],
         "parameters": [
           {
             "name": "id",
@@ -2362,9 +2212,7 @@
     },
     "/api/headcount-requests/{id}/cancel": {
       "post": {
-        "tags": [
-          "Recruitment"
-        ],
+        "tags": ["Recruitment"],
         "parameters": [
           {
             "name": "id",
@@ -2388,9 +2236,7 @@
     },
     "/api/candidates": {
       "get": {
-        "tags": [
-          "Recruitment"
-        ],
+        "tags": ["Recruitment"],
         "parameters": [
           {
             "name": "page",
@@ -2434,9 +2280,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Recruitment"
-        ],
+        "tags": ["Recruitment"],
         "requestBody": {
           "content": {
             "application/json": {
@@ -2463,9 +2307,7 @@
     },
     "/api/applications/{id}/stage": {
       "post": {
-        "tags": [
-          "Recruitment"
-        ],
+        "tags": ["Recruitment"],
         "parameters": [
           {
             "name": "id",
@@ -2499,9 +2341,7 @@
     },
     "/api/applications/{id}/reject": {
       "post": {
-        "tags": [
-          "Recruitment"
-        ],
+        "tags": ["Recruitment"],
         "parameters": [
           {
             "name": "id",
@@ -2535,9 +2375,7 @@
     },
     "/api/applications/{id}/withdraw": {
       "post": {
-        "tags": [
-          "Recruitment"
-        ],
+        "tags": ["Recruitment"],
         "parameters": [
           {
             "name": "id",
@@ -2571,9 +2409,7 @@
     },
     "/api/applications/{id}/hire": {
       "post": {
-        "tags": [
-          "Recruitment"
-        ],
+        "tags": ["Recruitment"],
         "parameters": [
           {
             "name": "id",
@@ -2614,9 +2450,7 @@
     },
     "/api/deployments": {
       "get": {
-        "tags": [
-          "Staff"
-        ],
+        "tags": ["Staff"],
         "parameters": [
           {
             "name": "page",
@@ -2698,9 +2532,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Staff"
-        ],
+        "tags": ["Staff"],
         "requestBody": {
           "content": {
             "application/json": {
@@ -2727,9 +2559,7 @@
     },
     "/api/deployments/{id}/end": {
       "post": {
-        "tags": [
-          "Staff"
-        ],
+        "tags": ["Staff"],
         "parameters": [
           {
             "name": "id",
@@ -2773,9 +2603,7 @@
     },
     "/api/deployments/{id}/cancel": {
       "post": {
-        "tags": [
-          "Staff"
-        ],
+        "tags": ["Staff"],
         "parameters": [
           {
             "name": "id",
@@ -2799,9 +2627,7 @@
     },
     "/api/staff": {
       "get": {
-        "tags": [
-          "Staff"
-        ],
+        "tags": ["Staff"],
         "parameters": [
           {
             "name": "page",
@@ -2845,9 +2671,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Staff"
-        ],
+        "tags": ["Staff"],
         "requestBody": {
           "content": {
             "application/json": {
@@ -2874,9 +2698,7 @@
     },
     "/api/staff/bench": {
       "get": {
-        "tags": [
-          "Staff"
-        ],
+        "tags": ["Staff"],
         "parameters": [
           {
             "name": "page",
@@ -2915,9 +2737,7 @@
     },
     "/api/staff/{id}": {
       "get": {
-        "tags": [
-          "Staff"
-        ],
+        "tags": ["Staff"],
         "parameters": [
           {
             "name": "id",
@@ -2946,9 +2766,7 @@
         }
       },
       "patch": {
-        "tags": [
-          "Staff"
-        ],
+        "tags": ["Staff"],
         "parameters": [
           {
             "name": "id",
@@ -2982,9 +2800,7 @@
     },
     "/api/timesheets": {
       "get": {
-        "tags": [
-          "Timesheets"
-        ],
+        "tags": ["Timesheets"],
         "parameters": [
           {
             "name": "page",
@@ -3052,9 +2868,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Timesheets"
-        ],
+        "tags": ["Timesheets"],
         "requestBody": {
           "content": {
             "application/json": {
@@ -3081,9 +2895,7 @@
     },
     "/api/timesheets/{id}": {
       "get": {
-        "tags": [
-          "Timesheets"
-        ],
+        "tags": ["Timesheets"],
         "parameters": [
           {
             "name": "id",
@@ -3112,9 +2924,7 @@
         }
       },
       "put": {
-        "tags": [
-          "Timesheets"
-        ],
+        "tags": ["Timesheets"],
         "parameters": [
           {
             "name": "id",
@@ -3148,9 +2958,7 @@
     },
     "/api/timesheets/{id}/submit": {
       "post": {
-        "tags": [
-          "Timesheets"
-        ],
+        "tags": ["Timesheets"],
         "parameters": [
           {
             "name": "id",
@@ -3174,9 +2982,7 @@
     },
     "/api/invoices": {
       "get": {
-        "tags": [
-          "Invoices"
-        ],
+        "tags": ["Invoices"],
         "parameters": [
           {
             "name": "page",
@@ -3237,9 +3043,7 @@
     },
     "/api/invoices/{id}": {
       "get": {
-        "tags": [
-          "Invoices"
-        ],
+        "tags": ["Invoices"],
         "parameters": [
           {
             "name": "id",
@@ -3270,9 +3074,7 @@
     },
     "/api/invoices/{id}/lines": {
       "post": {
-        "tags": [
-          "Invoices"
-        ],
+        "tags": ["Invoices"],
         "parameters": [
           {
             "name": "id",
@@ -3313,9 +3115,7 @@
     },
     "/api/invoices/{id}/lines/{lineId}": {
       "delete": {
-        "tags": [
-          "Invoices"
-        ],
+        "tags": ["Invoices"],
         "parameters": [
           {
             "name": "id",
@@ -3348,9 +3148,7 @@
     },
     "/api/invoices/{id}/issue": {
       "post": {
-        "tags": [
-          "Invoices"
-        ],
+        "tags": ["Invoices"],
         "parameters": [
           {
             "name": "id",
@@ -3381,9 +3179,7 @@
     },
     "/api/invoices/{id}/void": {
       "post": {
-        "tags": [
-          "Invoices"
-        ],
+        "tags": ["Invoices"],
         "parameters": [
           {
             "name": "id",
@@ -3407,9 +3203,7 @@
     },
     "/api/invoices/{id}/payment": {
       "post": {
-        "tags": [
-          "Invoices"
-        ],
+        "tags": ["Invoices"],
         "parameters": [
           {
             "name": "id",
@@ -3443,9 +3237,7 @@
     },
     "/api/requests": {
       "get": {
-        "tags": [
-          "Requests"
-        ],
+        "tags": ["Requests"],
         "parameters": [
           {
             "name": "page",
@@ -3511,9 +3303,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Requests"
-        ],
+        "tags": ["Requests"],
         "requestBody": {
           "content": {
             "application/json": {
@@ -3540,9 +3330,7 @@
     },
     "/api/requests/{id}": {
       "get": {
-        "tags": [
-          "Requests"
-        ],
+        "tags": ["Requests"],
         "parameters": [
           {
             "name": "id",
@@ -3571,9 +3359,7 @@
         }
       },
       "patch": {
-        "tags": [
-          "Requests"
-        ],
+        "tags": ["Requests"],
         "parameters": [
           {
             "name": "id",
@@ -3607,9 +3393,7 @@
     },
     "/api/requests/{id}/messages": {
       "post": {
-        "tags": [
-          "Requests"
-        ],
+        "tags": ["Requests"],
         "parameters": [
           {
             "name": "id",
@@ -3650,9 +3434,7 @@
     },
     "/api/requests/{id}/status": {
       "post": {
-        "tags": [
-          "Requests"
-        ],
+        "tags": ["Requests"],
         "parameters": [
           {
             "name": "id",
@@ -3686,9 +3468,7 @@
     },
     "/api/dashboards/workforce": {
       "get": {
-        "tags": [
-          "Dashboards"
-        ],
+        "tags": ["Dashboards"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3705,9 +3485,7 @@
     },
     "/api/dashboards/accounts": {
       "get": {
-        "tags": [
-          "Dashboards"
-        ],
+        "tags": ["Dashboards"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3724,9 +3502,7 @@
     },
     "/api/dashboards/financial": {
       "get": {
-        "tags": [
-          "Dashboards"
-        ],
+        "tags": ["Dashboards"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3743,9 +3519,7 @@
     },
     "/api/dashboards/sales": {
       "get": {
-        "tags": [
-          "Dashboards"
-        ],
+        "tags": ["Dashboards"],
         "responses": {
           "200": {
             "description": "OK",
@@ -3764,9 +3538,7 @@
   "components": {
     "schemas": {
       "AcceptInvitationRequest": {
-        "required": [
-          "password"
-        ],
+        "required": ["password"],
         "type": "object",
         "properties": {
           "password": {
@@ -3776,13 +3548,7 @@
         }
       },
       "AccountsDashboard": {
-        "required": [
-          "clients",
-          "renewalsDue90Days",
-          "openRequests",
-          "requestsAtRiskOrBreached",
-          "breaches30Days"
-        ],
+        "required": ["clients", "renewalsDue90Days", "openRequests", "requestsAtRiskOrBreached", "breaches30Days"],
         "type": "object",
         "properties": {
           "clients": {
@@ -3810,10 +3576,7 @@
         }
       },
       "AddCandidateRequest": {
-        "required": [
-          "fullName",
-          "email"
-        ],
+        "required": ["fullName", "email"],
         "type": "object",
         "properties": {
           "fullName": {
@@ -3826,24 +3589,16 @@
           },
           "phone": {
             "maxLength": 50,
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "headline": {
             "maxLength": 200,
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           }
         }
       },
       "AddCandidateResponse": {
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "type": "object",
         "properties": {
           "id": {
@@ -3853,9 +3608,7 @@
         }
       },
       "AddContactRequest": {
-        "required": [
-          "name"
-        ],
+        "required": ["name"],
         "type": "object",
         "properties": {
           "name": {
@@ -3864,24 +3617,15 @@
           },
           "email": {
             "maxLength": 256,
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "phone": {
             "maxLength": 50,
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "jobTitle": {
             "maxLength": 100,
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "isPrimary": {
             "type": "boolean",
@@ -3890,12 +3634,7 @@
         }
       },
       "AddRateLineRequest": {
-        "required": [
-          "roleTitle",
-          "billingModel",
-          "rate",
-          "effectiveFrom"
-        ],
+        "required": ["roleTitle", "billingModel", "rate", "effectiveFrom"],
         "type": "object",
         "properties": {
           "roleTitle": {
@@ -3914,18 +3653,13 @@
             "format": "date"
           },
           "effectiveTo": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "date"
           }
         }
       },
       "AddRateLineResponse": {
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "type": "object",
         "properties": {
           "id": {
@@ -3935,11 +3669,7 @@
         }
       },
       "AddStaffMemberRequest": {
-        "required": [
-          "fullName",
-          "email",
-          "hiredOn"
-        ],
+        "required": ["fullName", "email", "hiredOn"],
         "type": "object",
         "properties": {
           "fullName": {
@@ -3956,24 +3686,16 @@
           },
           "phone": {
             "maxLength": 50,
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "monthlyCost": {
-            "type": [
-              "null",
-              "number"
-            ],
+            "type": ["null", "number"],
             "format": "double"
           }
         }
       },
       "AddStaffMemberResponse": {
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "type": "object",
         "properties": {
           "id": {
@@ -3983,9 +3705,7 @@
         }
       },
       "AntiforgeryToken": {
-        "required": [
-          "token"
-        ],
+        "required": ["token"],
         "type": "object",
         "properties": {
           "token": {
@@ -4027,19 +3747,13 @@
             "type": "string"
           },
           "candidateHeadline": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "stage": {
             "$ref": "#/components/schemas/ApplicationStage"
           },
           "reason": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "clientApproved": {
             "type": "boolean"
@@ -4064,9 +3778,7 @@
         ]
       },
       "ApplyToRequestRequest": {
-        "required": [
-          "candidateId"
-        ],
+        "required": ["candidateId"],
         "type": "object",
         "properties": {
           "candidateId": {
@@ -4076,9 +3788,7 @@
         }
       },
       "ApplyToRequestResponse": {
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "type": "object",
         "properties": {
           "id": {
@@ -4088,14 +3798,7 @@
         }
       },
       "BenchEntry": {
-        "required": [
-          "staffMemberId",
-          "fullName",
-          "email",
-          "hiredOn",
-          "lastDeploymentEnded",
-          "daysOnBench"
-        ],
+        "required": ["staffMemberId", "fullName", "email", "hiredOn", "lastDeploymentEnded", "daysOnBench"],
         "type": "object",
         "properties": {
           "staffMemberId": {
@@ -4113,10 +3816,7 @@
             "format": "date"
           },
           "lastDeploymentEnded": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "date"
           },
           "daysOnBench": {
@@ -4126,20 +3826,10 @@
         }
       },
       "BillingModel": {
-        "enum": [
-          "PerSeatMonthly",
-          "Hourly"
-        ]
+        "enum": ["PerSeatMonthly", "Hourly"]
       },
       "CandidateResponse": {
-        "required": [
-          "id",
-          "fullName",
-          "email",
-          "phone",
-          "headline",
-          "createdAt"
-        ],
+        "required": ["id", "fullName", "email", "phone", "headline", "createdAt"],
         "type": "object",
         "properties": {
           "id": {
@@ -4153,16 +3843,10 @@
             "type": "string"
           },
           "phone": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "headline": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "createdAt": {
             "type": "string",
@@ -4175,10 +3859,7 @@
         "properties": {
           "name": {
             "maxLength": 200,
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "status": {
             "oneOf": [
@@ -4191,32 +3872,20 @@
             ]
           },
           "accountManagerId": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "uuid"
           },
           "industry": {
             "maxLength": 100,
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "country": {
             "pattern": "^[A-Za-z]{2}$",
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "website": {
             "maxLength": 300,
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "uri"
           }
         }
@@ -4226,48 +3895,27 @@
         "properties": {
           "name": {
             "maxLength": 200,
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "email": {
             "maxLength": 256,
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "phone": {
             "maxLength": 50,
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "jobTitle": {
             "maxLength": 100,
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "isPrimary": {
-            "type": [
-              "null",
-              "boolean"
-            ]
+            "type": ["null", "boolean"]
           }
         }
       },
       "ChangeContractRequest": {
-        "required": [
-          "startDate",
-          "endDate",
-          "paymentTermsDays",
-          "autoRenew",
-          "renewalTermMonths"
-        ],
+        "required": ["startDate", "endDate", "paymentTermsDays", "autoRenew", "renewalTermMonths"],
         "type": "object",
         "properties": {
           "startDate": {
@@ -4275,10 +3923,7 @@
             "format": "date"
           },
           "endDate": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "date"
           },
           "paymentTermsDays": {
@@ -4298,16 +3943,10 @@
           },
           "reference": {
             "maxLength": 100,
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "slaOverrides": {
-            "type": [
-              "null",
-              "array"
-            ],
+            "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/SlaOverride"
             }
@@ -4319,61 +3958,38 @@
         "properties": {
           "title": {
             "maxLength": 200,
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "ownerId": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "uuid"
           },
           "seats": {
             "maximum": 10000,
             "minimum": 1,
-            "type": [
-              "null",
-              "integer"
-            ],
+            "type": ["null", "integer"],
             "format": "int32"
           },
           "roleTitle": {
             "maxLength": 100,
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "monthlyRate": {
-            "type": [
-              "null",
-              "number"
-            ],
+            "type": ["null", "number"],
             "format": "double"
           },
           "expectedCloseDate": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "date"
           }
         }
       },
       "ChangeRateLineRequest": {
-        "required": [
-          "effectiveTo"
-        ],
+        "required": ["effectiveTo"],
         "type": "object",
         "properties": {
           "effectiveTo": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "date"
           }
         }
@@ -4392,10 +4008,7 @@
             ]
           },
           "assigneeId": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "uuid"
           },
           "unassign": {
@@ -4405,9 +4018,7 @@
         }
       },
       "ChangeRequestStatusRequest": {
-        "required": [
-          "status"
-        ],
+        "required": ["status"],
         "type": "object",
         "properties": {
           "status": {
@@ -4416,11 +4027,7 @@
         }
       },
       "ChangeRoleRequest": {
-        "required": [
-          "name",
-          "dataScope",
-          "permissions"
-        ],
+        "required": ["name", "dataScope", "permissions"],
         "type": "object",
         "properties": {
           "name": {
@@ -4443,30 +4050,18 @@
         "properties": {
           "fullName": {
             "maxLength": 200,
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "email": {
             "maxLength": 254,
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "phone": {
             "maxLength": 50,
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "monthlyCost": {
-            "type": [
-              "null",
-              "number"
-            ],
+            "type": ["null", "number"],
             "format": "double"
           },
           "clearMonthlyCost": {
@@ -4476,9 +4071,7 @@
         }
       },
       "ChangeTimesheetRequest": {
-        "required": [
-          "hours"
-        ],
+        "required": ["hours"],
         "type": "object",
         "properties": {
           "hours": {
@@ -4494,36 +4087,19 @@
         "type": "object",
         "properties": {
           "roleIds": {
-            "type": [
-              "null",
-              "array"
-            ],
+            "type": ["null", "array"],
             "items": {
               "type": "string",
               "format": "uuid"
             }
           },
           "isActive": {
-            "type": [
-              "null",
-              "boolean"
-            ]
+            "type": ["null", "boolean"]
           }
         }
       },
       "ClientDetail": {
-        "required": [
-          "id",
-          "name",
-          "status",
-          "industry",
-          "country",
-          "website",
-          "createdAt",
-          "accountManager",
-          "accountTeam",
-          "health"
-        ],
+        "required": ["id", "name", "status", "industry", "country", "website", "createdAt", "accountManager", "accountTeam", "health"],
         "type": "object",
         "properties": {
           "id": {
@@ -4537,22 +4113,13 @@
             "$ref": "#/components/schemas/ClientStatus"
           },
           "industry": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "country": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "website": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "createdAt": {
             "type": "string",
@@ -4573,12 +4140,7 @@
         }
       },
       "ClientHealthRow": {
-        "required": [
-          "clientId",
-          "name",
-          "colour",
-          "reasons"
-        ],
+        "required": ["clientId", "name", "colour", "reasons"],
         "type": "object",
         "properties": {
           "clientId": {
@@ -4600,14 +4162,7 @@
         }
       },
       "ClientListItem": {
-        "required": [
-          "id",
-          "name",
-          "status",
-          "industry",
-          "country",
-          "accountManager"
-        ],
+        "required": ["id", "name", "status", "industry", "country", "accountManager"],
         "type": "object",
         "properties": {
           "id": {
@@ -4621,16 +4176,10 @@
             "$ref": "#/components/schemas/ClientStatus"
           },
           "industry": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "country": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "accountManager": {
             "$ref": "#/components/schemas/PersonSummary"
@@ -4638,16 +4187,10 @@
         }
       },
       "ClientStatus": {
-        "enum": [
-          "Prospect",
-          "Active",
-          "Former"
-        ]
+        "enum": ["Prospect", "Active", "Former"]
       },
       "CloseApplicationRequest": {
-        "required": [
-          "reason"
-        ],
+        "required": ["reason"],
         "type": "object",
         "properties": {
           "reason": {
@@ -4657,14 +4200,7 @@
         }
       },
       "ContactResponse": {
-        "required": [
-          "id",
-          "name",
-          "email",
-          "phone",
-          "jobTitle",
-          "isPrimary"
-        ],
+        "required": ["id", "name", "email", "phone", "jobTitle", "isPrimary"],
         "type": "object",
         "properties": {
           "id": {
@@ -4675,22 +4211,13 @@
             "type": "string"
           },
           "email": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "phone": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "jobTitle": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "isPrimary": {
             "type": "boolean"
@@ -4726,20 +4253,14 @@
             "type": "string"
           },
           "reference": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "startDate": {
             "type": "string",
             "format": "date"
           },
           "endDate": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "date"
           },
           "status": {
@@ -4771,16 +4292,7 @@
         }
       },
       "ContractListItem": {
-        "required": [
-          "id",
-          "clientId",
-          "clientName",
-          "reference",
-          "startDate",
-          "endDate",
-          "status",
-          "autoRenew"
-        ],
+        "required": ["id", "clientId", "clientName", "reference", "startDate", "endDate", "status", "autoRenew"],
         "type": "object",
         "properties": {
           "id": {
@@ -4795,20 +4307,14 @@
             "type": "string"
           },
           "reference": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "startDate": {
             "type": "string",
             "format": "date"
           },
           "endDate": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "date"
           },
           "status": {
@@ -4820,18 +4326,10 @@
         }
       },
       "ContractStatus": {
-        "enum": [
-          "Upcoming",
-          "Active",
-          "Ended"
-        ]
+        "enum": ["Upcoming", "Active", "Ended"]
       },
       "CreateClientRequest": {
-        "required": [
-          "name",
-          "status",
-          "accountManagerId"
-        ],
+        "required": ["name", "status", "accountManagerId"],
         "type": "object",
         "properties": {
           "name": {
@@ -4847,32 +4345,21 @@
           },
           "industry": {
             "maxLength": 100,
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "country": {
             "pattern": "^[A-Za-z]{2}$",
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "website": {
             "maxLength": 300,
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "uri"
           }
         }
       },
       "CreateClientResponse": {
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "type": "object",
         "properties": {
           "id": {
@@ -4882,13 +4369,7 @@
         }
       },
       "CreateContractRequest": {
-        "required": [
-          "clientId",
-          "startDate",
-          "endDate",
-          "paymentTermsDays",
-          "autoRenew"
-        ],
+        "required": ["clientId", "startDate", "endDate", "paymentTermsDays", "autoRenew"],
         "type": "object",
         "properties": {
           "clientId": {
@@ -4900,10 +4381,7 @@
             "format": "date"
           },
           "endDate": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "date"
           },
           "paymentTermsDays": {
@@ -4924,16 +4402,10 @@
           },
           "reference": {
             "maxLength": 100,
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "rateLines": {
-            "type": [
-              "null",
-              "array"
-            ],
+            "type": ["null", "array"],
             "items": {
               "$ref": "#/components/schemas/AddRateLineRequest"
             }
@@ -4941,9 +4413,7 @@
         }
       },
       "CreateContractResponse": {
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "type": "object",
         "properties": {
           "id": {
@@ -4953,12 +4423,7 @@
         }
       },
       "CreateRoleRequest": {
-        "required": [
-          "name",
-          "kind",
-          "dataScope",
-          "permissions"
-        ],
+        "required": ["name", "kind", "dataScope", "permissions"],
         "type": "object",
         "properties": {
           "name": {
@@ -4980,11 +4445,7 @@
         }
       },
       "CreateTimesheetRequest": {
-        "required": [
-          "deploymentId",
-          "weekStart",
-          "hours"
-        ],
+        "required": ["deploymentId", "weekStart", "hours"],
         "type": "object",
         "properties": {
           "deploymentId": {
@@ -5005,9 +4466,7 @@
         }
       },
       "CreateTimesheetResponse": {
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "type": "object",
         "properties": {
           "id": {
@@ -5017,13 +4476,7 @@
         }
       },
       "CurrentPlacement": {
-        "required": [
-          "deploymentId",
-          "clientId",
-          "clientName",
-          "roleTitle",
-          "status"
-        ],
+        "required": ["deploymentId", "clientId", "clientName", "roleTitle", "status"],
         "type": "object",
         "properties": {
           "deploymentId": {
@@ -5031,20 +4484,14 @@
             "format": "uuid"
           },
           "clientId": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "uuid"
           },
           "clientName": {
             "type": "string"
           },
           "roleTitle": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "status": {
             "$ref": "#/components/schemas/DeploymentStatus"
@@ -5052,12 +4499,7 @@
         }
       },
       "CurrentRate": {
-        "required": [
-          "rateLineId",
-          "roleTitle",
-          "billingModel",
-          "contractReference"
-        ],
+        "required": ["rateLineId", "roleTitle", "billingModel", "contractReference"],
         "type": "object",
         "properties": {
           "rateLineId": {
@@ -5071,25 +4513,15 @@
             "$ref": "#/components/schemas/BillingModel"
           },
           "contractReference": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           }
         }
       },
       "DataScope": {
-        "enum": [
-          "Assigned",
-          "All"
-        ]
+        "enum": ["Assigned", "All"]
       },
       "DealKind": {
-        "enum": [
-          "NewClient",
-          "Expansion",
-          "Renewal"
-        ]
+        "enum": ["NewClient", "Expansion", "Renewal"]
       },
       "DealResponse": {
         "required": [
@@ -5164,41 +4596,23 @@
             "format": "date"
           },
           "closedOn": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "date"
           },
           "lostReason": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "contractId": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "uuid"
           }
         }
       },
       "DealStage": {
-        "enum": [
-          "Lead",
-          "Qualified",
-          "Proposal",
-          "Negotiation",
-          "Won",
-          "Lost"
-        ]
+        "enum": ["Lead", "Qualified", "Proposal", "Negotiation", "Won", "Lost"]
       },
       "DemoSignInRequest": {
-        "required": [
-          "email"
-        ],
+        "required": ["email"],
         "type": "object",
         "properties": {
           "email": {
@@ -5207,12 +4621,7 @@
         }
       },
       "DemoUser": {
-        "required": [
-          "email",
-          "displayName",
-          "role",
-          "company"
-        ],
+        "required": ["email", "displayName", "role", "company"],
         "type": "object",
         "properties": {
           "email": {
@@ -5230,11 +4639,7 @@
         }
       },
       "DeployFromBenchRequest": {
-        "required": [
-          "staffMemberId",
-          "rateLineId",
-          "startDate"
-        ],
+        "required": ["staffMemberId", "rateLineId", "startDate"],
         "type": "object",
         "properties": {
           "staffMemberId": {
@@ -5252,9 +4657,7 @@
         }
       },
       "DeployFromBenchResponse": {
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "type": "object",
         "properties": {
           "id": {
@@ -5308,10 +4711,7 @@
             "format": "date"
           },
           "endDate": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "date"
           },
           "status": {
@@ -5330,18 +4730,10 @@
         }
       },
       "DeploymentStatus": {
-        "enum": [
-          "Pending",
-          "Active",
-          "Ended",
-          "Cancelled"
-        ]
+        "enum": ["Pending", "Active", "Ended", "Cancelled"]
       },
       "EndDeploymentRequest": {
-        "required": [
-          "endDate",
-          "reason"
-        ],
+        "required": ["endDate", "reason"],
         "type": "object",
         "properties": {
           "endDate": {
@@ -5365,9 +4757,7 @@
         }
       },
       "EndDeploymentResponse": {
-        "required": [
-          "replacementRequestId"
-        ],
+        "required": ["replacementRequestId"],
         "type": "object",
         "properties": {
           "replacementRequestId": {
@@ -5377,22 +4767,10 @@
         }
       },
       "EndReason": {
-        "enum": [
-          "Resigned",
-          "Terminated",
-          "ClientEnded",
-          "ContractEnded",
-          "Redeployed",
-          null
-        ]
+        "enum": ["Resigned", "Terminated", "ClientEnded", "ContractEnded", "Redeployed", null]
       },
       "FinancialDashboard": {
-        "required": [
-          "revenueByMonth",
-          "outstanding",
-          "overdue",
-          "lastMonth"
-        ],
+        "required": ["revenueByMonth", "outstanding", "overdue", "lastMonth"],
         "type": "object",
         "properties": {
           "revenueByMonth": {
@@ -5415,11 +4793,7 @@
         }
       },
       "Forecast": {
-        "required": [
-          "stages",
-          "monthlyTotal",
-          "weightedTotal"
-        ],
+        "required": ["stages", "monthlyTotal", "weightedTotal"],
         "type": "object",
         "properties": {
           "stages": {
@@ -5480,24 +4854,15 @@
             "$ref": "#/components/schemas/HeadcountRequestStatus"
           },
           "rateLineId": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "uuid"
           },
           "dealId": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "uuid"
           },
           "replacesDeploymentId": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "uuid"
           },
           "createdAt": {
@@ -5507,19 +4872,10 @@
         }
       },
       "HeadcountRequestStatus": {
-        "enum": [
-          "AwaitingContract",
-          "Open",
-          "Filled",
-          "Cancelled"
-        ]
+        "enum": ["AwaitingContract", "Open", "Filled", "Cancelled"]
       },
       "HealthAssessment": {
-        "required": [
-          "colour",
-          "reasons",
-          "isOverridden"
-        ],
+        "required": ["colour", "reasons", "isOverridden"],
         "type": "object",
         "properties": {
           "colour": {
@@ -5537,16 +4893,10 @@
         }
       },
       "HealthColour": {
-        "enum": [
-          "Green",
-          "Amber",
-          "Red"
-        ]
+        "enum": ["Green", "Amber", "Red"]
       },
       "HireApplicationRequest": {
-        "required": [
-          "startDate"
-        ],
+        "required": ["startDate"],
         "type": "object",
         "properties": {
           "startDate": {
@@ -5556,12 +4906,7 @@
         }
       },
       "HireApplicationResponse": {
-        "required": [
-          "staffMemberId",
-          "deploymentId",
-          "deploymentStatus",
-          "startDate"
-        ],
+        "required": ["staffMemberId", "deploymentId", "deploymentStatus", "startDate"],
         "type": "object",
         "properties": {
           "staffMemberId": {
@@ -5582,12 +4927,7 @@
         }
       },
       "InvitedUser": {
-        "required": [
-          "id",
-          "email",
-          "invitationLink",
-          "expiresAt"
-        ],
+        "required": ["id", "email", "invitationLink", "expiresAt"],
         "type": "object",
         "properties": {
           "id": {
@@ -5607,11 +4947,7 @@
         }
       },
       "InvitePersonRequest": {
-        "required": [
-          "email",
-          "displayName",
-          "roleIds"
-        ],
+        "required": ["email", "displayName", "roleIds"],
         "type": "object",
         "properties": {
           "email": {
@@ -5659,10 +4995,7 @@
             "format": "uuid"
           },
           "number": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "clientId": {
             "type": "string",
@@ -5676,10 +5009,7 @@
             "format": "uuid"
           },
           "contractReference": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "month": {
             "type": "string"
@@ -5691,24 +5021,15 @@
             "type": "boolean"
           },
           "issuedOn": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "date"
           },
           "dueOn": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "date"
           },
           "paidOn": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "date"
           },
           "subtotal": {
@@ -5742,21 +5063,10 @@
         }
       },
       "InvoiceLineKind": {
-        "enum": [
-          "Seat",
-          "Hours",
-          "Manual"
-        ]
+        "enum": ["Seat", "Hours", "Manual"]
       },
       "InvoiceLineResponse": {
-        "required": [
-          "id",
-          "kind",
-          "description",
-          "quantity",
-          "unitPrice",
-          "amount"
-        ],
+        "required": ["id", "kind", "description", "quantity", "unitPrice", "amount"],
         "type": "object",
         "properties": {
           "id": {
@@ -5784,17 +5094,7 @@
         }
       },
       "InvoiceListItem": {
-        "required": [
-          "id",
-          "number",
-          "clientId",
-          "clientName",
-          "month",
-          "status",
-          "isOverdue",
-          "total",
-          "dueOn"
-        ],
+        "required": ["id", "number", "clientId", "clientName", "month", "status", "isOverdue", "total", "dueOn"],
         "type": "object",
         "properties": {
           "id": {
@@ -5802,10 +5102,7 @@
             "format": "uuid"
           },
           "number": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "clientId": {
             "type": "string",
@@ -5828,20 +5125,13 @@
             "format": "double"
           },
           "dueOn": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "date"
           }
         }
       },
       "InvoiceRunResult": {
-        "required": [
-          "month",
-          "drafts",
-          "removed"
-        ],
+        "required": ["month", "drafts", "removed"],
         "type": "object",
         "properties": {
           "month": {
@@ -5861,19 +5151,10 @@
         }
       },
       "InvoiceStatus": {
-        "enum": [
-          "Draft",
-          "Issued",
-          "Paid",
-          "Void"
-        ]
+        "enum": ["Draft", "Issued", "Paid", "Void"]
       },
       "IssueInvoiceResponse": {
-        "required": [
-          "number",
-          "issuedOn",
-          "dueOn"
-        ],
+        "required": ["number", "issuedOn", "dueOn"],
         "type": "object",
         "properties": {
           "number": {
@@ -5890,9 +5171,7 @@
         }
       },
       "LoseDealRequest": {
-        "required": [
-          "reason"
-        ],
+        "required": ["reason"],
         "type": "object",
         "properties": {
           "reason": {
@@ -5902,11 +5181,7 @@
         }
       },
       "ManualLinesRequest": {
-        "required": [
-          "description",
-          "quantity",
-          "unitPrice"
-        ],
+        "required": ["description", "quantity", "unitPrice"],
         "type": "object",
         "properties": {
           "description": {
@@ -5924,9 +5199,7 @@
         }
       },
       "ManualLinesResponse": {
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "type": "object",
         "properties": {
           "id": {
@@ -5936,17 +5209,7 @@
         }
       },
       "Me": {
-        "required": [
-          "id",
-          "email",
-          "displayName",
-          "kind",
-          "clientId",
-          "company",
-          "client",
-          "permissions",
-          "dataScope"
-        ],
+        "required": ["id", "email", "displayName", "kind", "clientId", "company", "client", "permissions", "dataScope"],
         "type": "object",
         "properties": {
           "id": {
@@ -5963,10 +5226,7 @@
             "$ref": "#/components/schemas/UserKind"
           },
           "clientId": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "uuid"
           },
           "company": {
@@ -5994,10 +5254,7 @@
         }
       },
       "MeClient": {
-        "required": [
-          "id",
-          "name"
-        ],
+        "required": ["id", "name"],
         "type": "object",
         "properties": {
           "id": {
@@ -6010,12 +5267,7 @@
         }
       },
       "MeCompany": {
-        "required": [
-          "id",
-          "name",
-          "currency",
-          "timeZoneId"
-        ],
+        "required": ["id", "name", "currency", "timeZoneId"],
         "type": "object",
         "properties": {
           "id": {
@@ -6034,14 +5286,7 @@
         }
       },
       "MessageView": {
-        "required": [
-          "id",
-          "authorName",
-          "fromCompany",
-          "isInternalNote",
-          "body",
-          "at"
-        ],
+        "required": ["id", "authorName", "fromCompany", "isInternalNote", "body", "at"],
         "type": "object",
         "properties": {
           "id": {
@@ -6067,10 +5312,7 @@
         }
       },
       "MonthAmount": {
-        "required": [
-          "month",
-          "amount"
-        ],
+        "required": ["month", "amount"],
         "type": "object",
         "properties": {
           "month": {
@@ -6083,10 +5325,7 @@
         }
       },
       "MonthCount": {
-        "required": [
-          "month",
-          "count"
-        ],
+        "required": ["month", "count"],
         "type": "object",
         "properties": {
           "month": {
@@ -6099,13 +5338,7 @@
         }
       },
       "MonthFinancials": {
-        "required": [
-          "month",
-          "billable",
-          "staffCost",
-          "margin",
-          "marginPercent"
-        ],
+        "required": ["month", "billable", "staffCost", "margin", "marginPercent"],
         "type": "object",
         "properties": {
           "month": {
@@ -6116,32 +5349,21 @@
             "format": "double"
           },
           "staffCost": {
-            "type": [
-              "null",
-              "number"
-            ],
+            "type": ["null", "number"],
             "format": "double"
           },
           "margin": {
-            "type": [
-              "null",
-              "number"
-            ],
+            "type": ["null", "number"],
             "format": "double"
           },
           "marginPercent": {
-            "type": [
-              "null",
-              "number"
-            ],
+            "type": ["null", "number"],
             "format": "double"
           }
         }
       },
       "MoveApplicationStageRequest": {
-        "required": [
-          "stage"
-        ],
+        "required": ["stage"],
         "type": "object",
         "properties": {
           "stage": {
@@ -6150,9 +5372,7 @@
         }
       },
       "MoveDealStageRequest": {
-        "required": [
-          "stage"
-        ],
+        "required": ["stage"],
         "type": "object",
         "properties": {
           "stage": {
@@ -6161,16 +5381,7 @@
         }
       },
       "OpenDealRequest": {
-        "required": [
-          "clientId",
-          "kind",
-          "title",
-          "ownerId",
-          "seats",
-          "roleTitle",
-          "monthlyRate",
-          "expectedCloseDate"
-        ],
+        "required": ["clientId", "kind", "title", "ownerId", "seats", "roleTitle", "monthlyRate", "expectedCloseDate"],
         "type": "object",
         "properties": {
           "clientId": {
@@ -6209,9 +5420,7 @@
         }
       },
       "OpenDealResponse": {
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "type": "object",
         "properties": {
           "id": {
@@ -6221,10 +5430,7 @@
         }
       },
       "OverrideHealthRequest": {
-        "required": [
-          "colour",
-          "note"
-        ],
+        "required": ["colour", "note"],
         "type": "object",
         "properties": {
           "colour": {
@@ -6237,12 +5443,7 @@
         }
       },
       "PagedOfBenchEntry": {
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "total"
-        ],
+        "required": ["items", "page", "pageSize", "total"],
         "type": "object",
         "properties": {
           "items": {
@@ -6266,12 +5467,7 @@
         }
       },
       "PagedOfCandidateResponse": {
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "total"
-        ],
+        "required": ["items", "page", "pageSize", "total"],
         "type": "object",
         "properties": {
           "items": {
@@ -6295,12 +5491,7 @@
         }
       },
       "PagedOfClientListItem": {
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "total"
-        ],
+        "required": ["items", "page", "pageSize", "total"],
         "type": "object",
         "properties": {
           "items": {
@@ -6324,12 +5515,7 @@
         }
       },
       "PagedOfContractListItem": {
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "total"
-        ],
+        "required": ["items", "page", "pageSize", "total"],
         "type": "object",
         "properties": {
           "items": {
@@ -6353,12 +5539,7 @@
         }
       },
       "PagedOfDealResponse": {
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "total"
-        ],
+        "required": ["items", "page", "pageSize", "total"],
         "type": "object",
         "properties": {
           "items": {
@@ -6382,12 +5563,7 @@
         }
       },
       "PagedOfDeploymentResponse": {
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "total"
-        ],
+        "required": ["items", "page", "pageSize", "total"],
         "type": "object",
         "properties": {
           "items": {
@@ -6411,12 +5587,7 @@
         }
       },
       "PagedOfHeadcountRequestResponse": {
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "total"
-        ],
+        "required": ["items", "page", "pageSize", "total"],
         "type": "object",
         "properties": {
           "items": {
@@ -6440,12 +5611,7 @@
         }
       },
       "PagedOfInvoiceListItem": {
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "total"
-        ],
+        "required": ["items", "page", "pageSize", "total"],
         "type": "object",
         "properties": {
           "items": {
@@ -6469,12 +5635,7 @@
         }
       },
       "PagedOfPortalCandidate": {
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "total"
-        ],
+        "required": ["items", "page", "pageSize", "total"],
         "type": "object",
         "properties": {
           "items": {
@@ -6498,12 +5659,7 @@
         }
       },
       "PagedOfRequestListItem": {
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "total"
-        ],
+        "required": ["items", "page", "pageSize", "total"],
         "type": "object",
         "properties": {
           "items": {
@@ -6527,12 +5683,7 @@
         }
       },
       "PagedOfStaffMemberResponse": {
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "total"
-        ],
+        "required": ["items", "page", "pageSize", "total"],
         "type": "object",
         "properties": {
           "items": {
@@ -6556,12 +5707,7 @@
         }
       },
       "PagedOfTimesheetResponse": {
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "total"
-        ],
+        "required": ["items", "page", "pageSize", "total"],
         "type": "object",
         "properties": {
           "items": {
@@ -6585,12 +5731,7 @@
         }
       },
       "Permission": {
-        "required": [
-          "name",
-          "area",
-          "kind",
-          "description"
-        ],
+        "required": ["name", "area", "kind", "description"],
         "type": "object",
         "properties": {
           "name": {
@@ -6608,11 +5749,7 @@
         }
       },
       "PersonSummary": {
-        "required": [
-          "id",
-          "displayName",
-          "email"
-        ],
+        "required": ["id", "displayName", "email"],
         "type": "object",
         "properties": {
           "id": {
@@ -6656,10 +5793,7 @@
             "type": "string"
           },
           "candidateHeadline": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "stage": {
             "$ref": "#/components/schemas/ApplicationStage"
@@ -6668,10 +5802,7 @@
             "type": "boolean"
           },
           "reason": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "stageChangedAt": {
             "type": "string",
@@ -6693,71 +5824,41 @@
         "type": "object",
         "properties": {
           "team": {
-            "type": [
-              "null",
-              "integer"
-            ],
+            "type": ["null", "integer"],
             "format": "int32"
           },
           "startingSoon": {
-            "type": [
-              "null",
-              "integer"
-            ],
+            "type": ["null", "integer"],
             "format": "int32"
           },
           "timesheetsToApprove": {
-            "type": [
-              "null",
-              "integer"
-            ],
+            "type": ["null", "integer"],
             "format": "int32"
           },
           "openRequests": {
-            "type": [
-              "null",
-              "integer"
-            ],
+            "type": ["null", "integer"],
             "format": "int32"
           },
           "waitingOnYou": {
-            "type": [
-              "null",
-              "integer"
-            ],
+            "type": ["null", "integer"],
             "format": "int32"
           },
           "candidatesToReview": {
-            "type": [
-              "null",
-              "integer"
-            ],
+            "type": ["null", "integer"],
             "format": "int32"
           },
           "invoicesDue": {
-            "type": [
-              "null",
-              "number"
-            ],
+            "type": ["null", "number"],
             "format": "double"
           },
           "invoicesOverdue": {
-            "type": [
-              "null",
-              "number"
-            ],
+            "type": ["null", "number"],
             "format": "double"
           }
         }
       },
       "PortalUser": {
-        "required": [
-          "id",
-          "email",
-          "displayName",
-          "status",
-          "roles"
-        ],
+        "required": ["id", "email", "displayName", "status", "roles"],
         "type": "object",
         "properties": {
           "id": {
@@ -6782,9 +5883,7 @@
         }
       },
       "PostMessagePortalRequest": {
-        "required": [
-          "body"
-        ],
+        "required": ["body"],
         "type": "object",
         "properties": {
           "body": {
@@ -6794,9 +5893,7 @@
         }
       },
       "PostMessageRequest": {
-        "required": [
-          "body"
-        ],
+        "required": ["body"],
         "type": "object",
         "properties": {
           "body": {
@@ -6810,9 +5907,7 @@
         }
       },
       "PostMessageResponse": {
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "type": "object",
         "properties": {
           "id": {
@@ -6822,9 +5917,7 @@
         }
       },
       "Providers": {
-        "required": [
-          "authentik"
-        ],
+        "required": ["authentik"],
         "type": "object",
         "properties": {
           "authentik": {
@@ -6833,10 +5926,7 @@
         }
       },
       "RaiseHeadcountRequestPortalRequest": {
-        "required": [
-          "roleTitle",
-          "positions"
-        ],
+        "required": ["roleTitle", "positions"],
         "type": "object",
         "properties": {
           "roleTitle": {
@@ -6852,11 +5942,7 @@
         }
       },
       "RaiseHeadcountRequestRequest": {
-        "required": [
-          "clientId",
-          "roleTitle",
-          "positions"
-        ],
+        "required": ["clientId", "roleTitle", "positions"],
         "type": "object",
         "properties": {
           "clientId": {
@@ -6876,10 +5962,7 @@
         }
       },
       "RaiseHeadcountRequestResponse": {
-        "required": [
-          "id",
-          "status"
-        ],
+        "required": ["id", "status"],
         "type": "object",
         "properties": {
           "id": {
@@ -6892,12 +5975,7 @@
         }
       },
       "RaiseRequestPortalRequest": {
-        "required": [
-          "title",
-          "category",
-          "priority",
-          "body"
-        ],
+        "required": ["title", "category", "priority", "body"],
         "type": "object",
         "properties": {
           "title": {
@@ -6917,13 +5995,7 @@
         }
       },
       "RaiseRequestRequest": {
-        "required": [
-          "clientId",
-          "title",
-          "category",
-          "priority",
-          "body"
-        ],
+        "required": ["clientId", "title", "category", "priority", "body"],
         "type": "object",
         "properties": {
           "clientId": {
@@ -6947,9 +6019,7 @@
         }
       },
       "RaiseRequestResponse": {
-        "required": [
-          "id"
-        ],
+        "required": ["id"],
         "type": "object",
         "properties": {
           "id": {
@@ -6959,14 +6029,7 @@
         }
       },
       "RateLineResponse": {
-        "required": [
-          "id",
-          "roleTitle",
-          "billingModel",
-          "rate",
-          "effectiveFrom",
-          "effectiveTo"
-        ],
+        "required": ["id", "roleTitle", "billingModel", "rate", "effectiveFrom", "effectiveTo"],
         "type": "object",
         "properties": {
           "id": {
@@ -6988,33 +6051,23 @@
             "format": "date"
           },
           "effectiveTo": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "date"
           }
         }
       },
       "RecordPaymentRequest": {
-        "required": [
-          "paidOn"
-        ],
+        "required": ["paidOn"],
         "type": "object",
         "properties": {
           "paidOn": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "date"
           }
         }
       },
       "RejectRequest": {
-        "required": [
-          "comment"
-        ],
+        "required": ["comment"],
         "type": "object",
         "properties": {
           "comment": {
@@ -7024,15 +6077,7 @@
         }
       },
       "RenewalDue": {
-        "required": [
-          "id",
-          "clientId",
-          "clientName",
-          "reference",
-          "endDate",
-          "daysLeft",
-          "autoRenew"
-        ],
+        "required": ["id", "clientId", "clientName", "reference", "endDate", "daysLeft", "autoRenew"],
         "type": "object",
         "properties": {
           "id": {
@@ -7047,10 +6092,7 @@
             "type": "string"
           },
           "reference": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "endDate": {
             "type": "string",
@@ -7066,9 +6108,7 @@
         }
       },
       "ReplaceAccountTeamRequest": {
-        "required": [
-          "userIds"
-        ],
+        "required": ["userIds"],
         "type": "object",
         "properties": {
           "userIds": {
@@ -7081,13 +6121,7 @@
         }
       },
       "RequestCategory": {
-        "enum": [
-          "General",
-          "StaffIssue",
-          "Replacement",
-          "BillingQuery",
-          "Offboarding"
-        ]
+        "enum": ["General", "StaffIssue", "Replacement", "BillingQuery", "Offboarding"]
       },
       "RequestDetail": {
         "required": [
@@ -7226,28 +6260,13 @@
         }
       },
       "RequestPriority": {
-        "enum": [
-          "P1",
-          "P2",
-          "P3",
-          "P4"
-        ]
+        "enum": ["P1", "P2", "P3", "P4"]
       },
       "RequestStatus": {
-        "enum": [
-          "Open",
-          "InProgress",
-          "WaitingOnClient",
-          "Resolved",
-          "Closed"
-        ]
+        "enum": ["Open", "InProgress", "WaitingOnClient", "Resolved", "Closed"]
       },
       "RoleOption": {
-        "required": [
-          "id",
-          "name",
-          "permissions"
-        ],
+        "required": ["id", "name", "permissions"],
         "type": "object",
         "properties": {
           "id": {
@@ -7266,15 +6285,7 @@
         }
       },
       "RoleResponse": {
-        "required": [
-          "id",
-          "name",
-          "kind",
-          "dataScope",
-          "isLocked",
-          "permissions",
-          "userCount"
-        ],
+        "required": ["id", "name", "kind", "dataScope", "isLocked", "permissions", "userCount"],
         "type": "object",
         "properties": {
           "id": {
@@ -7306,9 +6317,7 @@
         }
       },
       "RunInvoicesRequest": {
-        "required": [
-          "month"
-        ],
+        "required": ["month"],
         "type": "object",
         "properties": {
           "month": {
@@ -7367,10 +6376,7 @@
         }
       },
       "SignInRequest": {
-        "required": [
-          "email",
-          "password"
-        ],
+        "required": ["email", "password"],
         "type": "object",
         "properties": {
           "email": {
@@ -7382,11 +6388,7 @@
         }
       },
       "SlaOverride": {
-        "required": [
-          "priority",
-          "firstResponseHours",
-          "resolutionHours"
-        ],
+        "required": ["priority", "firstResponseHours", "resolutionHours"],
         "type": "object",
         "properties": {
           "priority": {
@@ -7403,21 +6405,10 @@
         }
       },
       "SlaState": {
-        "enum": [
-          "OnTrack",
-          "AtRisk",
-          "Breached",
-          "Met",
-          "Missed"
-        ]
+        "enum": ["OnTrack", "AtRisk", "Breached", "Met", "Missed"]
       },
       "SlaView": {
-        "required": [
-          "state",
-          "elapsedHours",
-          "targetHours",
-          "breachedAt"
-        ],
+        "required": ["state", "elapsedHours", "targetHours", "breachedAt"],
         "type": "object",
         "properties": {
           "state": {
@@ -7432,24 +6423,13 @@
             "format": "double"
           },
           "breachedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "date-time"
           }
         }
       },
       "StaffMemberResponse": {
-        "required": [
-          "id",
-          "fullName",
-          "email",
-          "phone",
-          "hiredOn",
-          "monthlyCost",
-          "placement"
-        ],
+        "required": ["id", "fullName", "email", "phone", "hiredOn", "monthlyCost", "placement"],
         "type": "object",
         "properties": {
           "id": {
@@ -7463,20 +6443,14 @@
             "type": "string"
           },
           "phone": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "hiredOn": {
             "type": "string",
             "format": "date"
           },
           "monthlyCost": {
-            "type": [
-              "null",
-              "number"
-            ],
+            "type": ["null", "number"],
             "format": "double"
           },
           "placement": {
@@ -7492,13 +6466,7 @@
         }
       },
       "StageForecast": {
-        "required": [
-          "stage",
-          "probabilityPercent",
-          "count",
-          "monthlyValue",
-          "weightedValue"
-        ],
+        "required": ["stage", "probabilityPercent", "count", "monthlyValue", "weightedValue"],
         "type": "object",
         "properties": {
           "stage": {
@@ -7523,10 +6491,7 @@
         }
       },
       "StatusChange": {
-        "required": [
-          "status",
-          "at"
-        ],
+        "required": ["status", "at"],
         "type": "object",
         "properties": {
           "status": {
@@ -7539,14 +6504,7 @@
         }
       },
       "TeamMember": {
-        "required": [
-          "deploymentId",
-          "fullName",
-          "roleTitle",
-          "startDate",
-          "endDate",
-          "status"
-        ],
+        "required": ["deploymentId", "fullName", "roleTitle", "startDate", "endDate", "status"],
         "type": "object",
         "properties": {
           "deploymentId": {
@@ -7564,10 +6522,7 @@
             "format": "date"
           },
           "endDate": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "date"
           },
           "status": {
@@ -7638,24 +6593,15 @@
             "$ref": "#/components/schemas/TimesheetStatus"
           },
           "submittedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "date-time"
           },
           "decidedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "date-time"
           },
           "rejectionComment": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "deemedApproved": {
             "type": "boolean"
@@ -7663,29 +6609,13 @@
         }
       },
       "TimesheetStatus": {
-        "enum": [
-          "Draft",
-          "Submitted",
-          "Approved",
-          "Rejected"
-        ]
+        "enum": ["Draft", "Submitted", "Approved", "Rejected"]
       },
       "UserKind": {
-        "enum": [
-          "Internal",
-          "Portal"
-        ]
+        "enum": ["Internal", "Portal"]
       },
       "UserResponse": {
-        "required": [
-          "id",
-          "email",
-          "displayName",
-          "kind",
-          "clientId",
-          "status",
-          "roles"
-        ],
+        "required": ["id", "email", "displayName", "kind", "clientId", "status", "roles"],
         "type": "object",
         "properties": {
           "id": {
@@ -7702,10 +6632,7 @@
             "$ref": "#/components/schemas/UserKind"
           },
           "clientId": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "uuid"
           },
           "status": {
@@ -7720,10 +6647,7 @@
         }
       },
       "UserRoleSummary": {
-        "required": [
-          "id",
-          "name"
-        ],
+        "required": ["id", "name"],
         "type": "object",
         "properties": {
           "id": {
@@ -7736,20 +6660,10 @@
         }
       },
       "UserStatus": {
-        "enum": [
-          "Invited",
-          "Active",
-          "Deactivated"
-        ]
+        "enum": ["Invited", "Active", "Deactivated"]
       },
       "WinDealHeadcountRequestSummary": {
-        "required": [
-          "id",
-          "status",
-          "roleTitle",
-          "positions",
-          "rateLineId"
-        ],
+        "required": ["id", "status", "roleTitle", "positions", "rateLineId"],
         "type": "object",
         "properties": {
           "id": {
@@ -7767,18 +6681,13 @@
             "format": "int32"
           },
           "rateLineId": {
-            "type": [
-              "null",
-              "string"
-            ],
+            "type": ["null", "string"],
             "format": "uuid"
           }
         }
       },
       "WinDealResponse": {
-        "required": [
-          "headcountRequest"
-        ],
+        "required": ["headcountRequest"],
         "type": "object",
         "properties": {
           "headcountRequest": {

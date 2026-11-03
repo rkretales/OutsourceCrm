@@ -55,7 +55,9 @@ export function ContractsPage({ page, window, onChange }: ContractsPageProps) {
         isLoading={isPending}
         empty="No contracts yet."
       />
-      {data && <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onChange={(next) => onChange({ page: next, window })} />}
+      {data && (
+        <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onChange={(next) => onChange({ page: next, window })} />
+      )}
     </>
   )
 }

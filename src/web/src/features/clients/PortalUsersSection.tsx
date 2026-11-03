@@ -51,6 +51,12 @@ function InvitePortalUserDialog({ clientId, onClose }: { clientId: string; onClo
   const { data: roles = [] } = useQuery(portalRolesQuery)
   const invite = useInvitePortalUser(clientId)
   return (
-    <InvitePersonDialog title="Invite to the client portal" roles={roles} invite={invite.mutateAsync} isPending={invite.isPending} onClose={onClose} />
+    <InvitePersonDialog
+      title="Invite to the client portal"
+      roles={roles}
+      invite={invite.mutateAsync}
+      isPending={invite.isPending}
+      onClose={onClose}
+    />
   )
 }

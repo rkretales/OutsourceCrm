@@ -1,7 +1,17 @@
 import { Button } from './Button'
 
 /** Previous/next paging for a server-paged list. Renders nothing when everything fits on one page. */
-export function Pagination({ page, pageSize, total, onChange }: { page: number; pageSize: number; total: number; onChange: (page: number) => void }) {
+export function Pagination({
+  page,
+  pageSize,
+  total,
+  onChange,
+}: {
+  page: number
+  pageSize: number
+  total: number
+  onChange: (page: number) => void
+}) {
   const pages = Math.max(1, Math.ceil(total / pageSize))
   if (pages === 1) return null
   const first = (page - 1) * pageSize + 1

@@ -5,11 +5,7 @@ import { ApiError } from '@/api/client'
  * Puts a ProblemDetails response's field errors on the matching form fields (the API's keys are
  * matched case-insensitively) and returns the message for the rest, to show above the form.
  */
-export function applyServerErrors<T extends FieldValues>(
-  error: unknown,
-  fields: FieldPath<T>[],
-  setError: UseFormSetError<T>,
-): string {
+export function applyServerErrors<T extends FieldValues>(error: unknown, fields: FieldPath<T>[], setError: UseFormSetError<T>): string {
   if (!(error instanceof ApiError)) return 'Something went wrong. Try again.'
 
   const unmatched: string[] = []

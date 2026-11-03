@@ -23,9 +23,7 @@ declare module '@tanstack/react-router' {
 
 /** The whole app. Tests pass `initialPath` to start on a given route without a browser URL. */
 export function App({ initialPath }: { initialPath?: string }) {
-  const [queryClient] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 30_000 } } }),
-  )
+  const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 30_000 } } }))
   const [router] = useState(() => createAppRouter(queryClient, initialPath))
 
   return (

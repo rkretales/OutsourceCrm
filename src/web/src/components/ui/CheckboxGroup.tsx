@@ -45,7 +45,11 @@ export function Checkbox({
   children: string
 }) {
   return (
-    <AriaCheckbox value={value} isDisabled={isDisabled} className="group flex cursor-default items-start gap-2 py-0.5 text-sm data-[disabled]:opacity-60">
+    <AriaCheckbox
+      value={value}
+      isDisabled={isDisabled}
+      className="group flex cursor-default items-start gap-2 py-0.5 text-sm data-[disabled]:opacity-60"
+    >
       <span
         aria-hidden
         className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border border-line-strong bg-surface group-data-[focus-visible]:outline-2 group-data-[focus-visible]:outline-offset-2 group-data-[focus-visible]:outline-accent group-data-[selected]:border-accent group-data-[selected]:bg-accent"

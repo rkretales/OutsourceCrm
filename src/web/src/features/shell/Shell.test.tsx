@@ -48,7 +48,14 @@ test('signing out returns to the sign-in page', async () => {
 })
 
 test('a portal user lands in the client portal, not the internal app', async () => {
-  session(signedInAs({ kind: 'Portal', displayName: 'Rosa Field', clientId: '0190a000-0000-7000-8000-00000000c11e', permissions: ['portal.team.view'] }))
+  session(
+    signedInAs({
+      kind: 'Portal',
+      displayName: 'Rosa Field',
+      clientId: '0190a000-0000-7000-8000-00000000c11e',
+      permissions: ['portal.team.view'],
+    }),
+  )
 
   render(<App initialPath="/" />)
 

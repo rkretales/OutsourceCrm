@@ -13,8 +13,24 @@ const roles = [
 
 function usersApi() {
   const users = [
-    { id: 'u1', email: 'dana@harborpine.test', displayName: 'Dana Reyes', kind: 'Internal', clientId: null, status: 'Active', roles: [{ id: 'r-owner', name: 'Owner' }] },
-    { id: 'u2', email: 'tom@harborpine.test', displayName: 'Tom Whitaker', kind: 'Internal', clientId: null, status: 'Active', roles: [{ id: 'r-sales', name: 'Sales' }] },
+    {
+      id: 'u1',
+      email: 'dana@harborpine.test',
+      displayName: 'Dana Reyes',
+      kind: 'Internal',
+      clientId: null,
+      status: 'Active',
+      roles: [{ id: 'r-owner', name: 'Owner' }],
+    },
+    {
+      id: 'u2',
+      email: 'tom@harborpine.test',
+      displayName: 'Tom Whitaker',
+      kind: 'Internal',
+      clientId: null,
+      status: 'Active',
+      roles: [{ id: 'r-sales', name: 'Sales' }],
+    },
   ]
   const requests: { method: string; body: unknown }[] = []
   server.use(
@@ -24,9 +40,22 @@ function usersApi() {
     http.post('/api/users', async ({ request }) => {
       const body = (await request.json()) as { email: string; displayName: string; roleIds: string[] }
       requests.push({ method: 'POST', body })
-      users.push({ id: 'u3', email: body.email, displayName: body.displayName, kind: 'Internal', clientId: null, status: 'Invited', roles: [{ id: 'r-finance', name: 'Finance' }] })
+      users.push({
+        id: 'u3',
+        email: body.email,
+        displayName: body.displayName,
+        kind: 'Internal',
+        clientId: null,
+        status: 'Invited',
+        roles: [{ id: 'r-finance', name: 'Finance' }],
+      })
       return HttpResponse.json(
-        { id: 'u3', email: body.email, invitationLink: 'http://localhost:5173/accept-invitation/abc123', expiresAt: '2026-11-10T00:00:00Z' },
+        {
+          id: 'u3',
+          email: body.email,
+          invitationLink: 'http://localhost:5173/accept-invitation/abc123',
+          expiresAt: '2026-11-10T00:00:00Z',
+        },
         { status: 201 },
       )
     }),
@@ -42,7 +71,12 @@ function usersApi() {
       return new HttpResponse(null, { status: 204 })
     }),
     http.post('/api/users/:id/invitation', () =>
-      HttpResponse.json({ id: 'u3', email: 'ivy@harborpine.test', invitationLink: 'http://localhost:5173/accept-invitation/new456', expiresAt: '2026-11-17T00:00:00Z' }),
+      HttpResponse.json({
+        id: 'u3',
+        email: 'ivy@harborpine.test',
+        invitationLink: 'http://localhost:5173/accept-invitation/new456',
+        expiresAt: '2026-11-17T00:00:00Z',
+      }),
     ),
   )
   return { requests, users }
@@ -126,7 +160,15 @@ test('a refused change explains the rule that refused it', async () => {
 
 test('a pending invitation can be sent again with a new link', async () => {
   const { users } = usersApi()
-  users.push({ id: 'u3', email: 'ivy@harborpine.test', displayName: 'Ivy Chen', kind: 'Internal', clientId: null, status: 'Invited', roles: [] })
+  users.push({
+    id: 'u3',
+    email: 'ivy@harborpine.test',
+    displayName: 'Ivy Chen',
+    kind: 'Internal',
+    clientId: null,
+    status: 'Invited',
+    roles: [],
+  })
   const user = userEvent.setup()
   render(<App initialPath="/settings/users" />)
 

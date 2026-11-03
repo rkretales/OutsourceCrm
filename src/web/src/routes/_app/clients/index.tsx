@@ -19,7 +19,9 @@ export const Route = createFileRoute('/_app/clients/')({
       <ClientsPage
         search={search}
         page={page}
-        onChange={(next) => navigate({ search: { search: next.search || undefined, page: next.page > 1 ? next.page : undefined }, replace: true })}
+        onChange={(next) =>
+          navigate({ search: { search: next.search || undefined, page: next.page > 1 ? next.page : undefined }, replace: true })
+        }
       />
     )
   },

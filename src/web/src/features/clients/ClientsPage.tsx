@@ -70,7 +70,9 @@ export function ClientsPage({ search, page, onChange }: ClientsPageProps) {
         isLoading={isPending}
         empty={search ? 'No clients match that search.' : 'No clients yet.'}
       />
-      {data && <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onChange={(next) => onChange({ search, page: next })} />}
+      {data && (
+        <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onChange={(next) => onChange({ search, page: next })} />
+      )}
       {creating && <ClientDialog onClose={() => setCreating(false)} />}
     </>
   )

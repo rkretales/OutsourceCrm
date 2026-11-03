@@ -12,7 +12,6 @@ import { isoDatePattern } from '@/lib/format'
 import { useMe } from '@/features/auth/session'
 import { billingModelLabel, useAddRateLine, useEndRateLine, type BillingModel, type RateLine } from './api'
 
-
 const addSchema = z
   .object({
     roleTitle: z.string().trim().min(1, 'Enter the role, such as Senior Developer.').max(100),

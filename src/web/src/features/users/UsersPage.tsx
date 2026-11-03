@@ -14,7 +14,6 @@ import { InviteUserDialog } from './InviteUserDialog'
 import { userStatusTone } from './status'
 import { UserRolesDialog } from './UserRolesDialog'
 
-
 export function UsersPage() {
   const me = useMe()
   const { data: users = [], isPending } = useQuery(usersQuery)
@@ -79,7 +78,12 @@ export function UsersPage() {
               <Td className="text-right whitespace-nowrap">
                 {user.id !== me.id && (
                   <span className="inline-flex gap-1">
-                    <Button size="sm" variant="quiet" aria-label={`Change roles for ${user.displayName}`} onPress={() => setEditingRoles(user)}>
+                    <Button
+                      size="sm"
+                      variant="quiet"
+                      aria-label={`Change roles for ${user.displayName}`}
+                      onPress={() => setEditingRoles(user)}
+                    >
                       Roles
                     </Button>
                     {user.status === 'Invited' && (
@@ -93,7 +97,12 @@ export function UsersPage() {
                       </Button>
                     )}
                     {user.status === 'Deactivated' ? (
-                      <Button size="sm" variant="quiet" aria-label={`Reactivate ${user.displayName}`} onPress={() => changeUser.mutate({ id: user.id, isActive: true })}>
+                      <Button
+                        size="sm"
+                        variant="quiet"
+                        aria-label={`Reactivate ${user.displayName}`}
+                        onPress={() => changeUser.mutate({ id: user.id, isActive: true })}
+                      >
                         Reactivate
                       </Button>
                     ) : (
@@ -120,7 +129,9 @@ export function UsersPage() {
         onOpenChange={(open) => !open && setDeactivating(null)}
         confirmLabel="Deactivate"
         isPending={changeUser.isPending}
-        onConfirm={() => deactivating && changeUser.mutate({ id: deactivating.id, isActive: false }, { onSettled: () => setDeactivating(null) })}
+        onConfirm={() =>
+          deactivating && changeUser.mutate({ id: deactivating.id, isActive: false }, { onSettled: () => setDeactivating(null) })
+        }
       >
         {deactivating?.displayName} will be signed out at once and cannot sign in until reactivated.
       </ConfirmDialog>
