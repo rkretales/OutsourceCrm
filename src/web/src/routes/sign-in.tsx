@@ -55,7 +55,7 @@ function SignInPage() {
           <h1 className="mb-5 text-lg font-semibold">Sign in</h1>
           <Form onSubmit={submit} validationBehavior="aria" className="flex flex-col gap-4">
             {sso === 'failed' && (
-              <Alert>Company SSO did not sign you in. Your SSO email must be verified and match an active account here.</Alert>
+              <Alert>Company SSO did not sign you in. Your SSO email must be verified and match an active staff account here.</Alert>
             )}
             {failure && <Alert>{failure}</Alert>}
             <FormTextField control={control} name="email" label="Email" type="email" autoComplete="username" isRequired />

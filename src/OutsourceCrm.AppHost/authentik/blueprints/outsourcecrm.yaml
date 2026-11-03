@@ -4,6 +4,21 @@ version: 1
 metadata:
   name: OutsourceCRM (local)
 entries:
+  # Authentik's own email mapping always says email_verified: false. OutsourceCRM signs in only verified
+  # addresses, so this mapping reports an address as verified when an Authentik admin has marked the user so.
+  - model: authentik_providers_oauth2.scopemapping
+    id: email-mapping
+    identifiers:
+      managed: outsourcecrm/scope-email
+    attrs:
+      name: "OutsourceCRM: email, verified by an admin"
+      scope_name: email
+      description: Email address
+      expression: |
+        return {
+            "email": request.user.email,
+            "email_verified": request.user.attributes.get("email_verified", False) is True,
+        }
   - model: authentik_providers_oauth2.oauth2provider
     id: provider
     identifiers:
@@ -12,6 +27,7 @@ entries:
       authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
       invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
       client_type: confidential
+      grant_types: [authorization_code]
       client_id: outsourcecrm
       client_secret: outsourcecrm-local-only
       redirect_uris:
@@ -22,7 +38,7 @@ entries:
       signing_key: !Find [authentik_crypto.certificatekeypair, [name, authentik Self-signed Certificate]]
       property_mappings:
         - !Find [authentik_providers_oauth2.scopemapping, [scope_name, openid]]
-        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, email]]
+        - !KeyOf email-mapping
         - !Find [authentik_providers_oauth2.scopemapping, [scope_name, profile]]
   - model: authentik_core.application
     identifiers:
@@ -37,4 +53,6 @@ entries:
       name: Priya Natarajan
       email: accounts@harborpine.demo
       is_active: true
+      attributes:
+        email_verified: true
       password: Demo-Password-2026

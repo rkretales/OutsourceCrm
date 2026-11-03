@@ -94,7 +94,9 @@ dotnet user-secrets set "Parameters:authentik-secret-key" "<a long random string
 dotnet user-secrets set "Parameters:authentik-admin-password" "<an admin password>"
 ```
 
-The AppHost then starts `outsourcecrm-authentik-server`, `-worker` and `-redis`, with a database on the same PostgreSQL. Authentik is at <http://localhost:9000>. The blueprint in `src/OutsourceCrm.AppHost/authentik/blueprints` creates the application and an SSO user linked to `accounts@harborpine.demo` (password `Demo-Password-2026`). The sign-in page then shows **Sign in with company SSO**.
+The AppHost then starts `outsourcecrm-authentik-server` and `outsourcecrm-authentik-worker`, with a database on the same PostgreSQL. Authentik is at <http://localhost:9000>. The blueprint in `src/OutsourceCrm.AppHost/authentik/blueprints` creates the application and an SSO user `priya.sso` (password `Demo-Password-2026`) linked to `accounts@harborpine.demo`. The sign-in page then shows **Sign in with company SSO**.
+
+Only a verified email links an SSO account, and Authentik's own email mapping never reports one as verified. The blueprint's mapping treats an address as verified when the Authentik user has the attribute `email_verified: true`; set it for each person an admin has checked. SSO is for staff who have accepted their invitation; portal users sign in with their own password.
 
 ## Tests
 

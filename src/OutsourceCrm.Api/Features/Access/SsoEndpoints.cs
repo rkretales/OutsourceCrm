@@ -31,7 +31,7 @@ internal static class SsoEndpoints
     private static async Task<RedirectHttpResult> Complete(
         HttpContext context, UserManager<AppUser> users, SignInManager<AppUser> signIn, CrmDbContext db, IOptions<AuthentikOptions> options)
     {
-        const string failed = "/sign-in?sso=failed";
+        const string failed = SsoRegistration.SsoFailedPath;
         if (!options.Value.IsConfigured)
         {
             return TypedResults.Redirect(failed);
@@ -48,13 +48,13 @@ internal static class SsoEndpoints
         }
 
         var user = await users.FindByEmailAsync(email);
-        if (user is null || !await signIn.CanSignInAsync(user))
+        if (user is null || !user.CanUseCompanySso || !await signIn.CanSignInAsync(user) || await users.IsLockedOutAsync(user))
         {
             return TypedResults.Redirect(failed);
         }
 
         using var _ = db.CompanyScope.Enter(user.CompanyId);
         await signIn.SignInAsync(user, isPersistent: false, authenticationMethod: AuthentikOptions.Scheme);
-        return TypedResults.Redirect(user.Kind == UserKind.Portal ? "/portal" : "/");
+        return TypedResults.Redirect("/");
     }
 }

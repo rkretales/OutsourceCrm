@@ -22,6 +22,7 @@ public sealed class AuthentikOptions
 internal static class SsoRegistration
 {
     public const string CallbackPath = "/api/auth/sso/authentik/callback";
+    public const string SsoFailedPath = "/sign-in?sso=failed";
 
     /// <summary>
     /// Adds the Authentik scheme when it is configured. The provider's answer lands in Identity's external cookie;
@@ -52,6 +53,13 @@ internal static class SsoRegistration
             oidc.MapInboundClaims = false;
             // A local Authentik runs on plain HTTP; anywhere else the provider must use HTTPS.
             oidc.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
+            // A refusal from the provider (or a stale callback) is a failed sign-in, not a server error.
+            oidc.Events.OnRemoteFailure = context =>
+            {
+                context.Response.Redirect(SsoFailedPath);
+                context.HandleResponse();
+                return Task.CompletedTask;
+            };
         });
         return builder;
     }

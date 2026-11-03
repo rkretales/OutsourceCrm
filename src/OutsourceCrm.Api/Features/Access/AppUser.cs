@@ -37,6 +37,12 @@ public sealed class AppUser : IdentityUser<Guid>, ICompanyOwned
     /// <summary>Invited until they set a password; Deactivated overrides both. Derived, not stored.</summary>
     public UserStatus Status => !IsActive ? UserStatus.Deactivated : PasswordHash is null ? UserStatus.Invited : UserStatus.Active;
 
+    /// <summary>
+    /// Company SSO (ADR 0003) is for the company's own staff who have accepted their invitation; it never stands in
+    /// for the one-time invitation, and portal users keep their own passwords.
+    /// </summary>
+    public bool CanUseCompanySso => Kind == UserKind.Internal && Status == UserStatus.Active;
+
     private AppUser() { }
 
     public static AppUser CreateInternal(Guid companyId, string email, string displayName) =>

@@ -1,6 +1,6 @@
 # ASP.NET Core Identity issues cookies; Authentik is an optional OpenID Connect provider
 
-The API and the React app are served from one origin. ASP.NET Core Identity owns the users and issues an HTTP-only session cookie, and every unsafe request carries an antiforgery token. Authentik is wired in as an external OpenID Connect login ("Sign in with company SSO"). The SSO account is linked to an existing user by verified email, and roles and permissions always stay in this system. Without Authentik running, local accounts (including the one-click demo sign-ins and every portal user) still work.
+The API and the React app are served from one origin. ASP.NET Core Identity owns the users and issues an HTTP-only session cookie, and every unsafe request carries an antiforgery token. Authentik is wired in as an external OpenID Connect login ("Sign in with company SSO"). The SSO account is linked to an existing staff user who has accepted their invitation, by verified email, and roles and permissions always stay in this system. Without Authentik running, local accounts (including the one-click demo sign-ins and every portal user) still work.
 
 ## Considered options
 

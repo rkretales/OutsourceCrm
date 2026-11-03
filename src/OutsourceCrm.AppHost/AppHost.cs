@@ -43,13 +43,10 @@ builder.Build().Run();
 static void AddAuthentik(IDistributedApplicationBuilder builder, IResourceBuilder<PostgresServerResource> postgres, IResourceBuilder<ProjectResource> api)
 {
     const string image = "ghcr.io/goauthentik/server";
-    const string tag = "2025.10.1";
+    const string tag = "2026.8.5";
     var secret = builder.AddParameter("authentik-secret-key", secret: true);
     var adminPassword = builder.AddParameter("authentik-admin-password", secret: true);
     var database = postgres.AddDatabase("authentik");
-
-    var redis = builder.AddContainer("authentik-redis", "redis", "7.4-alpine")
-        .WithContainerName("outsourcecrm-authentik-redis");
 
     IResourceBuilder<ContainerResource> Authentik(string name, string command) => builder.AddContainer(name, image, tag)
         .WithContainerName($"outsourcecrm-{name}")
@@ -59,12 +56,10 @@ static void AddAuthentik(IDistributedApplicationBuilder builder, IResourceBuilde
         .WithEnvironment("AUTHENTIK_POSTGRESQL__NAME", "authentik")
         .WithEnvironment("AUTHENTIK_POSTGRESQL__USER", "postgres")
         .WithEnvironment("AUTHENTIK_POSTGRESQL__PASSWORD", postgres.Resource.PasswordParameter)
-        .WithEnvironment("AUTHENTIK_REDIS__HOST", "authentik-redis")
         .WithEnvironment("AUTHENTIK_BOOTSTRAP_PASSWORD", adminPassword)
         .WithEnvironment("AUTHENTIK_BOOTSTRAP_EMAIL", "admin@outsourcecrm.local")
         .WithBindMount("authentik/blueprints", "/blueprints/outsourcecrm", isReadOnly: true)
-        .WaitFor(database)
-        .WaitFor(redis);
+        .WaitFor(database);
 
     var server = Authentik("authentik-server", "server").WithHttpEndpoint(port: 9000, targetPort: 9000, name: "http");
     Authentik("authentik-worker", "worker");

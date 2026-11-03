@@ -35,4 +35,25 @@ public sealed class SsoTests(ApiFactory api)
         completeWithoutLogin.StatusCode.ShouldBe(HttpStatusCode.Redirect);
         completeWithoutLogin.Headers.Location!.ToString().ShouldBe("/sign-in?sso=failed");
     }
+
+    [Fact]
+    public async Task A_refusal_from_the_provider_returns_to_the_sign_in_page_instead_of_failing()
+    {
+        await using var sso = api.WithWebHostBuilder(builder => builder
+            .UseSetting("Authentik:Authority", "https://sso.example.test/application/o/outsourcecrm/")
+            .UseSetting("Authentik:ClientId", "outsourcecrm")
+            .UseSetting("Authentik:ClientSecret", "test-secret"));
+        using var client = sso.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        using var refusal = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["error"] = "invalid_request",
+            ["error_description"] = "The request is otherwise malformed",
+            ["state"] = "not-ours",
+        });
+
+        var callback = await client.PostAsync(new Uri("/api/auth/sso/authentik/callback", UriKind.Relative), refusal, TestContext.Current.CancellationToken);
+
+        callback.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        callback.Headers.Location!.ToString().ShouldBe("/sign-in?sso=failed");
+    }
 }
