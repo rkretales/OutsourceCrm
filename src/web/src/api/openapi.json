@@ -2065,6 +2065,75 @@
           }
         }
       }
+    },
+    "/api/applications/{id}/hire": {
+      "post": {
+        "tags": [
+          "Recruitment"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HireApplicationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HireApplicationResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/deployments/{id}/cancel": {
+      "post": {
+        "tags": [
+          "Staff"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3180,6 +3249,14 @@
           }
         }
       },
+      "DeploymentStatus": {
+        "enum": [
+          "Pending",
+          "Active",
+          "Ended",
+          "Cancelled"
+        ]
+      },
       "Forecast": {
         "required": [
           "stages",
@@ -3271,6 +3348,44 @@
           "Filled",
           "Cancelled"
         ]
+      },
+      "HireApplicationRequest": {
+        "required": [
+          "startDate"
+        ],
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "HireApplicationResponse": {
+        "required": [
+          "staffMemberId",
+          "deploymentId",
+          "deploymentStatus",
+          "startDate"
+        ],
+        "type": "object",
+        "properties": {
+          "staffMemberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deploymentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deploymentStatus": {
+            "$ref": "#/components/schemas/DeploymentStatus"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          }
+        }
       },
       "InvitedUser": {
         "required": [
@@ -4232,6 +4347,9 @@
     },
     {
       "name": "Pipeline"
+    },
+    {
+      "name": "Staff"
     }
   ]
 }

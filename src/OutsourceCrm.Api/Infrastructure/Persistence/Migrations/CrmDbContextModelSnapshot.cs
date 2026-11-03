@@ -878,6 +878,130 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("headcount_requests", (string)null);
                 });
 
+            modelBuilder.Entity("OutsourceCrm.Api.Features.Staff.Deployment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("ApplicationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("application_id");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("client_id");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("date")
+                        .HasColumnName("end_date");
+
+                    b.Property<Guid?>("HeadcountRequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("headcount_request_id");
+
+                    b.Property<Guid>("RateLineId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rate_line_id");
+
+                    b.Property<Guid>("StaffMemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("staff_member_id");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date")
+                        .HasColumnName("start_date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_deployments");
+
+                    b.HasIndex("ApplicationId")
+                        .HasDatabaseName("ix_deployments_application_id");
+
+                    b.HasIndex("ClientId")
+                        .HasDatabaseName("ix_deployments_client_id");
+
+                    b.HasIndex("HeadcountRequestId")
+                        .HasDatabaseName("ix_deployments_headcount_request_id");
+
+                    b.HasIndex("RateLineId")
+                        .HasDatabaseName("ix_deployments_rate_line_id");
+
+                    b.HasIndex("StaffMemberId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_deployments_one_current_per_staff_member")
+                        .HasFilter("status IN ('Pending', 'Active')");
+
+                    b.ToTable("deployments", (string)null);
+                });
+
+            modelBuilder.Entity("OutsourceCrm.Api.Features.Staff.StaffMember", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("CandidateId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("candidate_id");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("email");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("full_name");
+
+                    b.Property<DateOnly>("HiredOn")
+                        .HasColumnType("date")
+                        .HasColumnName("hired_on");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("phone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_staff_members");
+
+                    b.HasIndex("CandidateId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_staff_members_candidate_id");
+
+                    b.ToTable("staff_members", (string)null);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
                 {
                     b.HasOne("OutsourceCrm.Api.Features.Access.AppUser", null)
@@ -1114,6 +1238,51 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                         .HasForeignKey("RateLineId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_headcount_requests_rate_line_rate_line_id");
+                });
+
+            modelBuilder.Entity("OutsourceCrm.Api.Features.Staff.Deployment", b =>
+                {
+                    b.HasOne("OutsourceCrm.Api.Features.Recruitment.Application", null)
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_deployments_applications_application_id");
+
+                    b.HasOne("OutsourceCrm.Api.Features.Clients.Client", null)
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_deployments_clients_client_id");
+
+                    b.HasOne("OutsourceCrm.Api.Features.Recruitment.HeadcountRequest", null)
+                        .WithMany()
+                        .HasForeignKey("HeadcountRequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_deployments_headcount_requests_headcount_request_id");
+
+                    b.HasOne("OutsourceCrm.Api.Features.Contracts.RateLine", null)
+                        .WithMany()
+                        .HasForeignKey("RateLineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_deployments_rate_line_rate_line_id");
+
+                    b.HasOne("OutsourceCrm.Api.Features.Staff.StaffMember", null)
+                        .WithMany()
+                        .HasForeignKey("StaffMemberId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_deployments_staff_members_staff_member_id");
+                });
+
+            modelBuilder.Entity("OutsourceCrm.Api.Features.Staff.StaffMember", b =>
+                {
+                    b.HasOne("OutsourceCrm.Api.Features.Recruitment.Candidate", null)
+                        .WithMany()
+                        .HasForeignKey("CandidateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_staff_members_candidates_candidate_id");
                 });
 
             modelBuilder.Entity("OutsourceCrm.Api.Features.Contracts.Contract", b =>

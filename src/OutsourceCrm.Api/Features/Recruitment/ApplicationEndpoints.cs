@@ -17,6 +17,7 @@ internal static class ApplicationEndpoints
         applications.MapPost("/{id:guid}/stage", MoveApplicationStage.Handle);
         applications.MapPost("/{id:guid}/reject", CloseApplication.Reject);
         applications.MapPost("/{id:guid}/withdraw", CloseApplication.Withdraw);
+        applications.MapPost("/{id:guid}/hire", HireApplication.Handle);
     }
 
     public sealed record ApplicationResponse(

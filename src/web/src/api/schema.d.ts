@@ -2366,6 +2366,96 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/applications/{id}/hire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["HireApplicationRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HireApplicationResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deployments/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2657,6 +2747,8 @@ export interface components {
             role: string;
             company: string;
         };
+        /** @enum {unknown} */
+        DeploymentStatus: "Pending" | "Active" | "Ended" | "Cancelled";
         Forecast: {
             stages: components["schemas"]["StageForecast"][];
             /** Format: double */
@@ -2685,6 +2777,19 @@ export interface components {
         };
         /** @enum {unknown} */
         HeadcountRequestStatus: "AwaitingContract" | "Open" | "Filled" | "Cancelled";
+        HireApplicationRequest: {
+            /** Format: date */
+            startDate: string;
+        };
+        HireApplicationResponse: {
+            /** Format: uuid */
+            staffMemberId: string;
+            /** Format: uuid */
+            deploymentId: string;
+            deploymentStatus: components["schemas"]["DeploymentStatus"];
+            /** Format: date */
+            startDate: string;
+        };
         InvitedUser: {
             /** Format: uuid */
             id: string;
