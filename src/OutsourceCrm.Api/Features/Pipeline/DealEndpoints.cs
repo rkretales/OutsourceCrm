@@ -4,7 +4,6 @@ using OutsourceCrm.Api.Features.Access;
 using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Auth;
 using OutsourceCrm.Api.Infrastructure.Persistence;
-using static OutsourceCrm.Api.Features.Clients.ClientEndpoints;
 
 namespace OutsourceCrm.Api.Features.Pipeline;
 
@@ -27,13 +26,11 @@ internal static class DealEndpoints
     public sealed record DealResponse(
         Guid Id, string Title, DealKind Kind, DealStage Stage, Guid ClientId, string ClientName, PersonSummary Owner,
         int Seats, string RoleTitle, decimal MonthlyRate, decimal MonthlyValue, decimal WeightedValue,
-        DateOnly ExpectedCloseDate, DateOnly? ClosedOn, string? LostReason, Guid? ContractId);
+        int ProbabilityPercent, DateOnly ExpectedCloseDate, DateOnly? ClosedOn, string? LostReason, Guid? ContractId);
 
-    public sealed record StageForecast(DealStage Stage, int Count, decimal MonthlyValue, decimal WeightedValue);
+    public sealed record StageForecast(DealStage Stage, int ProbabilityPercent, int Count, decimal MonthlyValue, decimal WeightedValue);
 
     public sealed record Forecast(IReadOnlyList<StageForecast> Stages, decimal MonthlyTotal, decimal WeightedTotal);
-
-    public static readonly DealStage[] OpenStages = [DealStage.Lead, DealStage.Qualified, DealStage.Proposal, DealStage.Negotiation];
 
     /// <summary>Deals the caller can see, soonest expected close first. <paramref name="open"/> keeps only open (or only closed) deals.</summary>
     private static async Task<Paged<DealResponse>> ListDeals(
@@ -52,7 +49,7 @@ internal static class DealEndpoints
 
         if (open is { } wantOpen)
         {
-            deals = deals.Where(d => (d.Stage != DealStage.Won && d.Stage != DealStage.Lost) == wantOpen);
+            deals = deals.Where(wantOpen ? Deal.OpenFilter : Deal.ClosedFilter);
         }
 
         var rows = await WithNames(deals.OrderBy(d => d.ExpectedCloseDate).ThenBy(d => d.Id), db).ToPagedAsync(page, ct);
@@ -69,17 +66,19 @@ internal static class DealEndpoints
     private static async Task<Forecast> GetForecast(CrmDbContext db, CancellationToken ct)
     {
         var totals = await db.Deals
-            .Where(d => d.Stage != DealStage.Won && d.Stage != DealStage.Lost)
+            .Where(Deal.OpenFilter)
             .GroupBy(d => d.Stage)
             .Select(g => new { Stage = g.Key, Count = g.Count(), Value = g.Sum(d => d.Seats * d.MonthlyRate) })
             .ToDictionaryAsync(t => t.Stage, ct);
 
-        var stages = OpenStages.Select(stage => totals.TryGetValue(stage, out var t)
-                ? new StageForecast(stage, t.Count, t.Value, t.Value * Deal.Probability(stage))
-                : new StageForecast(stage, 0, 0m, 0m))
+        var stages = Deal.OpenStages.Select(stage => totals.TryGetValue(stage, out var t)
+                ? new StageForecast(stage, Percent(stage), t.Count, t.Value, decimal.Round(t.Value * Deal.Probability(stage), 2))
+                : new StageForecast(stage, Percent(stage), 0, 0m, 0m))
             .ToList();
         return new Forecast(stages, stages.Sum(s => s.MonthlyValue), stages.Sum(s => s.WeightedValue));
     }
+
+    private static int Percent(DealStage stage) => (int)(Deal.Probability(stage) * 100);
 
     private sealed record DealRow(Deal Deal, string ClientName, PersonSummary Owner);
 
@@ -94,6 +93,6 @@ internal static class DealEndpoints
         var d = row.Deal;
         return new DealResponse(
             d.Id, d.Title, d.Kind, d.Stage, d.ClientId, row.ClientName, row.Owner, d.Seats, d.RoleTitle, d.MonthlyRate,
-            d.MonthlyValue, d.WeightedValue, d.ExpectedCloseDate, d.ClosedOn, d.LostReason, d.ContractId);
+            d.MonthlyValue, d.WeightedValue, d.ProbabilityPercent, d.ExpectedCloseDate, d.ClosedOn, d.LostReason, d.ContractId);
     }
 }

@@ -18,7 +18,10 @@ import { dealClientsQuery, useOpenDeal } from './api'
 const schema = z.object({
   clientId: z.string().min(1, 'Choose a client or prospect.'),
   title: z.string().trim().min(1, 'Give the deal a short title.').max(200),
-  seats: z.string().regex(/^[1-9]\d{0,3}$/, 'Enter a number of seats from 1 to 9999.'),
+  seats: z
+    .string()
+    .regex(/^\d+$/, 'Enter a number of seats from 1 to 10,000.')
+    .refine((v) => Number(v) >= 1 && Number(v) <= 10_000, 'Enter a number of seats from 1 to 10,000.'),
   roleTitle: z.string().trim().min(1, 'Enter the role, such as Customer Support Agent.').max(100),
   monthlyRate: z
     .string()

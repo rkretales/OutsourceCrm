@@ -22,5 +22,7 @@ internal sealed class DealConfiguration : IEntityTypeConfiguration<Deal>
         builder.HasOne<Contract>().WithMany().HasForeignKey(d => d.ContractId).OnDelete(DeleteBehavior.Restrict);
         // The board and forecast read open deals by stage; lists sort by expected close date.
         builder.HasIndex(d => new { d.CompanyId, d.Stage, d.ExpectedCloseDate });
+        // One renewal deal per contract term, even when two API instances run the renewal job at once.
+        builder.HasIndex(d => new { d.ContractId, d.RenewsEndDate }).IsUnique().HasFilter("kind = 'Renewal'");
     }
 }

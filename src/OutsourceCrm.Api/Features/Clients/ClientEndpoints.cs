@@ -21,8 +21,6 @@ internal static class ClientEndpoints
         clients.MapPut("/{id:guid}/account-team", ReplaceAccountTeam.Handle).RequirePermission(Permissions.ClientsManage);
     }
 
-    public sealed record PersonSummary(Guid Id, string DisplayName, string Email);
-
     public sealed record ClientListItem(
         Guid Id, string Name, ClientStatus Status, string? Industry, string? Country, PersonSummary AccountManager);
 

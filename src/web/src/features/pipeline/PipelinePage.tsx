@@ -10,7 +10,7 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { useCan } from '@/features/auth/permissions'
 import { useMe } from '@/features/auth/session'
 import { formatDate, formatMoney } from '@/lib/format'
-import { boardDealsQuery, dealsQuery, forecastQuery, kindLabel, openStages, stageProbability, stageTone, type Deal } from './api'
+import { boardDealsQuery, dealsQuery, forecastQuery, kindLabel, openStages, stageTone, type Deal } from './api'
 import { DealDialog } from './DealDialog'
 
 export type PipelineView = 'board' | 'list'
@@ -83,7 +83,7 @@ function Board() {
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {openStages.map((stage) => {
           const inStage = deals.filter((d) => d.stage === stage)
-          const weighted = forecast?.stages.find((s) => s.stage === stage)?.weightedValue ?? 0
+          const totals = forecast?.stages.find((s) => s.stage === stage)
           return (
             <section
               key={stage}
@@ -93,9 +93,9 @@ function Board() {
               <header className="mb-3">
                 <h2 id={`stage-${stage}`} className="flex items-baseline justify-between text-sm font-semibold">
                   {stage}
-                  <span className="text-xs font-normal text-muted">{stageProbability[stage]}%</span>
+                  <span className="text-xs font-normal text-muted">{totals?.probabilityPercent}%</span>
                 </h2>
-                <p className="text-xs text-muted tabular-nums">{formatMoney(weighted, company.currency)} weighted</p>
+                <p className="text-xs text-muted tabular-nums">{formatMoney(totals?.weightedValue ?? 0, company.currency)} weighted</p>
               </header>
               {inStage.length === 0 ? (
                 <p className="text-xs text-muted">No deals.</p>

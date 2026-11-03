@@ -104,6 +104,59 @@ public sealed class DealOutcomeTests(ApiFactory api)
         sales.Dispose();
     }
 
+    [Fact]
+    public async Task Winning_a_renewal_deal_extends_its_contract_by_one_term()
+    {
+        var (sales, owner) = await SalesAsync();
+        var client = await sales.CreateClientAsync("Seaview Hotels", owner);
+        var contract = await CreateContractAsync(sales, client, Today.AddDays(30));
+        await RunRenewalDealsAsync();
+        var renewal = (await (await sales.GetAsync($"/api/deals?clientId={client}")).ShouldBeJsonAsync()).GetProperty("items")[0].GetProperty("id").GetGuid();
+
+        (await sales.PostAsync($"/api/deals/{renewal}/win", new { })).StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        var detail = await (await sales.GetAsync($"/api/contracts/{contract}")).ShouldBeJsonAsync();
+        detail.GetProperty("endDate").GetString().ShouldBe(Today.AddDays(31).AddMonths(12).AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        sales.Dispose();
+    }
+
+    [Fact]
+    public async Task A_former_client_coming_back_is_an_expansion_and_winning_it_makes_them_active_again()
+    {
+        var (sales, owner) = await SalesAsync();
+        var client = await sales.CreateClientAsync("Bramble & Co", owner, status: "Former");
+        var deal = await OpenDealAsync(sales, client, owner, "Expansion");
+
+        await sales.PostAsync($"/api/deals/{deal}/win", new { });
+
+        (await (await sales.GetAsync($"/api/clients/{client}")).ShouldBeJsonAsync()).GetProperty("status").GetString().ShouldBe("Active");
+        sales.Dispose();
+    }
+
+    [Fact]
+    public async Task An_automatic_renewal_closes_the_open_renewal_deal_as_won()
+    {
+        var (sales, owner) = await SalesAsync();
+        var client = await sales.CreateClientAsync("Northgate Health", owner);
+        var contract = await (await sales.PostAsync("/api/contracts", new
+        {
+            clientId = client, startDate = Today.AddYears(-1), endDate = Today.AddDays(30), paymentTermsDays = 30, autoRenew = true, renewalTermMonths = 12,
+        })).ShouldBeJsonAsync(HttpStatusCode.Created);
+        await RunRenewalDealsAsync();
+
+        await using (var scope = api.Services.CreateAsyncScope())
+        {
+            var later = new FakeTimeProvider(DateTimeOffset.UtcNow.AddDays(31));
+            await ActivatorUtilities.CreateInstance<OutsourceCrm.Api.Features.Contracts.ContractRenewals>(scope.ServiceProvider, later)
+                .RunAsync(TestContext.Current.CancellationToken);
+        }
+
+        var renewal = (await (await sales.GetAsync($"/api/deals?clientId={client}")).ShouldBeJsonAsync()).GetProperty("items").EnumerateArray().ShouldHaveSingleItem();
+        renewal.GetProperty("stage").GetString().ShouldBe("Won");
+        renewal.GetProperty("contractId").GetGuid().ShouldBe(contract.GetProperty("id").GetGuid());
+        sales.Dispose();
+    }
+
     private async Task RunRenewalDealsAsync()
     {
         await using var scope = api.Services.CreateAsyncScope();

@@ -6,12 +6,15 @@ public static class Money
     private const decimal Ceiling = 10_000_000_000_000_000m;
 
     /// <summary>Refuses an amount that is not positive, has more than two decimals, or does not fit the column.</summary>
-    public static decimal Positive(decimal amount, string field)
+    public static decimal Positive(decimal amount, string field) =>
+        amount > 0 ? Fits(amount, field) : throw new FieldValidationException(field, ["The amount must be more than zero."]);
+
+    /// <summary>As <see cref="Positive"/>, but zero is allowed: for an amount that may not be known yet.</summary>
+    public static decimal NonNegative(decimal amount, string field) =>
+        amount >= 0 ? Fits(amount, field) : throw new FieldValidationException(field, ["The amount cannot be negative."]);
+
+    private static decimal Fits(decimal amount, string field)
     {
-        if (amount <= 0)
-        {
-            throw new FieldValidationException(field, ["The amount must be more than zero."]);
-        }
 
         if (decimal.Round(amount, 2) != amount)
         {

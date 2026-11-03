@@ -2293,6 +2293,7 @@
           "monthlyRate",
           "monthlyValue",
           "weightedValue",
+          "probabilityPercent",
           "expectedCloseDate",
           "closedOn",
           "lostReason",
@@ -2341,6 +2342,10 @@
           "weightedValue": {
             "type": "number",
             "format": "double"
+          },
+          "probabilityPercent": {
+            "type": "integer",
+            "format": "int32"
           },
           "expectedCloseDate": {
             "type": "string",
@@ -3012,6 +3017,7 @@
       "StageForecast": {
         "required": [
           "stage",
+          "probabilityPercent",
           "count",
           "monthlyValue",
           "weightedValue"
@@ -3020,6 +3026,10 @@
         "properties": {
           "stage": {
             "$ref": "#/components/schemas/DealStage"
+          },
+          "probabilityPercent": {
+            "type": "integer",
+            "format": "int32"
           },
           "count": {
             "type": "integer",

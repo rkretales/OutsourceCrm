@@ -39,7 +39,7 @@ internal sealed partial class HourlyJobs(
                 {
                     await job.RunAsync(stoppingToken);
                 }
-                catch (Exception error) when (error is not OperationCanceledException)
+                catch (Exception error) when (!stoppingToken.IsCancellationRequested)
                 {
                     // The next run tries again; one failing job must not stop the others.
                     LogFailed(job.GetType().Name, error);

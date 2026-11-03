@@ -92,6 +92,8 @@ Portal permissions: `portal.team.view`, `portal.timesheets.approve`, `portal.inv
 - Deal stages: `Lead → Qualified → Proposal → Negotiation → Won | Lost`. Stages may move backwards until the deal is Won or Lost. Won and Lost are final, and Lost needs a reason.
 - A deal's value is monthly: seats × monthly rate. The weighted forecast uses 10, 25, 50 and 75% for the four open stages.
 - Winning a **new-client** deal converts its prospect to a client. Winning a **new-client** or **expansion** deal creates a headcount request for the deal's seats and role. If no active contract has a matching rate line, the request is created as *Awaiting contract*.
+- A new-client deal is for a prospect; an expansion is for an existing client, and winning one makes a former client active again. The kind is checked against the client again when the deal is won.
+- A **renewal deal** is won when its contract renews: winning it by hand extends the contract by one renewal term, and an automatic renewal closes the open renewal deal as won. Until deployments exist its value is estimated from the contract's per-seat rates (zero for a contract billed only by the hour). The job opens at most one renewal deal per contract end date, even on several API instances.
 
 ### Recruitment
 - Headcount request statuses: `AwaitingContract → Open → Filled | Cancelled`. A request references a rate line before any application can reach Offer. It becomes Filled when hires equal positions. Cancelling it withdraws every open application with reason "Request cancelled".

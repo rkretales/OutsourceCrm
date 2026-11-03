@@ -11,6 +11,7 @@ internal sealed class HeadcountRequestConfiguration : IEntityTypeConfiguration<H
     public void Configure(EntityTypeBuilder<HeadcountRequest> builder)
     {
         builder.Property(r => r.RoleTitle).HasMaxLength(100);
+        builder.Property(r => r.Version).IsConcurrencyToken();
         builder.Property(r => r.Status).HasConversion<string>().HasMaxLength(20);
         builder.HasOne<Client>().WithMany().HasForeignKey(r => r.ClientId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Deal>().WithMany().HasForeignKey(r => r.DealId).OnDelete(DeleteBehavior.Restrict);

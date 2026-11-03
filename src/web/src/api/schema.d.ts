@@ -1984,6 +1984,8 @@ export interface components {
             monthlyValue: number;
             /** Format: double */
             weightedValue: number;
+            /** Format: int32 */
+            probabilityPercent: number;
             /** Format: date */
             expectedCloseDate: string;
             /** Format: date */
@@ -2173,6 +2175,8 @@ export interface components {
         };
         StageForecast: {
             stage: components["schemas"]["DealStage"];
+            /** Format: int32 */
+            probabilityPercent: number;
             /** Format: int32 */
             count: number;
             /** Format: double */

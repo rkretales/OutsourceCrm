@@ -159,6 +159,27 @@ public sealed class Contract : ICompanyOwned, IClientOwned
     }
 
     /// <summary>
+    /// Extends the contract by one renewal term, as a won renewal deal does. Counted from the anchor like
+    /// automatic renewals, so the contract keeps its day of the month.
+    /// </summary>
+    public void ExtendByOneTerm()
+    {
+        if (EndDate is not { } end || RenewalAnchor is not { } anchor)
+        {
+            throw new DomainException("An open-ended contract has no end date to extend.");
+        }
+
+        var months = RenewalTermMonths;
+        while (LastDayOfTerm(anchor, months) <= end)
+        {
+            months += RenewalTermMonths;
+        }
+
+        EndDate = LastDayOfTerm(anchor, months);
+        Version++;
+    }
+
+    /// <summary>
     /// The day before the anchor moved on by whole months. When that month is too short for the anchor's day
     /// (a 30th in February), the term ends on the month's last day instead.
     /// </summary>
@@ -223,6 +244,8 @@ public sealed class RateLine : ICompanyOwned, IClientOwned
         EffectiveFrom = from;
         EffectiveTo = to;
     }
+
+    public bool IsEffectiveOn(DateOnly day) => EffectiveFrom <= day && (EffectiveTo ?? DateOnly.MaxValue) >= day;
 
     internal bool IsSameRoleAs(RateLine other) => string.Equals(RoleTitle, other.RoleTitle, StringComparison.OrdinalIgnoreCase);
 

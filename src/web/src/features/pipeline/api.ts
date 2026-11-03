@@ -8,8 +8,6 @@ export type DealKind = components['schemas']['DealKind']
 
 export const openStages = ['Lead', 'Qualified', 'Proposal', 'Negotiation'] as const satisfies DealStage[]
 
-export const stageProbability: Record<(typeof openStages)[number], number> = { Lead: 10, Qualified: 25, Proposal: 50, Negotiation: 75 }
-
 export const kindLabel: Record<DealKind, string> = { NewClient: 'New client', Expansion: 'Expansion', Renewal: 'Renewal' }
 
 export const stageTone = {

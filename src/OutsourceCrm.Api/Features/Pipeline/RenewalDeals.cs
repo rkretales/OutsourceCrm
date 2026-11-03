@@ -12,35 +12,16 @@ internal sealed partial class RenewalDeals(CrmDbContext db, TimeProvider clock, 
 {
     public const int DaysAhead = 90;
 
-    public async Task RunAsync(CancellationToken ct)
-    {
-        var companies = await db.Companies.Select(c => new { c.Id, c.TimeZoneId }).ToListAsync(ct);
-        foreach (var company in companies)
-        {
-            try
-            {
-                await OpenDealsAsync(company.Id, company.TimeZoneId, ct);
-            }
-            catch (Exception error) when (error is not OperationCanceledException)
-            {
-                LogFailed(company.Id, error);
-            }
-            finally
-            {
-                db.ChangeTracker.Clear();
-            }
-        }
-    }
+    public Task RunAsync(CancellationToken ct) => db.ForEachCompanyAsync((id, zone) => OpenDealsAsync(id, zone, ct), LogFailed, ct);
 
     private async Task OpenDealsAsync(Guid companyId, string timeZoneId, CancellationToken ct)
     {
-        using var _ = db.CompanyScope.Enter(companyId);
         var today = CompanyCalendar.Today(timeZoneId, clock);
         var last = today.AddDays(DaysAhead);
         var contracts = await db.Contracts
             .Include(c => c.RateLines)
             .Where(c => c.EndDate >= today && c.EndDate <= last)
-            .Where(c => !db.Deals.Any(d => d.Kind == DealKind.Renewal && d.ContractId == c.Id && d.ExpectedCloseDate == c.EndDate))
+            .Where(c => !db.Deals.Any(d => d.Kind == DealKind.Renewal && d.ContractId == c.Id && d.RenewsEndDate == c.EndDate))
             .ToListAsync(ct);
         if (contracts.Count == 0)
         {

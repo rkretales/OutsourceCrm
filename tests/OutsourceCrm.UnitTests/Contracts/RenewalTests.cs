@@ -81,4 +81,15 @@ public sealed class RenewalTests
     {
         EndingOn(new DateOnly(2025, 12, 31), autoRenew: true).StatusOn(new DateOnly(2026, 1, 1)).ShouldBe(ContractStatus.Active);
     }
+
+    [Fact]
+    public void A_won_renewal_extends_the_contract_by_one_term_from_its_original_day()
+    {
+        var contract = EndingOn(new DateOnly(2027, 1, 30), autoRenew: false, termMonths: 1);
+
+        contract.ExtendByOneTerm();
+        contract.ExtendByOneTerm();
+
+        contract.EndDate.ShouldBe(new DateOnly(2027, 3, 30));
+    }
 }

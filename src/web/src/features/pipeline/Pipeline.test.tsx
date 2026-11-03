@@ -19,6 +19,7 @@ const deal = (overrides: Record<string, unknown>) => ({
   monthlyRate: 1850,
   monthlyValue: 9250,
   weightedValue: 925,
+  probabilityPercent: 10,
   expectedCloseDate: '2026-12-15',
   closedOn: null,
   lostReason: null,
@@ -37,6 +38,7 @@ const deals = [
     clientName: 'Halden Insurance',
     monthlyValue: 11250,
     weightedValue: 8437.5,
+    probabilityPercent: 75,
   }),
 ]
 
@@ -52,10 +54,10 @@ function pipelineApi(permissions = ['pipeline.view', 'pipeline.manage', 'clients
     http.get('/api/deals/forecast', () =>
       HttpResponse.json({
         stages: [
-          { stage: 'Lead', count: 1, monthlyValue: 9250, weightedValue: 925 },
-          { stage: 'Qualified', count: 0, monthlyValue: 0, weightedValue: 0 },
-          { stage: 'Proposal', count: 0, monthlyValue: 0, weightedValue: 0 },
-          { stage: 'Negotiation', count: 1, monthlyValue: 11250, weightedValue: 8437.5 },
+          { stage: 'Lead', probabilityPercent: 10, count: 1, monthlyValue: 9250, weightedValue: 925 },
+          { stage: 'Qualified', probabilityPercent: 25, count: 0, monthlyValue: 0, weightedValue: 0 },
+          { stage: 'Proposal', probabilityPercent: 50, count: 0, monthlyValue: 0, weightedValue: 0 },
+          { stage: 'Negotiation', probabilityPercent: 75, count: 1, monthlyValue: 11250, weightedValue: 8437.5 },
         ],
         monthlyTotal: 20500,
         weightedTotal: 9362.5,

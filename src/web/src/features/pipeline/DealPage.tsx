@@ -6,7 +6,7 @@ import { Select } from '@/components/ui/Select'
 import { useCan } from '@/features/auth/permissions'
 import { useMe } from '@/features/auth/session'
 import { formatDate, formatMoney } from '@/lib/format'
-import { dealQuery, kindLabel, openStages, stageProbability, stageTone, useMoveDealStage, useWinDeal } from './api'
+import { dealQuery, kindLabel, openStages, stageTone, useMoveDealStage, useWinDeal } from './api'
 import { DealOutcomes, WinOutcomeMessage } from './DealOutcomes'
 
 export function DealPage({ dealId }: { dealId: string }) {
@@ -86,8 +86,8 @@ export function DealPage({ dealId }: { dealId: string }) {
               <p className="text-sm">{deal.stage}</p>
             )}
             <p className="mt-3 text-xs text-muted">
-              Counts {stageProbability[deal.stage as (typeof openStages)[number]]}% of its value towards the forecast:{' '}
-              {formatMoney(deal.weightedValue, company.currency)} a month.
+              Counts {deal.probabilityPercent}% of its value towards the forecast: {formatMoney(deal.weightedValue, company.currency)} a
+              month.
             </p>
             {canManage && <DealOutcomes deal={deal} win={win} />}
           </section>

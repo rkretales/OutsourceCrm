@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Linq.Expressions;
 using OutsourceCrm.Api.Features.Contracts;
 using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Persistence;
@@ -48,15 +49,31 @@ public sealed class Deal : ICompanyOwned, IClientOwned
     /// <summary>The contract a renewal deal renews. Null for other kinds.</summary>
     public Guid? ContractId { get; private set; }
 
+    /// <summary>
+    /// The contract end date a renewal deal was opened for. Unlike the expected close date, nobody edits it, so
+    /// the renewal job can tell that a contract already has its deal for this term.
+    /// </summary>
+    public DateOnly? RenewsEndDate { get; private set; }
+
     /// <summary>Goes up with every change, so two people closing the same deal at once cannot both succeed.</summary>
     public int Version { get; private set; }
 
     public decimal MonthlyValue => Seats * MonthlyRate;
 
     /// <summary>The monthly value weighted by how likely the stage is to close: what the forecast adds up.</summary>
-    public decimal WeightedValue => MonthlyValue * Probability(Stage);
+    public decimal WeightedValue => decimal.Round(MonthlyValue * Probability(Stage), 2);
 
     public bool IsOpen => Stage is not (DealStage.Won or DealStage.Lost);
+
+    /// <summary><see cref="IsOpen"/> as a query filter, so lists and the forecast agree with the domain on what an open deal is.</summary>
+    public static readonly Expression<Func<Deal, bool>> OpenFilter = d => d.Stage != DealStage.Won && d.Stage != DealStage.Lost;
+
+    public static readonly Expression<Func<Deal, bool>> ClosedFilter = d => d.Stage == DealStage.Won || d.Stage == DealStage.Lost;
+
+    public static readonly DealStage[] OpenStages = [DealStage.Lead, DealStage.Qualified, DealStage.Proposal, DealStage.Negotiation];
+
+    /// <summary>The share of the value the forecast counts, as a whole percentage.</summary>
+    public int ProbabilityPercent => (int)(Probability(Stage) * 100);
 
     private Deal() { }
 
@@ -71,19 +88,20 @@ public sealed class Deal : ICompanyOwned, IClientOwned
     /// <summary>
     /// The renewal deal for a contract, expected to close on its end date and owned by the client's account
     /// manager. Until deployments are tracked its value is an estimate: one seat of every role the contract
-    /// bills monthly, at today's rates.
+    /// bills monthly, at today's rates. A contract billed only by the hour gives a renewal of unknown (zero) value.
     /// </summary>
     public static Deal OpenRenewal(Contract contract, Guid ownerId, DateOnly today)
     {
         var end = contract.EndDate ?? throw new InvalidOperationException("An open-ended contract has nothing to renew.");
         var current = contract.RateLines
-            .Where(l => l.BillingModel == BillingModel.PerSeatMonthly && l.EffectiveFrom <= today && (l.EffectiveTo ?? DateOnly.MaxValue) >= today)
+            .Where(l => l.BillingModel == BillingModel.PerSeatMonthly && l.IsEffectiveOn(today))
             .ToList();
         return new Deal
         {
             Id = Guid.CreateVersion7(),
             ClientId = contract.ClientId,
             ContractId = contract.Id,
+            RenewsEndDate = end,
             Kind = DealKind.Renewal,
             Stage = DealStage.Lead,
             Title = string.Create(CultureInfo.InvariantCulture, $"Renewal of {contract.Reference ?? "contract"} ending {end:d MMM yyyy}"),
@@ -107,7 +125,8 @@ public sealed class Deal : ICompanyOwned, IClientOwned
         RoleTitle = Text.Required(roleTitle, "roleTitle");
         OwnerId = ownerId;
         Seats = seats;
-        MonthlyRate = Money.Positive(monthlyRate, "monthlyRate");
+        // A renewal's value may not be known (an hourly-only contract), so it alone may be zero.
+        MonthlyRate = Kind == DealKind.Renewal ? Money.NonNegative(monthlyRate, "monthlyRate") : Money.Positive(monthlyRate, "monthlyRate");
         ExpectedCloseDate = expectedCloseDate;
         Version++;
     }
@@ -118,7 +137,7 @@ public sealed class Deal : ICompanyOwned, IClientOwned
         EnsureOpen();
         if (stage is DealStage.Won or DealStage.Lost)
         {
-            throw new DomainException("Win or lose a deal with its own action, so the outcome is recorded.");
+            throw new FieldValidationException("stage", ["Win or lose a deal with its own action, so the outcome is recorded."]);
         }
 
         Stage = stage;
@@ -131,6 +150,15 @@ public sealed class Deal : ICompanyOwned, IClientOwned
         Stage = DealStage.Won;
         ClosedOn = today;
         Version++;
+    }
+
+    /// <summary>Closes an open renewal deal as won because its contract renewed automatically.</summary>
+    public void CloseAsRenewed(DateOnly today)
+    {
+        if (Kind == DealKind.Renewal && IsOpen)
+        {
+            Win(today);
+        }
     }
 
     public void Lose(string reason, DateOnly today)

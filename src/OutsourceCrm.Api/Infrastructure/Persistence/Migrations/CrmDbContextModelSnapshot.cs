@@ -644,6 +644,10 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("owner_id");
 
+                    b.Property<DateOnly?>("RenewsEndDate")
+                        .HasColumnType("date")
+                        .HasColumnName("renews_end_date");
+
                     b.Property<string>("RoleTitle")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -677,11 +681,13 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                     b.HasIndex("ClientId")
                         .HasDatabaseName("ix_deals_client_id");
 
-                    b.HasIndex("ContractId")
-                        .HasDatabaseName("ix_deals_contract_id");
-
                     b.HasIndex("OwnerId")
                         .HasDatabaseName("ix_deals_owner_id");
+
+                    b.HasIndex("ContractId", "RenewsEndDate")
+                        .IsUnique()
+                        .HasDatabaseName("ix_deals_contract_id_renews_end_date")
+                        .HasFilter("kind = 'Renewal'");
 
                     b.HasIndex("CompanyId", "Stage", "ExpectedCloseDate")
                         .HasDatabaseName("ix_deals_company_id_stage_expected_close_date");
@@ -712,6 +718,10 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("deal_id");
 
+                    b.Property<int>("Hires")
+                        .HasColumnType("integer")
+                        .HasColumnName("hires");
+
                     b.Property<int>("Positions")
                         .HasColumnType("integer")
                         .HasColumnName("positions");
@@ -731,6 +741,11 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("status");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
 
                     b.HasKey("Id")
                         .HasName("pk_headcount_requests");

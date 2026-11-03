@@ -1,3 +1,4 @@
+using OutsourceCrm.Api.Features.Contracts;
 using OutsourceCrm.Api.Features.Pipeline;
 using OutsourceCrm.Api.Infrastructure;
 
@@ -63,12 +64,6 @@ public sealed class DealTests
     }
 
     [Fact]
-    public void Moving_to_won_or_lost_goes_through_win_and_lose()
-    {
-        Should.Throw<DomainException>(() => FiveDevelopers().MoveTo(DealStage.Won));
-    }
-
-    [Fact]
     public void Losing_a_deal_needs_a_reason()
     {
         var error = Should.Throw<FieldValidationException>(() => FiveDevelopers().Lose("  ", Today));
@@ -95,5 +90,23 @@ public sealed class DealTests
         Should.Throw<FieldValidationException>(() =>
             Deal.Open(Guid.CreateVersion7(), DealKind.Expansion, "Free", Guid.CreateVersion7(), seats: 1, "Developer", 0m, Today))
             .Field.ShouldBe("monthlyRate");
+    }
+
+    [Fact]
+    public void A_renewal_of_a_contract_billed_by_the_hour_has_no_value_yet_and_can_still_be_edited()
+    {
+        var contract = Contract.Create(Guid.CreateVersion7(), new DateOnly(2025, 1, 1), new DateOnly(2026, 4, 30), 30, "MSA-1");
+        contract.AddRateLine("QA Analyst", BillingModel.Hourly, 18m, new DateOnly(2025, 1, 1), null);
+        var renewal = Deal.OpenRenewal(contract, Guid.CreateVersion7(), Today);
+
+        renewal.Describe("Renewal, revised", renewal.OwnerId, renewal.Seats, renewal.RoleTitle, renewal.MonthlyRate, renewal.ExpectedCloseDate);
+
+        (renewal.MonthlyValue, renewal.Title).ShouldBe((0m, "Renewal, revised"));
+    }
+
+    [Fact]
+    public void Moving_to_won_by_stage_is_reported_on_the_stage()
+    {
+        Should.Throw<FieldValidationException>(() => FiveDevelopers().MoveTo(DealStage.Won)).Field.ShouldBe("stage");
     }
 }

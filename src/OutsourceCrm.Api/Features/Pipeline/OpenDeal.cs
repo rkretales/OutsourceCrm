@@ -7,7 +7,10 @@ using OutsourceCrm.Api.Infrastructure.Persistence;
 
 namespace OutsourceCrm.Api.Features.Pipeline;
 
-/// <summary>POST /api/deals: a new-client deal for a prospect, or an expansion for an active client. Renewal deals open themselves.</summary>
+/// <summary>
+/// POST /api/deals: a new-client deal for a prospect, or an expansion for an existing client (a former client
+/// coming back included). Renewal deals open themselves.
+/// </summary>
 internal static class OpenDeal
 {
     public sealed record Request(
@@ -42,9 +45,9 @@ internal static class OpenDeal
     {
         var problem = (kind, status) switch
         {
-            (DealKind.Renewal, _) => "Renewal deals are opened automatically, 90 days before a contract ends.",
+            (DealKind.Renewal, _) => $"Renewal deals are opened automatically, {RenewalDeals.DaysAhead} days before a contract ends.",
             (DealKind.NewClient, not ClientStatus.Prospect) => "A new-client deal is for a prospect. For an existing client, open an expansion.",
-            (DealKind.Expansion, not ClientStatus.Active) => "An expansion is for an active client. For a prospect, open a new-client deal.",
+            (DealKind.Expansion, ClientStatus.Prospect) => "An expansion is for an existing client. For a prospect, open a new-client deal.",
             _ => null,
         };
         if (problem is not null)
