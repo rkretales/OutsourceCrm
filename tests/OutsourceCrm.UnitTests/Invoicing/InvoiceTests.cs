@@ -90,8 +90,9 @@ public sealed class InvoiceTests
         Should.Throw<DomainException>(invoice.Void);
         invoice.Issue("INV-2026-0001", new DateOnly(2026, 5, 2), 30);
 
-        Should.Throw<FieldValidationException>(() => invoice.MarkPaid(new DateOnly(2026, 5, 1))).Field.ShouldBe("paidOn");
-        invoice.MarkPaid(new DateOnly(2026, 5, 20));
+        Should.Throw<FieldValidationException>(() => invoice.MarkPaid(new DateOnly(2026, 5, 1), new DateOnly(2026, 6, 1))).Field.ShouldBe("paidOn");
+        Should.Throw<FieldValidationException>(() => invoice.MarkPaid(new DateOnly(2026, 6, 2), new DateOnly(2026, 6, 1))).Field.ShouldBe("paidOn");
+        invoice.MarkPaid(new DateOnly(2026, 5, 20), new DateOnly(2026, 6, 1));
 
         invoice.Status.ShouldBe(InvoiceStatus.Paid);
         Should.Throw<DomainException>(invoice.Void);
@@ -105,5 +106,16 @@ public sealed class InvoiceTests
         invoice.Issue("INV-2026-0001", new DateOnly(2026, 5, 2), 30);
 
         (invoice.IsOverdueOn(new DateOnly(2026, 6, 1)), invoice.IsOverdueOn(new DateOnly(2026, 6, 2))).ShouldBe((false, true));
+    }
+
+    [Fact]
+    public void A_rebuild_applies_the_current_tax_rate()
+    {
+        var invoice = Draft(taxPercent: 10m);
+        invoice.ReplaceGeneratedLines([new InvoiceLineDraft(InvoiceLineKind.Seat, "Seat", 1, 1000m, 1000m, null, null)], warnings: []);
+
+        invoice.ReplaceGeneratedLines([new InvoiceLineDraft(InvoiceLineKind.Seat, "Seat", 1, 1000m, 1000m, null, null)], warnings: [], taxRatePercent: 12m);
+
+        (invoice.TaxRatePercent, invoice.Tax).ShouldBe((12m, 120m));
     }
 }

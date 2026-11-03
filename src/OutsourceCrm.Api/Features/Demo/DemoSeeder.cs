@@ -334,7 +334,7 @@ public sealed partial class DemoSeeder(
                 invoice.Issue(await InvoiceNumbers.NextAsync(db, company.Id, issuedOn.Year, ct), issuedOn, terms[invoice.ContractId]);
                 if (monthsAgo == 3)
                 {
-                    invoice.MarkPaid(issuedOn.AddDays(18));
+                    invoice.MarkPaid(issuedOn.AddDays(18), today);
                 }
             }
 

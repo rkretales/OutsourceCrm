@@ -104,10 +104,14 @@ public sealed class Invoice : ICompanyOwned, IClientOwned
         TaxRatePercent = taxRatePercent,
     };
 
-    /// <summary>Replaces the lines the invoice run works out. Manual lines stay.</summary>
-    public void ReplaceGeneratedLines(IEnumerable<InvoiceLineDraft> lines, IEnumerable<string> warnings)
+    /// <summary>
+    /// Replaces the lines the invoice run works out. Manual lines stay. The company's tax rate is taken again, so a
+    /// rate changed since the draft was first built applies to it.
+    /// </summary>
+    public void ReplaceGeneratedLines(IEnumerable<InvoiceLineDraft> lines, IEnumerable<string> warnings, decimal? taxRatePercent = null)
     {
         EnsureDraft();
+        TaxRatePercent = taxRatePercent ?? TaxRatePercent;
         _lines.RemoveAll(l => l.Kind != InvoiceLineKind.Manual);
         _lines.AddRange(lines.Select(InvoiceLine.From));
         Warnings = [.. warnings];
@@ -172,8 +176,13 @@ public sealed class Invoice : ICompanyOwned, IClientOwned
         Version++;
     }
 
-    public void MarkPaid(DateOnly paidOn)
+    public void MarkPaid(DateOnly paidOn, DateOnly today)
     {
+        if (paidOn > today)
+        {
+            throw new FieldValidationException("paidOn", ["The payment date cannot be in the future."]);
+        }
+
         if (Status != InvoiceStatus.Issued)
         {
             throw new DomainException("Only an issued invoice can be paid.");
