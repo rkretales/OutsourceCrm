@@ -7,6 +7,7 @@ using OutsourceCrm.Api.Features.Contracts;
 using OutsourceCrm.Api.Features.Pipeline;
 using OutsourceCrm.Api.Features.Recruitment;
 using OutsourceCrm.Api.Features.Staff;
+using OutsourceCrm.Api.Features.Timesheets;
 
 namespace OutsourceCrm.Api.Infrastructure.Persistence;
 
@@ -44,6 +45,7 @@ public sealed class CrmDbContext(DbContextOptions<CrmDbContext> options, Company
     public DbSet<Application> Applications => Set<Application>();
     public DbSet<StaffMember> StaffMembers => Set<StaffMember>();
     public DbSet<Deployment> Deployments => Set<Deployment>();
+    public DbSet<Timesheet> Timesheets => Set<Timesheet>();
 
     /// <summary>
     /// Users of the current company. Identity's own lookups (sign-in by email, security stamp checks)

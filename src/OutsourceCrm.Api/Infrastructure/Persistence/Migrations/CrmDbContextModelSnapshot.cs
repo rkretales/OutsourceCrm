@@ -1030,6 +1030,78 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("staff_members", (string)null);
                 });
 
+            modelBuilder.Entity("OutsourceCrm.Api.Features.Timesheets.Timesheet", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("client_id");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<bool>("DeemedApproved")
+                        .HasColumnType("boolean")
+                        .HasColumnName("deemed_approved");
+
+                    b.Property<Guid>("DeploymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deployment_id");
+
+                    b.PrimitiveCollection<decimal[]>("Hours")
+                        .IsRequired()
+                        .HasColumnType("numeric(4,2)[]")
+                        .HasColumnName("hours");
+
+                    b.Property<string>("RejectionComment")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("rejection_comment");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("submitted_at");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<DateOnly>("WeekStart")
+                        .HasColumnType("date")
+                        .HasColumnName("week_start");
+
+                    b.HasKey("Id")
+                        .HasName("pk_timesheets");
+
+                    b.HasIndex("ClientId")
+                        .HasDatabaseName("ix_timesheets_client_id");
+
+                    b.HasIndex("DeploymentId", "WeekStart")
+                        .IsUnique()
+                        .HasDatabaseName("ix_timesheets_deployment_id_week_start");
+
+                    b.HasIndex("CompanyId", "Status", "SubmittedAt")
+                        .HasDatabaseName("ix_timesheets_company_id_status_submitted_at");
+
+                    b.ToTable("timesheets", (string)null);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
                 {
                     b.HasOne("OutsourceCrm.Api.Features.Access.AppUser", null)
@@ -1317,6 +1389,23 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                         .HasForeignKey("CandidateId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_staff_members_candidates_candidate_id");
+                });
+
+            modelBuilder.Entity("OutsourceCrm.Api.Features.Timesheets.Timesheet", b =>
+                {
+                    b.HasOne("OutsourceCrm.Api.Features.Clients.Client", null)
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_timesheets_clients_client_id");
+
+                    b.HasOne("OutsourceCrm.Api.Features.Staff.Deployment", null)
+                        .WithMany()
+                        .HasForeignKey("DeploymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_timesheets_deployments_deployment_id");
                 });
 
             modelBuilder.Entity("OutsourceCrm.Api.Features.Contracts.Contract", b =>

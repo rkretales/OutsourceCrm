@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using OutsourceCrm.Api.Features.Access;
 using OutsourceCrm.Api.Features.Staff;
+using OutsourceCrm.Api.Features.Timesheets;
 
 namespace OutsourceCrm.IntegrationTests.Support;
 
@@ -19,8 +20,13 @@ public sealed class Placements(WebApplicationFactory<Program> api, Company compa
     /// <summary>A Client Manager of <see cref="Client"/>, signed in to the portal.</summary>
     public ApiSession Portal { get; } = portal;
 
-    /// <summary>Sets up a company, an admin, a client with a year's contract for <paramref name="roles"/>, and a portal user.</summary>
-    public static async Task<Placements> StartAsync(WebApplicationFactory<Program> api, params string[] roles)
+    /// <summary>Sets up a company, an admin, a client with a year's per-seat contract for <paramref name="roles"/>, and a portal user.</summary>
+    public static Task<Placements> StartAsync(WebApplicationFactory<Program> api, params string[] roles) => StartAsync(api, "PerSeatMonthly", roles);
+
+    /// <summary>As <see cref="StartAsync(WebApplicationFactory{Program}, string[])"/>, with the roles billed by the hour.</summary>
+    public static Task<Placements> StartHourlyAsync(WebApplicationFactory<Program> api, params string[] roles) => StartAsync(api, "Hourly", roles);
+
+    private static async Task<Placements> StartAsync(WebApplicationFactory<Program> api, string billingModel, string[] roles)
     {
         var company = await api.CreateCompanyAsync();
         var admin = await api.SignInAsync(company, "Admin");
@@ -30,7 +36,7 @@ public sealed class Placements(WebApplicationFactory<Program> api, Company compa
         {
             clientId = client, startDate = Today.AddYears(-1), endDate = Today.AddYears(1), paymentTermsDays = 30, autoRenew = false,
             rateLines = (roles.Length == 0 ? ["Support Agent"] : roles)
-                .Select(r => new { roleTitle = r, billingModel = "PerSeatMonthly", rate = 1900m, effectiveFrom = Today.AddYears(-1) }),
+                .Select(r => new { roleTitle = r, billingModel, rate = billingModel == "Hourly" ? 18.5m : 1900m, effectiveFrom = Today.AddYears(-1) }),
         })).StatusCode.ShouldBe(HttpStatusCode.Created);
         return new Placements(api, company, admin, client, await api.SignInPortalUserAsync(admin, client, "Client Manager"));
     }
@@ -57,5 +63,12 @@ public sealed class Placements(WebApplicationFactory<Program> api, Company compa
         await using var scope = api.Services.CreateAsyncScope();
         var clock = new FakeTimeProvider(new DateTimeOffset(day.ToDateTime(new TimeOnly(12, 0)), TimeSpan.Zero));
         await ActivatorUtilities.CreateInstance<DeploymentCalendar>(scope.ServiceProvider, clock).RunAsync(CancellationToken.None);
+    }
+
+    /// <summary>Runs the deemed-approval job as if it were <paramref name="moment"/>.</summary>
+    public async Task DeemApprovalsAsync(DateTimeOffset moment)
+    {
+        await using var scope = api.Services.CreateAsyncScope();
+        await ActivatorUtilities.CreateInstance<DeemedApprovals>(scope.ServiceProvider, new FakeTimeProvider(moment)).RunAsync(CancellationToken.None);
     }
 }
