@@ -9,6 +9,7 @@ const sections: NavSection[] = [
       { label: 'Your team', to: '/portal/team', permission: 'portal.team.view' },
       { label: 'Timesheets', to: '/portal/timesheets', permission: 'portal.timesheets.approve' },
       { label: 'Invoices', to: '/portal/invoices', permission: 'portal.invoices.view' },
+      { label: 'Requests', to: '/portal/requests', permission: 'portal.requests.manage' },
     ],
   },
   {

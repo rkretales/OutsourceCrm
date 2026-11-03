@@ -44,9 +44,9 @@ Each slice is a thin vertical cut (API + UI + tests), committed when green. A mo
 | 8.3 | Issue, numbering, void, payment, overdue | ✓ |
 | 8.4 | Portal invoices | ✓ |
 | **9** | **Requests and SLAs** | |
-| 9.1 | Requests, messages (public and internal), statuses | |
-| 9.2 | SLA clock, targets and contract overrides, at risk and breached | |
-| 9.3 | Portal requests | |
+| 9.1 | Requests, messages (public and internal), statuses | ✓ |
+| 9.2 | SLA clock, targets and contract overrides, at risk and breached | ✓ |
+| 9.3 | Portal requests | ✓ |
 | **10** | **Dashboards** | |
 | 10.1 | Client health with reasons and override | |
 | 10.2 | Financial, workforce, account health and sales dashboards | |

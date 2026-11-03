@@ -13,6 +13,7 @@ const sections: NavSection[] = [
     items: [
       { label: 'Clients', to: '/clients', permission: 'clients.view' },
       { label: 'Contracts', to: '/contracts', permission: 'contracts.view' },
+      { label: 'Requests', to: '/requests', permission: 'requests.view' },
     ],
   },
   {

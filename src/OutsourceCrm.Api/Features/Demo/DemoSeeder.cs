@@ -6,6 +6,7 @@ using OutsourceCrm.Api.Features.Contracts;
 using OutsourceCrm.Api.Features.Invoicing;
 using OutsourceCrm.Api.Features.Pipeline;
 using OutsourceCrm.Api.Features.Recruitment;
+using OutsourceCrm.Api.Features.Requests;
 using OutsourceCrm.Api.Features.Staff;
 using OutsourceCrm.Api.Features.Timesheets;
 using OutsourceCrm.Api.Infrastructure;
@@ -56,6 +57,9 @@ public sealed partial class DemoSeeder(
             var clientId = await ClientIdAsync(account.Company, account.Client!, ct);
             await EnsureUserAsync(account, () => AppUser.CreatePortal(account.Company.Id, clientId, account.Email, account.DisplayName), ct);
         }
+
+        // Requests come last: Brightwater's are raised by its portal user.
+        await SeedRequestsAsync(DemoAccounts.HarborPine, ct);
     }
 
     private async Task SeedClientsAsync(DemoCompany company, CancellationToken ct)
@@ -344,6 +348,50 @@ public sealed partial class DemoSeeder(
         LogSeededInvoices(logger, company.Name);
     }
 
+    /// <summary>Replays each demo request's story from when it was raised, so its SLA clocks read as they would have.</summary>
+    private async Task SeedRequestsAsync(DemoCompany company, CancellationToken ct)
+    {
+        using var _ = db.CompanyScope.Enter(company.Id);
+        if (await db.Requests.AnyAsync(ct))
+        {
+            return;
+        }
+
+        var now = clock.GetUtcNow();
+        var clients = await db.Clients.ToDictionaryAsync(c => c.Name, c => c.Id, ct);
+        var people = await db.CompanyUsers.ToDictionaryAsync(u => u.Email!, u => u.Id, StringComparer.OrdinalIgnoreCase, ct);
+        var support = new MessageAuthor(people["support@harborpine.demo"], FromCompany: true);
+        var rosa = new MessageAuthor(people["rosa.field@brightwater.demo"], FromCompany: false);
+        foreach (var demo in DemoRequests.All)
+        {
+            var raised = now.AddHours(-demo.HoursAgo);
+            var author = demo.Client == DemoClients.Brightwater ? rosa : new MessageAuthor(people["accounts@harborpine.demo"], FromCompany: true);
+            var request = ClientRequest.Raise(clients[demo.Client], demo.Title, demo.Category, demo.Priority, demo.Body, author, raised);
+            foreach (var step in demo.Steps)
+            {
+                var at = raised.AddHours(step.AfterHours);
+                switch (step)
+                {
+                    case Reply reply:
+                        request.AddMessage(support, reply.Body, reply.Internal, at);
+                        break;
+                    case ClientReply reply:
+                        request.AddMessage(rosa, reply.Body, isInternalNote: false, at);
+                        break;
+                    case Move move:
+                        request.MoveTo(move.Status, at);
+                        break;
+                }
+            }
+
+            request.Assign(support.UserId);
+            db.Requests.Add(request);
+        }
+
+        await db.SaveChangesAsync(ct);
+        LogSeededRequests(logger, company.Name);
+    }
+
     private static DateTimeOffset Earlier(DateTimeOffset a, DateTimeOffset b) => a < b ? a : b;
 
     private StaffMember PlaceDemoStaff(string name, DemoCompany company, DateOnly hiredOn, decimal billedRate)
@@ -425,6 +473,9 @@ public sealed partial class DemoSeeder(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Seeded demo clients for {Company}")]
     private static partial void LogSeededClients(ILogger logger, string company);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Seeded demo requests for {Company}")]
+    private static partial void LogSeededRequests(ILogger logger, string company);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Seeded demo invoices for {Company}")]
     private static partial void LogSeededInvoices(ILogger logger, string company);

@@ -126,6 +126,22 @@ public sealed class DemoSignInTests(ApiFactory api)
     }
 
     [Fact]
+    public async Task The_demo_support_agent_has_a_queue_with_a_breached_request_and_the_client_sees_only_its_own()
+    {
+        await using var demo = await DemoApiAsync();
+        using var support = await ApiSession.StartAsync(demo);
+        using var client = await ApiSession.StartAsync(demo);
+
+        await support.PostAsync("/api/auth/demo-sign-in", new { email = "support@harborpine.demo" });
+        await client.PostAsync("/api/auth/demo-sign-in", new { email = "rosa.field@brightwater.demo" });
+        var queue = await (await support.GetAsync("/api/requests?open=true")).ShouldBeJsonAsync();
+        var theirs = await (await client.GetAsync("/api/portal/requests")).ShouldBeJsonAsync();
+
+        queue.GetProperty("items").EnumerateArray().ShouldContain(r => r.GetProperty("firstResponse").GetProperty("state").GetString() == "Breached");
+        theirs.GetProperty("total").GetInt32().ShouldBe(3);
+    }
+
+    [Fact]
     public async Task The_demo_sales_lead_sees_open_deals_in_every_stage_of_the_pipeline()
     {
         await using var demo = await DemoApiAsync();
