@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { App } from '@/App'
-import { server, signedInAs } from '@/test/server'
+import { problem, server, signedInAs } from '@/test/server'
 
 const roles = [
   { id: 'r-owner', name: 'Owner', kind: 'Internal', dataScope: 'All', isLocked: true, permissions: [], userCount: 1 },
@@ -31,14 +31,21 @@ function usersApi() {
       )
     }),
     http.patch('/api/users/:id', async ({ request, params }) => {
-      const body = (await request.json()) as { isActive?: boolean }
+      const body = (await request.json()) as { isActive?: boolean; roleIds?: string[] }
       requests.push({ method: 'PATCH', body })
       const user = users.find((u) => u.id === params.id)!
+      if (body.isActive === false && user.roles.some((r) => r.name === 'Owner')) {
+        return problem(400, 'Business rule violated', 'A company needs at least one active Owner.')
+      }
       if (body.isActive === false) user.status = 'Deactivated'
+      if (body.roleIds) user.roles = roles.filter((r) => body.roleIds!.includes(r.id)).map(({ id, name }) => ({ id, name }))
       return new HttpResponse(null, { status: 204 })
     }),
+    http.post('/api/users/:id/invitation', () =>
+      HttpResponse.json({ id: 'u3', email: 'ivy@harborpine.test', invitationLink: 'http://localhost:5173/accept-invitation/new456', expiresAt: '2026-11-17T00:00:00Z' }),
+    ),
   )
-  return requests
+  return { requests, users }
 }
 
 test('lists the company users with their roles and status', async () => {
@@ -52,7 +59,7 @@ test('lists the company users with their roles and status', async () => {
 })
 
 test('inviting a user offers the one-time link to pass on', async () => {
-  const requests = usersApi()
+  const { requests } = usersApi()
   const user = userEvent.setup()
   render(<App initialPath="/settings/users" />)
 
@@ -71,7 +78,7 @@ test('inviting a user offers the one-time link to pass on', async () => {
 })
 
 test('an admin can deactivate a user', async () => {
-  const requests = usersApi()
+  const { requests } = usersApi()
   const user = userEvent.setup()
   render(<App initialPath="/settings/users" />)
 
@@ -81,4 +88,51 @@ test('an admin can deactivate a user', async () => {
 
   expect(await within(row).findByText('Deactivated')).toBeInTheDocument()
   expect(requests).toContainEqual({ method: 'PATCH', body: { isActive: false } })
+})
+
+test("an admin can change a user's roles", async () => {
+  const { requests } = usersApi()
+  const user = userEvent.setup()
+  render(<App initialPath="/settings/users" />)
+
+  const row = await screen.findByRole('row', { name: /Tom Whitaker/ })
+  await user.click(within(row).getByRole('button', { name: 'Change roles for Tom Whitaker' }))
+  const dialog = await screen.findByRole('dialog', { name: 'Roles for Tom Whitaker' })
+  expect(within(dialog).getByRole('checkbox', { name: 'Sales' })).toBeChecked()
+  await user.click(within(dialog).getByRole('checkbox', { name: 'Finance' }))
+  await user.click(within(dialog).getByRole('button', { name: 'Save roles' }))
+
+  expect(await within(row).findByText('Finance')).toBeInTheDocument()
+  expect(requests).toContainEqual({ method: 'PATCH', body: { roleIds: ['r-sales', 'r-finance'] } })
+})
+
+test('a refused change explains the rule that refused it', async () => {
+  usersApi()
+  const user = userEvent.setup()
+  render(<App initialPath="/settings/users" />)
+
+  // The stub refuses to deactivate an Owner, as the API does for the last one.
+  const tom = await screen.findByRole('row', { name: /Tom Whitaker/ })
+  await user.click(within(tom).getByRole('button', { name: 'Change roles for Tom Whitaker' }))
+  const dialog = await screen.findByRole('dialog')
+  await user.click(within(dialog).getByRole('checkbox', { name: 'Owner' }))
+  await user.click(within(dialog).getByRole('button', { name: 'Save roles' }))
+  await within(tom).findByText('Owner')
+  await user.click(within(tom).getByRole('button', { name: 'Deactivate Tom Whitaker' }))
+  await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Deactivate' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('A company needs at least one active Owner.')
+})
+
+test('a pending invitation can be sent again with a new link', async () => {
+  const { users } = usersApi()
+  users.push({ id: 'u3', email: 'ivy@harborpine.test', displayName: 'Ivy Chen', kind: 'Internal', clientId: null, status: 'Invited', roles: [] })
+  const user = userEvent.setup()
+  render(<App initialPath="/settings/users" />)
+
+  const row = await screen.findByRole('row', { name: /Ivy Chen/ })
+  await user.click(within(row).getByRole('button', { name: 'New invitation link for Ivy Chen' }))
+
+  const dialog = await screen.findByRole('dialog', { name: 'Invitation link' })
+  expect(within(dialog).getByDisplayValue('http://localhost:5173/accept-invitation/new456')).toBeInTheDocument()
 })

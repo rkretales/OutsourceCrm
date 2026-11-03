@@ -4,7 +4,7 @@ import type { components } from '@/api/schema'
 
 export type User = components['schemas']['UserResponse']
 export type Role = components['schemas']['RoleResponse']
-export type InvitedUser = components['schemas']['InvitedUserResponse']
+export type InvitedUser = components['schemas']['InviteUserResponse']
 
 export const usersQuery = queryOptions({
   queryKey: ['users'],
@@ -31,6 +31,12 @@ export function useChangeUser() {
       await api.PATCH('/api/users/{id}', { params: { path: { id } }, body })
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: usersQuery.queryKey }),
+  })
+}
+
+export function useReissueInvitation() {
+  return useMutation({
+    mutationFn: async (id: string) => (await api.POST('/api/users/{id}/invitation', { params: { path: { id } } })).data!,
   })
 }
 

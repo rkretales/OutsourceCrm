@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.OpenApi;
 using Microsoft.Extensions.Options;
 using OutsourceCrm.Api.Features;
 using OutsourceCrm.Api.Features.Demo;
@@ -16,7 +17,12 @@ builder.AddFeatures();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
 builder.Services.AddValidation();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+    // Slices nest records simply named Request/Response; prefixing the slice name (InviteUserRequest) keeps
+    // schema names unique. Records in *Endpoints files already carry distinct names.
+    options.CreateSchemaReferenceId = type => type.Type.DeclaringType is { } slice && !slice.Name.EndsWith("Endpoints", StringComparison.Ordinal)
+        ? $"{slice.Name}{type.Type.Name}"
+        : OpenApiOptions.CreateDefaultSchemaReferenceId(type));
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));

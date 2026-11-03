@@ -73,7 +73,6 @@ export function RolesPage() {
         <RoleDialog
           key={editing === 'new' ? 'new' : editing.id}
           role={editing === 'new' ? undefined : editing}
-          isOpen
           onClose={() => setEditing(null)}
         />
       )}

@@ -1,35 +1,51 @@
+import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { Form } from 'react-aria-components'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
 import { ApiError } from '@/api/client'
+import { FormTextField } from '@/components/form/fields'
+import { applyServerErrors } from '@/components/form/serverErrors'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
-import { TextField } from '@/components/ui/TextField'
 import { useAcceptInvitation } from '@/features/users/api'
 
 export const Route = createFileRoute('/accept-invitation/$token')({
   component: AcceptInvitationPage,
 })
 
+// Matches the API's policy: length over composition rules.
+const minimumLength = 12
+
+const schema = z
+  .object({
+    password: z.string().min(minimumLength, `Use at least ${minimumLength} characters.`),
+    repeat: z.string(),
+  })
+  .refine((values) => values.password === values.repeat, { path: ['repeat'], message: 'The passwords do not match.' })
+
 function AcceptInvitationPage() {
   const { token } = Route.useParams()
   const accept = useAcceptInvitation()
-  const [password, setPassword] = useState('')
-  const [repeat, setRepeat] = useState('')
-  const [mismatch, setMismatch] = useState(false)
+  const [failure, setFailure] = useState<string | null>(null)
+  const { control, handleSubmit, setError } = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: { password: '', repeat: '' },
+  })
 
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    setMismatch(password !== repeat)
-    if (password === repeat) accept.mutate({ token, password })
-  }
-
-  const failure =
-    accept.error instanceof ApiError && accept.error.status === 404
-      ? 'This invitation has expired or was already used. Ask your administrator for a new one.'
-      : accept.error
-        ? accept.error.message
-        : null
+  const submit = handleSubmit(async ({ password }) => {
+    setFailure(null)
+    try {
+      await accept.mutateAsync({ token, password })
+    } catch (error) {
+      setFailure(
+        error instanceof ApiError && error.status === 404
+          ? 'This invitation has expired or was already used. Ask your administrator for a new one.'
+          : applyServerErrors(error, ['password'], setError) || null,
+      )
+    }
+  })
 
   return (
     <main className="flex min-h-screen items-center justify-center px-4">
@@ -43,27 +59,18 @@ function AcceptInvitationPage() {
             </Link>
           </p>
         ) : (
-          <Form onSubmit={submit} className="flex flex-col gap-4">
+          <Form onSubmit={submit} validationBehavior="aria" className="flex flex-col gap-4">
             {failure && <Alert>{failure}</Alert>}
-            <TextField
+            <FormTextField
+              control={control}
+              name="password"
               label="New password"
               type="password"
               autoComplete="new-password"
-              description="At least 12 characters."
+              description={`At least ${minimumLength} characters.`}
               isRequired
-              minLength={12}
-              value={password}
-              onChange={setPassword}
             />
-            <TextField
-              label="Repeat password"
-              type="password"
-              autoComplete="new-password"
-              isRequired
-              value={repeat}
-              onChange={setRepeat}
-              errorMessage={mismatch ? 'The passwords do not match.' : undefined}
-            />
+            <FormTextField control={control} name="repeat" label="Repeat password" type="password" autoComplete="new-password" isRequired />
             <Button type="submit" variant="primary" isDisabled={accept.isPending}>
               Set password
             </Button>

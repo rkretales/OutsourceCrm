@@ -285,7 +285,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["Request"];
+                    "application/json": components["schemas"]["AcceptInvitationRequest"];
                 };
             };
             responses: {
@@ -506,7 +506,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["Request"];
+                    "application/json": components["schemas"]["InviteUserRequest"];
                 };
             };
             responses: {
@@ -516,7 +516,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Response"];
+                        "application/json": components["schemas"]["InviteUserResponse"];
                     };
                 };
             };
@@ -551,7 +551,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["Request"];
+                    "application/json": components["schemas"]["ChangeUserRequest"];
                 };
             };
             responses: {
@@ -599,7 +599,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Response"];
+                        "application/json": components["schemas"]["InviteUserResponse"];
                     };
                 };
                 /** @description Not Found */
@@ -621,6 +621,9 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AcceptInvitationRequest: {
+            password: string;
+        };
         AntiforgeryToken: {
             token: string;
         };
@@ -628,6 +631,10 @@ export interface components {
             name: string;
             dataScope: components["schemas"]["DataScope"];
             permissions: string[];
+        };
+        ChangeUserRequest: {
+            roleIds?: null | string[];
+            isActive?: null | boolean;
         };
         CreateRoleRequest: {
             name: string;
@@ -645,6 +652,19 @@ export interface components {
             displayName: string;
             role: string;
             company: string;
+        };
+        InviteUserRequest: {
+            email: string;
+            displayName: string;
+            roleIds: string[];
+        };
+        InviteUserResponse: {
+            /** Format: uuid */
+            id: string;
+            email: string;
+            invitationLink: string;
+            /** Format: date-time */
+            expiresAt: string;
         };
         Me: {
             /** Format: uuid */
@@ -670,17 +690,6 @@ export interface components {
             area: string;
             kind: components["schemas"]["UserKind"];
             description: string;
-        };
-        Request: {
-            password: string;
-        };
-        Response: {
-            /** Format: uuid */
-            id: string;
-            email: string;
-            invitationLink: string;
-            /** Format: date-time */
-            expiresAt: string;
         };
         RoleResponse: {
             /** Format: uuid */

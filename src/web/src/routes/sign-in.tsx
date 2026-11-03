@@ -1,10 +1,13 @@
+import { zodResolver } from '@hookform/resolvers/zod'
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { Form } from 'react-aria-components'
-import { ApiError } from '@/api/client'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
+import { FormTextField } from '@/components/form/fields'
+import { applyServerErrors } from '@/components/form/serverErrors'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
-import { TextField } from '@/components/ui/TextField'
 import { DemoAccounts } from '@/features/auth/DemoAccounts'
 import { meQuery, useSignIn } from '@/features/auth/session'
 
@@ -15,21 +18,30 @@ export const Route = createFileRoute('/sign-in')({
   component: SignInPage,
 })
 
+const schema = z.object({
+  email: z.email('Enter an email address.'),
+  password: z.string().min(1, 'Enter your password.'),
+})
+
 function SignInPage() {
   const navigate = useNavigate()
   const signIn = useSignIn()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const [failure, setFailure] = useState<string | null>(null)
+  const { control, handleSubmit, setError, resetField } = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: { email: '', password: '' },
+  })
 
-  async function submit(event: FormEvent) {
-    event.preventDefault()
-    await signIn.mutateAsync({ email, password }).then(
-      () => navigate({ to: '/' }),
-      () => setPassword(''),
-    )
-  }
-
-  const failure = signIn.error instanceof ApiError ? signIn.error.message : signIn.error ? 'Sign-in is unavailable right now.' : null
+  const submit = handleSubmit(async (credentials) => {
+    setFailure(null)
+    try {
+      await signIn.mutateAsync(credentials)
+      await navigate({ to: '/' })
+    } catch (error) {
+      resetField('password')
+      setFailure(applyServerErrors(error, ['email', 'password'], setError) || null)
+    }
+  })
 
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
@@ -37,18 +49,10 @@ function SignInPage() {
         <p className="text-sm font-semibold tracking-wide text-muted md:col-span-2">Outsource Company CRM</p>
         <div className="rounded-lg border border-line bg-surface p-6">
           <h1 className="mb-5 text-lg font-semibold">Sign in</h1>
-          <Form onSubmit={submit} className="flex flex-col gap-4">
+          <Form onSubmit={submit} validationBehavior="aria" className="flex flex-col gap-4">
             {failure && <Alert>{failure}</Alert>}
-            <TextField label="Email" type="email" name="email" autoComplete="username" isRequired value={email} onChange={setEmail} />
-            <TextField
-              label="Password"
-              type="password"
-              name="password"
-              autoComplete="current-password"
-              isRequired
-              value={password}
-              onChange={setPassword}
-            />
+            <FormTextField control={control} name="email" label="Email" type="email" autoComplete="username" isRequired />
+            <FormTextField control={control} name="password" label="Password" type="password" autoComplete="current-password" isRequired />
             <Button type="submit" variant="primary" isDisabled={signIn.isPending}>
               Sign in
             </Button>

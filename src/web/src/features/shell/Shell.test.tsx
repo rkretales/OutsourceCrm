@@ -67,3 +67,11 @@ test('the theme can be switched to dark and back', async () => {
   await user.click(screen.getByRole('button', { name: 'Use light theme' }))
   expect(document.documentElement).toHaveAttribute('data-theme', 'light')
 })
+
+test('opening an administration page without its permission leads back home', async () => {
+  session(signedInAs({ permissions: ['pipeline.view'] }))
+
+  render(<App initialPath="/settings/users" />)
+
+  expect(await screen.findByRole('heading', { name: 'Home' })).toBeInTheDocument()
+})

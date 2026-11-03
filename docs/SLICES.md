@@ -5,16 +5,16 @@ Each slice is a thin vertical cut (API + UI + tests), committed when green. A mo
 | # | Slice | Done |
 |---|---|---|
 | **0** | **Skeleton** | |
-| 0.1 | Solution, Directory.Build.props (warnings as errors), Aspire AppHost, Postgres, API health endpoint, Vite app, test projects with Testcontainers fixture | |
-| 0.2 | CI workflow (build, tests, lint, typecheck, OpenAPI types up to date), Dockerfile | |
+| 0.1 | Solution, Directory.Build.props (warnings as errors), Aspire AppHost, Postgres, API health endpoint, Vite app, test projects with Testcontainers fixture | ✓ |
+| 0.2 | CI workflow (build, tests, lint, typecheck, OpenAPI types up to date), Dockerfile | ✓ |
 | **1** | **Companies and access** | |
-| 1.1 | Company, Identity users, sign-in/out with cookies and antiforgery, `GET me`, sign-in page | |
-| 1.2 | Central company isolation (query filter + interceptor) with cross-company tests | |
-| 1.3 | Permission catalogue, roles, permission checks on endpoints, default roles seeded per company | |
-| 1.4 | Demo seed for both companies' users, demo sign-in endpoints, one-click buttons on the sign-in page | |
-| 1.5 | Users admin: list, invite, accept invitation, change roles, deactivate | |
-| 1.6 | Roles admin: custom roles, permission picker, Owner locked | |
-| 1.7 | App shell: sidebar by permission, light/dark, portal shell for portal users | |
+| 1.1 | Company, Identity users, sign-in/out with cookies and antiforgery, `GET me`, sign-in page | ✓ |
+| 1.2 | Central company isolation (query filter + interceptor) with cross-company tests | ✓ |
+| 1.3 | Permission catalogue, roles, permission checks on endpoints, default roles seeded per company | ✓ |
+| 1.4 | Demo seed for both companies' users, demo sign-in endpoints, one-click buttons on the sign-in page | ✓ |
+| 1.5 | Users admin: list, invite, accept invitation, change roles, deactivate | ✓ |
+| 1.6 | Roles admin: custom roles, permission picker, Owner locked | ✓ |
+| 1.7 | App shell: sidebar by permission, light/dark, portal shell for portal users | ✓ |
 | **2** | **Clients** | |
 | 2.1 | Clients list, create, detail; account manager | |
 | 2.2 | Account team and the *Assigned* data scope filter | |

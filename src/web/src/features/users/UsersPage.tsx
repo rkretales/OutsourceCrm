@@ -1,13 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { ApiError } from '@/api/client'
+import { Alert } from '@/components/ui/Alert'
 import { Badge, type BadgeTone } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
-import { ConfirmDialog } from '@/components/ui/Dialog'
+import { ConfirmDialog, Dialog } from '@/components/ui/Dialog'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Table, Td, Th } from '@/components/ui/Table'
 import { useMe } from '@/features/auth/session'
-import { useChangeUser, usersQuery, type User } from './api'
+import { useChangeUser, useReissueInvitation, usersQuery, type InvitedUser, type User } from './api'
+import { InvitationLink } from './InvitationLink'
 import { InviteUserDialog } from './InviteUserDialog'
+import { UserRolesDialog } from './UserRolesDialog'
 
 const statusTone: Record<User['status'], BadgeTone> = { Active: 'ok', Invited: 'accent', Deactivated: 'neutral' }
 
@@ -15,8 +19,12 @@ export function UsersPage() {
   const me = useMe()
   const { data: users = [], isPending } = useQuery(usersQuery)
   const changeUser = useChangeUser()
+  const reissue = useReissueInvitation()
   const [inviting, setInviting] = useState(false)
+  const [editingRoles, setEditingRoles] = useState<User | null>(null)
   const [deactivating, setDeactivating] = useState<User | null>(null)
+  const [reissued, setReissued] = useState<InvitedUser | null>(null)
+  const failure = [changeUser.error, reissue.error].find((e) => e instanceof ApiError)
 
   return (
     <>
@@ -29,6 +37,11 @@ export function UsersPage() {
           </Button>
         }
       />
+      {failure && (
+        <div className="mb-4">
+          <Alert>{failure.message}</Alert>
+        </div>
+      )}
       <Table label="Users">
         <thead>
           <tr>
@@ -63,17 +76,33 @@ export function UsersPage() {
               <Td>
                 <Badge tone={statusTone[user.status]}>{user.status}</Badge>
               </Td>
-              <Td className="text-right">
-                {user.id !== me.id &&
-                  (user.status === 'Deactivated' ? (
-                    <Button variant="quiet" aria-label={`Reactivate ${user.displayName}`} onPress={() => changeUser.mutate({ id: user.id, isActive: true })}>
-                      Reactivate
+              <Td className="text-right whitespace-nowrap">
+                {user.id !== me.id && (
+                  <span className="inline-flex gap-1">
+                    <Button size="sm" variant="quiet" aria-label={`Change roles for ${user.displayName}`} onPress={() => setEditingRoles(user)}>
+                      Roles
                     </Button>
-                  ) : (
-                    <Button variant="quiet" aria-label={`Deactivate ${user.displayName}`} onPress={() => setDeactivating(user)}>
-                      Deactivate
-                    </Button>
-                  ))}
+                    {user.status === 'Invited' && (
+                      <Button
+                        size="sm"
+                        variant="quiet"
+                        aria-label={`New invitation link for ${user.displayName}`}
+                        onPress={() => reissue.mutate(user.id, { onSuccess: setReissued })}
+                      >
+                        New link
+                      </Button>
+                    )}
+                    {user.status === 'Deactivated' ? (
+                      <Button size="sm" variant="quiet" aria-label={`Reactivate ${user.displayName}`} onPress={() => changeUser.mutate({ id: user.id, isActive: true })}>
+                        Reactivate
+                      </Button>
+                    ) : (
+                      <Button size="sm" variant="quiet" aria-label={`Deactivate ${user.displayName}`} onPress={() => setDeactivating(user)}>
+                        Deactivate
+                      </Button>
+                    )}
+                  </span>
+                )}
               </Td>
             </tr>
           ))}
@@ -81,15 +110,17 @@ export function UsersPage() {
       </Table>
 
       <InviteUserDialog isOpen={inviting} onOpenChange={setInviting} />
+      {editingRoles && <UserRolesDialog key={editingRoles.id} user={editingRoles} onClose={() => setEditingRoles(null)} />}
+      <Dialog title="Invitation link" isOpen={reissued !== null} onOpenChange={(open) => !open && setReissued(null)}>
+        {reissued && <InvitationLink invitation={reissued} onDone={() => setReissued(null)} />}
+      </Dialog>
       <ConfirmDialog
         title="Deactivate user"
         isOpen={deactivating !== null}
         onOpenChange={(open) => !open && setDeactivating(null)}
         confirmLabel="Deactivate"
         isPending={changeUser.isPending}
-        onConfirm={() =>
-          deactivating && changeUser.mutate({ id: deactivating.id, isActive: false }, { onSuccess: () => setDeactivating(null) })
-        }
+        onConfirm={() => deactivating && changeUser.mutate({ id: deactivating.id, isActive: false }, { onSettled: () => setDeactivating(null) })}
       >
         {deactivating?.displayName} will be signed out at once and cannot sign in until reactivated.
       </ConfirmDialog>
