@@ -116,4 +116,13 @@ public sealed class ClientRequestTests
 
         request.ResolutionBreachedAt.ShouldBe(Now.AddHours(72));
     }
+
+    [Fact]
+    public void A_request_the_company_raises_needs_no_first_response()
+    {
+        var request = ClientRequest.Raise(Guid.CreateVersion7(), "Offboard Maya", RequestCategory.Offboarding, RequestPriority.P2, "Last day Friday",
+            new MessageAuthor(Grace, FromCompany: true), Now);
+
+        request.FirstPublicReplyAt.ShouldBe(Now);
+    }
 }

@@ -92,4 +92,13 @@ public sealed class SlaClockTests
 
         (targets.FirstResponse.Duration, targets.Resolution.Duration).ShouldBe((TimeSpan.FromHours(2), TimeSpan.FromHours(12)));
     }
+
+    [Fact]
+    public void Resolving_without_a_reply_stops_the_first_response_clock()
+    {
+        var reading = SlaClock.FirstResponse(History(At(0.5, RequestStatus.Resolved)), firstPublicReply: null, now: Created.AddHours(30),
+            new SlaTarget(TimeSpan.FromHours(1)));
+
+        (reading.Elapsed, reading.State).ShouldBe((TimeSpan.FromMinutes(30), SlaState.Met));
+    }
 }

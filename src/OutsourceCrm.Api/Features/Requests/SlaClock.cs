@@ -72,13 +72,17 @@ public static class SlaClock
         return Read(counting, stopped, target);
     }
 
-    /// <summary>The first-response clock: stops at the first public reply by an internal user.</summary>
+    /// <summary>
+    /// The first-response clock: stops at the first public reply by the company. It counts only while the request is
+    /// open or in progress, so a request resolved without a reply stops it too.
+    /// </summary>
     public static SlaReading FirstResponse(
         IReadOnlyList<StatusChange> history, DateTimeOffset? firstPublicReply, DateTimeOffset now, SlaTarget target)
     {
         var until = firstPublicReply ?? now;
-        var counting = Counting(history, until, s => s is not RequestStatus.WaitingOnClient);
-        return Read(counting, firstPublicReply is not null, target);
+        var counting = Counting(history, until, s => s is RequestStatus.Open or RequestStatus.InProgress);
+        var stopped = firstPublicReply is not null || (history.Count > 0 && history[^1].Status is RequestStatus.Resolved or RequestStatus.Closed);
+        return Read(counting, stopped, target);
     }
 
     /// <summary>The stretches of time, up to <paramref name="until"/>, that count against the clock.</summary>

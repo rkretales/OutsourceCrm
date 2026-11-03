@@ -91,6 +91,12 @@ public sealed class ClientRequest : ICompanyOwned, IClientOwned
         };
         request._history.Add(new StatusChange(RequestStatus.Open, now));
         request._messages.Add(RequestMessage.Write(author, body, isInternalNote: false, now));
+        // Raised by the company on the client's behalf, the request is its own first response.
+        if (author.FromCompany)
+        {
+            request.FirstPublicReplyAt = now;
+        }
+
         return request;
     }
 
