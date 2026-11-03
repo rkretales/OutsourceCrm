@@ -114,6 +114,8 @@ Portal permissions: `portal.team.view`, `portal.timesheets.approve`, `portal.inv
 ### Deployments and bench
 - Deployment statuses: `Pending → Active → Ended`, or `Pending → Cancelled`. A deployment becomes Active on its start date. Ending one requires an end date and a reason: `Resigned`, `Terminated`, `ClientEnded`, `ContractEnded` or `Redeployed`.
 - A staff member has at most one Pending or Active deployment at a time. A staff member with neither is **on the bench**. Days on the bench count from the end of their last deployment, or from their hire date.
+- Ending records the last day and reason; the deployment stays Active through that day and ends the day after (the hourly calendar job also activates deployments on their start date). Ending can raise a **replacement** request for one person in the same role.
+- Staff cost is returned only to holders of `rates.view`, and only they can set it.
 - **Attrition** for a period: deployments ended as Resigned or Terminated, divided by average active headcount.
 
 ### Timesheets

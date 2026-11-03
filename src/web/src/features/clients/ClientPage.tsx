@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { useCan } from '@/features/auth/permissions'
 import { ClientContractsSection } from '@/features/contracts/ClientContractsSection'
+import { ClientTeamSection } from '@/features/staff/ClientTeamSection'
 import { AccountTeamDialog } from './AccountTeamDialog'
 import { clientQuery, statusTone } from './api'
 import { ClientDialog } from './ClientDialog'
@@ -15,6 +16,7 @@ export function ClientPage({ clientId }: { clientId: string }) {
   const { data: client } = useSuspenseQuery(clientQuery(clientId))
   const canManage = useCan('clients.manage')
   const canSeeContracts = useCan('contracts.view')
+  const canSeeStaff = useCan('staff.view')
   const [editingTeam, setEditingTeam] = useState(false)
   const [editingClient, setEditingClient] = useState(false)
 
@@ -90,6 +92,7 @@ export function ClientPage({ clientId }: { clientId: string }) {
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
           {canSeeContracts && <ClientContractsSection clientId={client.id} />}
+          {canSeeStaff && <ClientTeamSection clientId={client.id} />}
           <ContactsSection clientId={client.id} />
         </div>
         <PortalUsersSection clientId={client.id} />

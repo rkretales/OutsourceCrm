@@ -3,7 +3,12 @@ import { meQuery } from '@/features/auth/session'
 import { AppShell, type NavSection } from '@/features/shell/AppShell'
 
 const sections: NavSection[] = [
-  { items: [{ label: 'Home', to: '/portal' }] },
+  {
+    items: [
+      { label: 'Home', to: '/portal' },
+      { label: 'Your team', to: '/portal/team', permission: 'portal.team.view' },
+    ],
+  },
   {
     title: 'Hiring',
     items: [

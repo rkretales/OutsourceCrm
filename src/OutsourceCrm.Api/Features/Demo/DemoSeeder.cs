@@ -5,6 +5,7 @@ using OutsourceCrm.Api.Features.Clients;
 using OutsourceCrm.Api.Features.Contracts;
 using OutsourceCrm.Api.Features.Pipeline;
 using OutsourceCrm.Api.Features.Recruitment;
+using OutsourceCrm.Api.Features.Staff;
 using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Persistence;
 
@@ -41,6 +42,11 @@ public sealed partial class DemoSeeder(
         }
 
         await SeedRecruitmentAsync(DemoAccounts.HarborPine, ct);
+        var names = new Queue<string>(DemoStaff.Names.Where(n => n is not DemoStaff.EndedPlacement and not DemoStaff.NewHire));
+        foreach (var company in DemoAccounts.Companies)
+        {
+            await SeedStaffAsync(company, names, ct);
+        }
 
         foreach (var account in DemoAccounts.Portal)
         {
@@ -174,6 +180,68 @@ public sealed partial class DemoSeeder(
         LogSeededRecruitment(logger, company.Name);
     }
 
+    /// <summary>
+    /// Places demo staff in their seats from when each rate began (staggered by a few weeks so the history looks
+    /// lived-in), and adds a bench: one person whose placement ended and one new hire not yet placed.
+    /// </summary>
+    private async Task SeedStaffAsync(DemoCompany company, Queue<string> names, CancellationToken ct)
+    {
+        using var _ = db.CompanyScope.Enter(company.Id);
+        if (await db.StaffMembers.AnyAsync(ct))
+        {
+            return;
+        }
+
+        var today = CompanyCalendar.Today(company.TimeZoneId, clock);
+        var clients = await db.Clients.ToDictionaryAsync(c => c.Name, c => c.Id, ct);
+        var index = 0;
+        foreach (var seats in DemoStaff.Seats.Where(s => s.Company == company))
+        {
+            var rate = await RateCard.CurrentRateAsync(db, clients[seats.Client], seats.RoleTitle, today, ct);
+            if (rate is null)
+            {
+                continue;
+            }
+
+            for (var person = 0; person < seats.People; person++)
+            {
+                var start = rate.EffectiveFrom.AddDays(7 * (index++ % 9));
+                var staff = PlaceDemoStaff(names.Dequeue(), company, start, rate.Rate);
+                AddDeployment(staff, clients[seats.Client], rate.Id, start, today);
+            }
+        }
+
+        if (company == DemoAccounts.HarborPine)
+        {
+            var kestrel = await RateCard.CurrentRateAsync(db, clients["Kestrel Retail Group"], "Customer Support Agent", today, ct);
+            var ended = PlaceDemoStaff(DemoStaff.EndedPlacement, company, today.AddMonths(-8), kestrel!.Rate);
+            AddDeployment(ended, clients["Kestrel Retail Group"], kestrel.Id, today.AddMonths(-8), today)
+                .End(today.AddDays(-20), EndReason.ClientEnded, today);
+            PlaceDemoStaff(DemoStaff.NewHire, company, today.AddDays(-10), 900m);
+        }
+
+        await db.SaveChangesAsync(ct);
+        LogSeededStaff(logger, company.Name);
+    }
+
+    private StaffMember PlaceDemoStaff(string name, DemoCompany company, DateOnly hiredOn, decimal billedRate)
+    {
+        var domain = company == DemoAccounts.HarborPine ? "harborpine.demo" : "meridiantalent.demo";
+        var email = $"{name.ToLowerInvariant().Replace(' ', '.')}@{domain}";
+        var staff = StaffMember.Add(name, email, phone: null, hiredOn, decimal.Round(billedRate * DemoStaff.CostShare, 0));
+        db.StaffMembers.Add(staff);
+        return staff;
+    }
+
+    /// <summary>A deployment as if it had been planned before it started, then brought up to date with today.</summary>
+    private Deployment AddDeployment(StaffMember staff, Guid clientId, Guid rateLineId, DateOnly start, DateOnly today)
+    {
+        var deployment = Deployment.Plan(staff.Id, clientId, rateLineId, start, today: start);
+        deployment.CatchUp(today);
+        db.Deployments.Add(deployment);
+        return deployment;
+    }
+
     /// <summary>Takes a new application to its demo stage through the same rules a recruiter follows.</summary>
     private static Application Advance(Application application, HeadcountRequest request, DemoApplication step, DateTimeOffset now)
     {
@@ -235,6 +303,9 @@ public sealed partial class DemoSeeder(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Seeded demo clients for {Company}")]
     private static partial void LogSeededClients(ILogger logger, string company);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Seeded demo staff for {Company}")]
+    private static partial void LogSeededStaff(ILogger logger, string company);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Seeded demo recruitment for {Company}")]
     private static partial void LogSeededRecruitment(ILogger logger, string company);

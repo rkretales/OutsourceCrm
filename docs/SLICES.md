@@ -32,9 +32,9 @@ Each slice is a thin vertical cut (API + UI + tests), committed when green. A mo
 | 5.3 | Portal: candidates submitted to client, approve and decline | ✓ |
 | 5.4 | Hire → staff member + pending deployment; no-show | ✓ |
 | **6** | **Staff and deployments** | |
-| 6.1 | Staff members with staff cost (`rates.view`) | |
-| 6.2 | Deployments: activation, ending with reason, cancellation; bench | |
-| 6.3 | Portal: my team | |
+| 6.1 | Staff members with staff cost (`rates.view`) | ✓ |
+| 6.2 | Deployments: activation, ending with reason, cancellation; bench | ✓ |
+| 6.3 | Portal: my team | ✓ |
 | **7** | **Timesheets** | |
 | 7.1 | Weekly timesheets: entry, validation, submit | |
 | 7.2 | Portal approve and reject; deemed approval job | |

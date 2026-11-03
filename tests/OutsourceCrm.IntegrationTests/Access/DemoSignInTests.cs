@@ -83,6 +83,18 @@ public sealed class DemoSignInTests(ApiFactory api)
     }
 
     [Fact]
+    public async Task The_demo_client_admin_sees_the_team_placed_with_their_business()
+    {
+        await using var demo = await DemoApiAsync();
+        using var session = await ApiSession.StartAsync(demo);
+
+        await session.PostAsync("/api/auth/demo-sign-in", new { email = "rosa.field@brightwater.demo" });
+        var team = await (await session.GetAsync("/api/portal/team")).ShouldBeJsonAsync();
+
+        team.GetArrayLength().ShouldBe(5);
+    }
+
+    [Fact]
     public async Task The_demo_sales_lead_sees_open_deals_in_every_stage_of_the_pipeline()
     {
         await using var demo = await DemoApiAsync();
