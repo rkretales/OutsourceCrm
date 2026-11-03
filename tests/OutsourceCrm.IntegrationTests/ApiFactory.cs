@@ -23,6 +23,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:crm", _database.GetConnectionString());
+        // Tests run background jobs directly, with a fake clock, so the scheduled runs stay off.
+        builder.UseSetting("Jobs:Enabled", "false");
         // Server-side errors land in the failing test's output (captured console), next to the 500 they caused.
         builder.ConfigureLogging(logging => logging.ClearProviders().AddSimpleConsole().SetMinimumLevel(LogLevel.Error));
     }

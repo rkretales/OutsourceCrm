@@ -18,6 +18,10 @@ internal static class FeatureRegistration
         builder.Services.AddScoped<UserInvitations>();
         builder.Services.AddScoped<CompanyCalendar>();
 
+        builder.Services.Configure<JobOptions>(builder.Configuration.GetSection(JobOptions.Section));
+        builder.Services.AddScoped<ContractRenewals>();
+        builder.Services.AddHostedService<ContractRenewalService>();
+
         builder.Services.Configure<DemoOptions>(builder.Configuration.GetSection(DemoOptions.Section));
         builder.Services.AddScoped<DemoSeeder>();
 

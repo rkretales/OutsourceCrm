@@ -1068,6 +1068,38 @@
         }
       }
     },
+    "/api/contracts/renewals-due": {
+      "get": {
+        "tags": [
+          "Contracts"
+        ],
+        "parameters": [
+          {
+            "name": "window",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RenewalDue"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/contracts/{id}": {
       "get": {
         "tags": [
@@ -2256,6 +2288,48 @@
               "string"
             ],
             "format": "date"
+          }
+        }
+      },
+      "RenewalDue": {
+        "required": [
+          "id",
+          "clientId",
+          "clientName",
+          "reference",
+          "endDate",
+          "daysLeft",
+          "autoRenew"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clientName": {
+            "type": "string"
+          },
+          "reference": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "daysLeft": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "autoRenew": {
+            "type": "boolean"
           }
         }
       },

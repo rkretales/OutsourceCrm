@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using OutsourceCrm.Api.Features.Access;
@@ -14,6 +15,7 @@ internal static class ContractEndpoints
     {
         var contracts = api.MapGroup("/contracts").WithTags("Contracts");
         contracts.MapGet("/", ListContracts).RequirePermission(Permissions.ContractsView);
+        contracts.MapGet("/renewals-due", ListRenewalsDue).RequirePermission(Permissions.ContractsView);
         contracts.MapGet("/{id:guid}", GetContract).RequirePermission(Permissions.ContractsView);
         contracts.MapPost("/", CreateContract.Handle).RequirePermission(Permissions.ContractsManage);
         contracts.MapPatch("/{id:guid}", ChangeContract.Handle).RequirePermission(Permissions.ContractsManage);
@@ -52,6 +54,27 @@ internal static class ContractEndpoints
                 r.Contract.Id, r.Contract.ClientId, r.ClientName, r.Contract.Reference, r.Contract.StartDate, r.Contract.EndDate,
                 r.Contract.StatusOn(today), r.Contract.AutoRenew))],
             rows.Page, rows.PageSize, rows.Total);
+    }
+
+    public sealed record RenewalDue(
+        Guid Id, Guid ClientId, string ClientName, string? Reference, DateOnly EndDate, int DaysLeft, bool AutoRenew);
+
+    /// <summary>
+    /// Contracts that end within the window (30, 60 or 90 days), soonest first. Unpaged: the window keeps it short,
+    /// and the list is a to-do list that should be seen whole.
+    /// </summary>
+    private static async Task<IReadOnlyList<RenewalDue>> ListRenewalsDue(
+        [AllowedValues(30, 60, 90)] int? window, CrmDbContext db, CompanyCalendar calendar, CancellationToken ct)
+    {
+        var today = await calendar.TodayAsync(ct);
+        var last = today.AddDays(window ?? 90);
+        var rows = await db.Contracts
+            .Where(c => c.EndDate >= today && c.EndDate <= last)
+            .OrderBy(c => c.EndDate).ThenBy(c => c.Id)
+            .Join(db.Clients, c => c.ClientId, cl => cl.Id, (c, cl) => new { c.Id, c.ClientId, ClientName = cl.Name, c.Reference, c.EndDate, c.AutoRenew })
+            .ToListAsync(ct);
+        return [.. rows.Select(r => new RenewalDue(
+            r.Id, r.ClientId, r.ClientName, r.Reference, r.EndDate!.Value, r.EndDate.Value.DayNumber - today.DayNumber, r.AutoRenew))];
     }
 
     private static async Task<Results<Ok<ContractDetail>, NotFound>> GetContract(

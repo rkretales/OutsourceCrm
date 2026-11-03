@@ -21,6 +21,14 @@ export const contractsQuery = ({ page, clientId }: { page: number; clientId?: st
     placeholderData: keepPreviousData,
   })
 
+export type RenewalWindow = 30 | 60 | 90
+
+export const renewalsDueQuery = (window: RenewalWindow) =>
+  queryOptions({
+    queryKey: ['contracts', 'renewals-due', window],
+    queryFn: async () => (await api.GET('/api/contracts/renewals-due', { params: { query: { window } } })).data ?? [],
+  })
+
 export const contractQuery = (id: string) =>
   queryOptions({
     queryKey: ['contracts', id],

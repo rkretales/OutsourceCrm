@@ -15,6 +15,10 @@ public sealed class CompanyCalendar(CrmDbContext db, TimeProvider clock)
     {
         _zone ??= TimeZoneInfo.FindSystemTimeZoneById(
             await db.Companies.Where(c => c.Id == db.CompanyScope.CompanyId).Select(c => c.TimeZoneId).SingleAsync(ct));
-        return DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), _zone).DateTime);
+        return Today(_zone, clock);
     }
+
+    /// <summary>Today's date in <paramref name="zone"/>, for code that works across companies.</summary>
+    public static DateOnly Today(TimeZoneInfo zone, TimeProvider clock) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), zone).DateTime);
 }

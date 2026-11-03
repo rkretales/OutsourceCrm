@@ -70,6 +70,18 @@ public sealed class DemoSignInTests(ApiFactory api)
     }
 
     [Fact]
+    public async Task The_demo_account_manager_sees_the_renewals_due_on_their_clients()
+    {
+        await using var demo = await DemoApiAsync();
+        using var session = await ApiSession.StartAsync(demo);
+
+        await session.PostAsync("/api/auth/demo-sign-in", new { email = "accounts@harborpine.demo" });
+        var due = await (await session.GetAsync("/api/contracts/renewals-due?window=90")).ShouldBeJsonAsync();
+
+        due.EnumerateArray().Select(c => c.GetProperty("clientName").GetString()).ShouldBe(["Kestrel Retail Group", "Brightwater Logistics"]);
+    }
+
+    [Fact]
     public async Task A_demo_account_signs_in_with_one_click_and_gets_its_roles_permissions()
     {
         await using var demo = await DemoApiAsync();

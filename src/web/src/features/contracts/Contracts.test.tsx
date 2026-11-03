@@ -65,6 +65,12 @@ function contractsApi(permissions = ['clients.view', 'contracts.view', 'contract
         total: 1,
       })
     }),
+    http.get('/api/contracts/renewals-due', ({ request }) => {
+      queries.push(new URL(request.url).searchParams)
+      return HttpResponse.json([
+        { id: 'k2', clientId: 'c3', clientName: 'Kestrel Retail Group', reference: 'MSA-2024-012', endDate: '2026-11-23', daysLeft: 20, autoRenew: false },
+      ])
+    }),
     http.get('/api/contracts/:id', () => HttpResponse.json(contract)),
     http.get('/api/clients/:id/contacts', () => HttpResponse.json([])),
     http.get('/api/clients/:id/portal-users', () => HttpResponse.json([])),
@@ -211,4 +217,19 @@ test('a contract the user cannot see shows a not-found message', async () => {
   render(<App initialPath="/contracts/missing" />)
 
   expect(await screen.findByText(/could not be found/i)).toBeInTheDocument()
+})
+
+test('renewals due lists contracts ending soon, and the window can be narrowed', async () => {
+  const { queries } = contractsApi()
+  const user = userEvent.setup()
+  render(<App initialPath="/contracts" />)
+
+  const due = await screen.findByRole('region', { name: 'Renewals due' })
+  const kestrel = await within(due).findByRole('listitem', { name: /Kestrel Retail Group/ })
+  expect(within(kestrel).getByText('20 days left')).toBeInTheDocument()
+  expect(within(kestrel).getByText('Manual renewal')).toBeInTheDocument()
+
+  await user.click(within(due).getByRole('radio', { name: '30 days' }))
+
+  await waitFor(() => expect(queries.filter((q) => q.has('window')).at(-1)?.get('window')).toBe('30'))
 })

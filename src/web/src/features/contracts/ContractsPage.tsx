@@ -5,7 +5,8 @@ import { DataTable, type Column } from '@/components/ui/DataTable'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Pagination } from '@/components/ui/Pagination'
 import { formatDate } from '@/lib/format'
-import { contractStatusTone, contractsQuery, contractTitle, type ContractListItem } from './api'
+import { contractStatusTone, contractsQuery, contractTitle, type ContractListItem, type RenewalWindow } from './api'
+import { RenewalsDue } from './RenewalsDue'
 
 const columns: Column<ContractListItem>[] = [
   {
@@ -32,12 +33,20 @@ const columns: Column<ContractListItem>[] = [
   },
 ]
 
-/** Every contract the user can see, newest first. New contracts are made from the client's page. */
-export function ContractsPage({ page, onPageChange }: { page: number; onPageChange: (page: number) => void }) {
+interface ContractsPageProps {
+  page: number
+  window: RenewalWindow
+  /** The route keeps these in the address bar; the page asks it to change them. */
+  onChange: (next: { page: number; window: RenewalWindow }) => void
+}
+
+/** Renewals due, then every contract the user can see, newest first. New contracts are made from the client's page. */
+export function ContractsPage({ page, window, onChange }: ContractsPageProps) {
   const { data, isPending } = useQuery(contractsQuery({ page }))
   return (
     <>
       <PageHeader title="Contracts" description="Agreements with clients: their terms, renewal and rate cards. Open a client to add one." />
+      <RenewalsDue window={window} onWindowChange={(next) => onChange({ page, window: next })} />
       <DataTable
         label="Contracts"
         columns={columns}
@@ -46,7 +55,7 @@ export function ContractsPage({ page, onPageChange }: { page: number; onPageChan
         isLoading={isPending}
         empty="No contracts yet."
       />
-      {data && <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onChange={onPageChange} />}
+      {data && <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onChange={(next) => onChange({ page: next, window })} />}
     </>
   )
 }
