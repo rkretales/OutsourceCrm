@@ -125,4 +125,36 @@ public sealed class ClientRequestTests
 
         request.FirstPublicReplyAt.ShouldBe(Now);
     }
+
+    [Fact]
+    public void Seven_days_after_resolving_a_client_reply_finds_the_request_closed_even_before_the_watch_runs()
+    {
+        var request = Raised();
+        request.MoveTo(RequestStatus.Resolved, Now.AddHours(1));
+
+        var refused = Should.Throw<DomainException>(() =>
+            request.AddMessage(new MessageAuthor(Rosa, FromCompany: false), "It broke again", isInternalNote: false, Now.AddHours(1).AddDays(7)));
+
+        refused.Message.ShouldContain("closed");
+        request.Status.ShouldBe(RequestStatus.Closed);
+    }
+
+    [Fact]
+    public void A_resolved_request_keeps_the_priority_it_was_resolved_at()
+    {
+        var request = Raised();
+        request.MoveTo(RequestStatus.Resolved, Now.AddHours(1));
+
+        Should.Throw<DomainException>(() => request.ChangePriority(RequestPriority.P1));
+    }
+
+    [Fact]
+    public void Breaches_are_recorded_at_the_moment_the_history_shows_the_target_was_passed()
+    {
+        var request = Raised();
+
+        request.RecordBreachesAsOf(SlaTargets.For(RequestPriority.P3, []), Now.AddDays(5)).ShouldBeTrue();
+
+        (request.FirstResponseBreachedAt, request.ResolutionBreachedAt).ShouldBe((Now.AddHours(8), Now.AddHours(72)));
+    }
 }

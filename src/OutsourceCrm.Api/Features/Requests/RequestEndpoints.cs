@@ -46,10 +46,10 @@ internal static class RequestEndpoints
 
         if (open == true)
         {
-            requests = requests.Where(r => r.Status != RequestStatus.Resolved && r.Status != RequestStatus.Closed);
+            requests = requests.Where(ClientRequest.IsOpen);
         }
 
-        return RequestViews.PageAsync(Ordered(requests), db, page, clock.GetUtcNow(), ct);
+        return RequestViews.PageAsync(Ordered(requests), db, page, clock.GetUtcNow(), RequestAudience.Company, ct);
     }
 
     internal static IOrderedQueryable<ClientRequest> Ordered(IQueryable<ClientRequest> requests) =>
@@ -60,7 +60,7 @@ internal static class RequestEndpoints
             .ThenBy(r => r.Id);
 
     private static async Task<Results<Ok<RequestDetail>, NotFound>> GetRequest(Guid id, CrmDbContext db, TimeProvider clock, CancellationToken ct) =>
-        await RequestViews.FindAsync(db.Requests.Where(r => r.Id == id), db, clock.GetUtcNow(), includeInternalNotes: true, ct) is { } request
+        await RequestViews.FindAsync(db.Requests.Where(r => r.Id == id), db, clock.GetUtcNow(), RequestAudience.Company, ct) is { } request
             ? TypedResults.Ok(request)
             : TypedResults.NotFound();
 }

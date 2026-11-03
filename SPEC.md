@@ -139,10 +139,11 @@ Portal permissions: `portal.team.view`, `portal.timesheets.approve`, `portal.inv
 - Statuses: `Open → InProgress → WaitingOnClient → Resolved → Closed`.
   - Moving to WaitingOnClient requires a public reply.
   - A client reply while a request is WaitingOnClient moves it back to Open.
-  - A Resolved request can be reopened within 7 days and is auto-closed after 7 days.
-- Default SLA targets (first response / resolution): P1 1h/8h, P2 4h/24h, P3 8h/72h, P4 24h/120h. The client's active contract can override them.
-- The clock runs 24/7 from creation and pauses during WaitingOnClient. The first-response clock stops at the first public reply by an internal user. The resolution clock stops at Resolved and resumes on reopen.
-- SLA state for each target is `OnTrack`, `AtRisk` (80% or more elapsed) or `Breached` (more than 100%), or `Met` or `Missed` once stopped. A breach is recorded when it is first observed.
+  - A Resolved request can be reopened within 7 days and is closed once 7 days have passed; a client reply after that finds it closed.
+  - The priority can change while the request is being worked, not once it is resolved.
+- Default SLA targets (first response / resolution): P1 1h/8h, P2 4h/24h, P3 8h/72h, P4 24h/120h. The client's contract in force on the day the request was raised (in the company's time zone) can override them, so a contract ending later never rewrites a request's results.
+- The clock runs 24/7 from creation and pauses during WaitingOnClient. The first-response clock stops at the first public reply by an internal user, and it does not run while the request is resolved: a request resolved without a reply has its first response Met. The resolution clock stops at Resolved and resumes on reopen.
+- SLA state for each target is `OnTrack`, `AtRisk` (80% or more elapsed) or `Breached` (more than 100%), or `Met` or `Missed` once stopped. A breach is recorded when it is first observed: by the hourly watch while the request is being worked, and at every status change, so a resolved request's results are final.
 
 ### Dashboards
 - **Workforce** (reports.operational): people placed, starting soon and on the bench (with average days); utilisation (placed ÷ placed + bench); attrition over 90 days against average headcount; headcount at each month end for 12 months.

@@ -40,7 +40,7 @@ internal static class PortalHomeEndpoints
 
         if (can.Has(Permissions.PortalRequestsManage))
         {
-            open = await db.Requests.CountAsync(r => r.Status != RequestStatus.Resolved && r.Status != RequestStatus.Closed, ct);
+            open = await db.Requests.CountAsync(ClientRequest.IsOpen, ct);
             waiting = await db.Requests.CountAsync(r => r.Status == RequestStatus.WaitingOnClient, ct);
         }
 

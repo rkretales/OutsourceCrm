@@ -17,7 +17,11 @@ internal static class ChangeRequestStatus
             return TypedResults.NotFound();
         }
 
-        clientRequest.MoveTo(request.Status, clock.GetUtcNow());
+        // Anything already breached is recorded before the clocks stop, so a resolved request's results are final (ADR 0006).
+        var now = clock.GetUtcNow();
+        var policy = await SlaPolicy.LoadAsync(db, [clientRequest], ct);
+        clientRequest.RecordBreachesAsOf(policy.TargetsFor(clientRequest), now);
+        clientRequest.MoveTo(request.Status, now);
         await db.SaveChangesAsync(ct);
         return TypedResults.NoContent();
     }

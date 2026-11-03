@@ -13,10 +13,14 @@ public sealed class CompanyCalendar(CrmDbContext db, TimeProvider clock)
 
     public async Task<DateOnly> TodayAsync(CancellationToken ct)
     {
-        _zone ??= TimeZoneInfo.FindSystemTimeZoneById(
-            await db.Companies.Where(c => c.Id == db.CompanyScope.CompanyId).Select(c => c.TimeZoneId).SingleAsync(ct));
+        _zone ??= await TimeZoneAsync(db, ct);
         return Today(_zone, clock);
     }
+
+    /// <summary>The current company's time zone.</summary>
+    public static async Task<TimeZoneInfo> TimeZoneAsync(CrmDbContext db, CancellationToken ct) =>
+        TimeZoneInfo.FindSystemTimeZoneById(
+            await db.Companies.Where(c => c.Id == db.CompanyScope.CompanyId).Select(c => c.TimeZoneId).SingleAsync(ct));
 
     /// <summary>Today's date in a company's time zone, for code that works across companies.</summary>
     public static DateOnly Today(string timeZoneId, TimeProvider clock) => Today(TimeZoneInfo.FindSystemTimeZoneById(timeZoneId), clock);

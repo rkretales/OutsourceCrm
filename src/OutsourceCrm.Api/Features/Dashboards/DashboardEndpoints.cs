@@ -97,13 +97,11 @@ internal static class DashboardEndpoints
         var health = await HealthSignalsReader.AssessAsync(db, [.. clients.Select(c => c.Id)], today, now, ct);
         var renewals = await db.Contracts.CountAsync(c => c.EndDate >= today && c.EndDate <= today.AddDays(90), ct);
 
-        var open = await db.Requests.Include(r => r.History)
-            .Where(r => r.Status != RequestStatus.Resolved && r.Status != RequestStatus.Closed)
-            .ToListAsync(ct);
-        var overrides = await SlaPolicy.OverridesAsync(db, [.. open.Select(r => r.ClientId).Distinct()], now, ct);
+        var open = await db.Requests.Include(r => r.History).Where(ClientRequest.IsOpen).ToListAsync(ct);
+        var policy = await SlaPolicy.LoadAsync(db, open, ct);
         var urgent = open.Count(r =>
         {
-            var (first, resolution) = SlaPolicy.Read(r, overrides.GetValueOrDefault(r.ClientId, []), now);
+            var (first, resolution) = policy.Read(r, now);
             return first.State is SlaState.AtRisk or SlaState.Breached || resolution.State is SlaState.AtRisk or SlaState.Breached;
         });
         var since30 = now.AddDays(-30);

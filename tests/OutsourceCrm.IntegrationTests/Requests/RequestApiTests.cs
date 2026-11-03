@@ -122,6 +122,31 @@ public sealed class RequestApiTests(ApiFactory api)
         (await GetAsync(placements.Admin, id)).GetProperty("assignee").GetProperty("id").GetGuid().ShouldBe(me);
     }
 
+    [Fact]
+    public async Task The_client_does_not_see_who_at_the_company_holds_its_request()
+    {
+        var placements = await Placements.StartAsync(api);
+        var me = (await (await placements.Admin.GetAsync("/api/me")).ShouldBeJsonAsync()).GetProperty("id").GetGuid();
+        var id = await RaiseFromPortalAsync(placements, "P3");
+        await placements.Admin.PatchAsync($"/api/requests/{id}", new { assigneeId = me });
+
+        var seen = await (await placements.Portal.GetAsync($"/api/portal/requests/{id}")).ShouldBeJsonAsync();
+        var listed = await (await placements.Portal.GetAsync("/api/portal/requests")).ShouldBeJsonAsync();
+
+        seen.GetProperty("assignee").ValueKind.ShouldBe(JsonValueKind.Null);
+        listed.GetProperty("items")[0].GetProperty("assignee").ValueKind.ShouldBe(JsonValueKind.Null);
+    }
+
+    [Fact]
+    public async Task A_resolved_request_keeps_its_priority()
+    {
+        var placements = await Placements.StartAsync(api);
+        var id = await RaiseFromPortalAsync(placements, "P3");
+        await placements.Admin.PostAsync($"/api/requests/{id}/status", new { status = "Resolved" });
+
+        await (await placements.Admin.PatchAsync($"/api/requests/{id}", new { priority = "P1" })).ShouldBeProblemAsync(HttpStatusCode.BadRequest);
+    }
+
     private async Task WatchAsync(DateTimeOffset moment)
     {
         await using var scope = api.Services.CreateAsyncScope();

@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using System.Globalization;
 using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Persistence;
@@ -74,6 +75,9 @@ public sealed class ClientRequest : ICompanyOwned, IClientOwned
     public IReadOnlyList<RequestMessage> Messages => _messages;
     public IReadOnlyList<StatusChange> History => _history;
 
+    /// <summary>Still being worked: neither resolved nor closed.</summary>
+    public static readonly Expression<Func<ClientRequest, bool>> IsOpen = r => r.Status != RequestStatus.Resolved && r.Status != RequestStatus.Closed;
+
     private ClientRequest() { }
 
     public static ClientRequest Raise(
@@ -106,6 +110,8 @@ public sealed class ClientRequest : ICompanyOwned, IClientOwned
     /// </summary>
     public RequestMessage AddMessage(MessageAuthor author, string body, bool isInternalNote, DateTimeOffset now)
     {
+        // Past the reopen window the request is closed, whether or not the hourly watch has got to it yet.
+        AutoCloseIfDue(now);
         if (Status == RequestStatus.Closed)
         {
             throw new DomainException("This request is closed. Raise a new one.");
@@ -145,7 +151,7 @@ public sealed class ClientRequest : ICompanyOwned, IClientOwned
                 throw new DomainException("A closed request is final.");
             case (_, RequestStatus.WaitingOnClient) when !_messages.Any(m => m.FromCompany && !m.IsInternalNote && m.At >= _history[^1].At):
                 throw new DomainException("Reply to the client before waiting on them, so they know what is needed.");
-            case (RequestStatus.Resolved, RequestStatus.Open or RequestStatus.InProgress) when now - ResolvedAt > ReopenWindow:
+            case (RequestStatus.Resolved, RequestStatus.Open or RequestStatus.InProgress) when now - ResolvedAt >= ReopenWindow:
                 throw new DomainException("A request can be reopened only within seven days of being resolved. Raise a new one.");
             case (RequestStatus.Resolved, RequestStatus.WaitingOnClient):
                 throw new DomainException("Reopen the request before waiting on the client.");
@@ -171,8 +177,14 @@ public sealed class ClientRequest : ICompanyOwned, IClientOwned
         return true;
     }
 
+    /// <summary>Changes the priority while the request is being worked; a resolved request's SLA results stand as they were.</summary>
     public void ChangePriority(RequestPriority priority)
     {
+        if (Status is RequestStatus.Resolved or RequestStatus.Closed)
+        {
+            throw new DomainException("A resolved request keeps the priority it was resolved at. Reopen it to change the priority.");
+        }
+
         Priority = priority;
         Version++;
     }
@@ -181,6 +193,16 @@ public sealed class ClientRequest : ICompanyOwned, IClientOwned
     {
         AssigneeId = assigneeId;
         Version++;
+    }
+
+    /// <summary>Records any breach the history shows as of <paramref name="now"/>, at the moment the target was passed.</summary>
+    public bool RecordBreachesAsOf(SlaTargets targets, DateTimeOffset now)
+    {
+        var first = SlaClock.FirstResponse(_history, FirstPublicReplyAt, now, targets.FirstResponse);
+        var resolution = SlaClock.Resolution(_history, now, targets.Resolution);
+        return RecordBreaches(Passed(first), Passed(resolution));
+
+        static DateTimeOffset? Passed(SlaReading reading) => reading.State is SlaState.Breached or SlaState.Missed ? reading.BreachedAt : null;
     }
 
     /// <summary>Records breaches the first time they are seen. A later priority change cannot erase one (ADR 0006).</summary>
