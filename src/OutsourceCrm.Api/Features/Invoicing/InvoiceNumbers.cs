@@ -14,8 +14,7 @@ public sealed class InvoiceNumberSequence : ICompanyOwned
 
     private InvoiceNumberSequence() { }
 
-    /// <summary>A new sequence for the year; the company is stamped from the scope on save.</summary>
-    public static InvoiceNumberSequence Start(int year) => new() { Year = year };
+    public static InvoiceNumberSequence Start(Guid companyId, int year) => new() { CompanyId = companyId, Year = year };
 
     /// <summary>Takes the next number, INV-2026-0001 style. The version check stops two issues taking the same one.</summary>
     public string Take()
@@ -32,13 +31,14 @@ public static class InvoiceNumbers
     /// <summary>Takes the current company's next number for <paramref name="year"/>, starting the year's sequence if needed. Saved with the caller's changes.</summary>
     public static async Task<string> NextAsync(CrmDbContext db, int year, CancellationToken ct)
     {
-        // A sequence added earlier in this unit of work, not saved yet, is shared by every issue before the save.
-        // A unit of work belongs to one company, so the tracked sequences are all the current company's.
-        var sequence = db.Set<InvoiceNumberSequence>().Local.SingleOrDefault(s => s.Year == year)
+        var companyId = db.CurrentCompanyId ?? throw new InvalidOperationException("Invoice numbers need a company scope.");
+        // A sequence added earlier in this unit of work, not saved yet, is shared by every issue before the save. The
+        // tracked ones are not filtered by company (seeding works through several companies), so this one is by hand.
+        var sequence = db.Set<InvoiceNumberSequence>().Local.SingleOrDefault(s => s.CompanyId == companyId && s.Year == year)
             ?? await db.Set<InvoiceNumberSequence>().SingleOrDefaultAsync(s => s.Year == year, ct);
         if (sequence is null)
         {
-            sequence = InvoiceNumberSequence.Start(year);
+            sequence = InvoiceNumberSequence.Start(companyId, year);
             db.Add(sequence);
         }
 
