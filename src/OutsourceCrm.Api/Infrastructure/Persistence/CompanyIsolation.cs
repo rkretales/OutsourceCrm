@@ -21,6 +21,9 @@ public sealed class CompanyScope(CurrentUser currentUser)
 
     public Guid? CompanyId => _entered ?? (currentUser.IsAuthenticated ? currentUser.CompanyId : null);
 
+    /// <summary>True while system code (seeding, a job, an anonymous flow) has entered a company explicitly.</summary>
+    public bool IsEntered => _entered is not null;
+
     public IDisposable Enter(Guid companyId)
     {
         var previous = _entered;

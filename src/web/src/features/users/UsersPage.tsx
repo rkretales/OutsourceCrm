@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { ApiError } from '@/api/client'
 import { Alert } from '@/components/ui/Alert'
-import { Badge, type BadgeTone } from '@/components/ui/Badge'
+import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog, Dialog } from '@/components/ui/Dialog'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -11,9 +11,9 @@ import { useMe } from '@/features/auth/session'
 import { useChangeUser, useReissueInvitation, usersQuery, type InvitedUser, type User } from './api'
 import { InvitationLink } from './InvitationLink'
 import { InviteUserDialog } from './InviteUserDialog'
+import { userStatusTone } from './status'
 import { UserRolesDialog } from './UserRolesDialog'
 
-const statusTone: Record<User['status'], BadgeTone> = { Active: 'ok', Invited: 'accent', Deactivated: 'neutral' }
 
 export function UsersPage() {
   const me = useMe()
@@ -74,7 +74,7 @@ export function UsersPage() {
                 </span>
               </Td>
               <Td>
-                <Badge tone={statusTone[user.status]}>{user.status}</Badge>
+                <Badge tone={userStatusTone[user.status]}>{user.status}</Badge>
               </Td>
               <Td className="text-right whitespace-nowrap">
                 {user.id !== me.id && (

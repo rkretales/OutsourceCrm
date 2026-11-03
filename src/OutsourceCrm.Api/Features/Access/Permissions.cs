@@ -48,7 +48,7 @@ public static class Permissions
         InternalPermission(PipelineManage, "Pipeline", "Create deals, move them between stages, win and lose them."),
         InternalPermission(ContractsView, "Contracts", "See contracts, terms and renewals."),
         InternalPermission(ContractsManage, "Contracts", "Create and edit contracts and rate lines."),
-        InternalPermission(RatesView, "Contracts", "See bill rates, staff cost and margin wherever they appear."),
+        InternalPermission(RatesView, "Contracts", "See staff cost and margin wherever they appear."),
         InternalPermission(RecruitmentView, "Recruitment", "See headcount requests, candidates and applications."),
         InternalPermission(RecruitmentManage, "Recruitment", "Manage headcount requests, candidates and application stages, and hire."),
         InternalPermission(StaffView, "Staff", "See staff members, deployments and the bench."),

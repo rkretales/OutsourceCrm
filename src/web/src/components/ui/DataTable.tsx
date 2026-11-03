@@ -21,8 +21,28 @@ interface DataTableProps<T> {
 /** A list of records with typed columns, a loading row and an empty state. Paging and sorting happen in the API. */
 export function DataTable<T>({ label, columns, rows, rowKey, isLoading, empty }: DataTableProps<T>) {
   const status = isLoading ? 'Loading…' : rows?.length === 0 ? empty : null
+  // Announced politely when results change (a search, a new page), since the table itself is silent.
+  const announcement = isLoading ? '' : rows?.length === 0 ? 'No results.' : `${rows?.length ?? 0} shown.`
   return (
-    <Table label={label}>
+    <>
+      <p aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
+      <TableBody label={label} columns={columns} rows={rows} rowKey={rowKey} status={status} isLoading={isLoading} />
+    </>
+  )
+}
+
+function TableBody<T>({
+  label,
+  columns,
+  rows,
+  rowKey,
+  status,
+  isLoading,
+}: Omit<DataTableProps<T>, 'empty'> & { status: ReactNode }) {
+  return (
+    <Table label={label} isBusy={isLoading}>
       <thead>
         <tr>
           {columns.map((column) => (

@@ -104,6 +104,19 @@ public sealed class ClientTests(ApiFactory api)
     }
 
     [Fact]
+    public async Task A_client_cannot_be_renamed_to_a_blank_name()
+    {
+        var company = await api.CreateCompanyAsync();
+        var manager = await api.CreateInternalUserAsync(company, roles: ["Account Manager"]);
+        using var sales = await api.SignInAsync(company, "Sales");
+        var id = await sales.CreateClientAsync("Acme Retail", manager.Id);
+
+        var response = await sales.PatchAsync($"/api/clients/{id}", new { name = "   " });
+
+        (await response.ShouldBeProblemAsync(HttpStatusCode.BadRequest)).GetProperty("errors").TryGetProperty("name", out _).ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task Creating_a_client_needs_clients_manage()
     {
         var company = await api.CreateCompanyAsync();

@@ -20,7 +20,7 @@ Internal software for staff-augmentation companies, with a client portal. There 
 | Contract | Built-in OpenAPI document; TypeScript types generated with `openapi-typescript` and checked in CI |
 
 Conventions:
-- Every error response is RFC 9457 ProblemDetails. Input validation failures return 400 with `errors` keyed by field. A broken business rule returns 400 with the rule's message in `detail`. Trying to grant access you do not hold returns 403.
+- Every error response is RFC 9457 ProblemDetails. Input validation failures return 400 with `errors` keyed by field. A broken business rule returns 400 with the rule's message in `detail`. A clash with something that already exists (a taken name or email, a role still in use), including when two requests race for the same unique value, returns 409. Trying to grant access you do not hold returns 403.
 - A record that belongs to another company, or is outside the user's data scope, returns **404**, never 403, so its existence is not leaked. A missing permission returns **403**.
 - IDs are UUID v7. Money is `numeric(18,2)` in the company's currency. Timestamps are stored in UTC, and calendar periods use the company's time zone.
 - Time comes from `TimeProvider` everywhere, so tests control the clock.
@@ -48,7 +48,7 @@ Conventions:
 
 Portal permissions: `portal.team.view`, `portal.timesheets.approve`, `portal.invoices.view`, `portal.requests.manage`, `portal.headcount.request`, `portal.users.manage`.
 
-`rates.view` controls whether bill rates, staff cost and margin figures appear in any response. Without it they are omitted, not zeroed.
+`rates.view` controls whether staff cost and margin figures appear in any response. Without it they are omitted, not zeroed. Contract bill rates are commercial terms and are visible to anyone with `contracts.view`, because Sales negotiates them.
 
 **Default roles** (seeded per company; Owner is locked):
 
@@ -77,6 +77,8 @@ Portal permissions: `portal.team.view`, `portal.timesheets.approve`, `portal.inv
 
 ### Clients
 - Every client has exactly one account manager, who is always on its account team.
+- Client names are unique within a company, ignoring case, including clients outside the user's data scope.
+- A user whose data scope is *Assigned* joins the account team of any client they create, so it stays visible to them.
 - **Health** is Red if any of these hold: an SLA breach in the last 30 days; an invoice more than 30 days overdue; two or more attrition exits in the last 90 days. Otherwise it is Amber if any of these hold: one SLA breach or one attrition exit in those windows; any overdue invoice; the contract ends within 60 days with no open renewal deal. Otherwise it is Green. The reasons are returned with the colour. A manual override needs a note and expires after 30 days.
 
 ### Contracts and rate lines
@@ -136,11 +138,11 @@ Portal permissions: `portal.team.view`, `portal.timesheets.approve`, `portal.inv
 
 All routes are under `/api`. Permissions are shown in brackets.
 
-**Auth and me:** `POST auth/sign-in`, `POST auth/sign-out`, `GET auth/demo-users`, `POST auth/demo-sign-in`, `GET auth/antiforgery`, `GET me` (user, company, kind, permissions, data scope), `POST invitations/{token}/accept`, `GET auth/sso/authentik` (challenge).
+**Auth and me:** `POST auth/sign-in`, `POST auth/sign-out`, `GET auth/demo-users`, `POST auth/demo-sign-in`, `GET auth/antiforgery`, `GET me` (user, company, kind, client for portal users, permissions, data scope), `POST invitations/{token}/accept`, `GET auth/sso/authentik` (challenge).
 
 **Admin:** `GET|POST users`, `PATCH users/{id}` (roles, active), `POST users/{id}/invitation` (reissue) [admin.users]; `GET|POST roles`, `GET|PUT|DELETE roles/{id}` [admin.roles]; `GET permissions` [admin.roles]; `GET|PUT settings` [admin.settings].
 
-**Clients:** `GET|POST clients`, `GET|PATCH clients/{id}`, `PUT clients/{id}/account-team`, `GET|POST clients/{id}/contacts`, `PATCH|DELETE contacts/{id}`, `POST clients/{id}/health-override`, `GET|POST clients/{id}/portal-users` [clients.view / clients.manage].
+**Clients:** `GET|POST clients` (list filters: `search`, `status`), `GET|PATCH clients/{id}`, `GET clients/team-options` (people who can be put on a team), `GET clients/portal-roles`, `PUT clients/{id}/account-team`, `GET|POST clients/{id}/contacts`, `PATCH|DELETE contacts/{id}`, `POST clients/{id}/health-override`, `GET|POST clients/{id}/portal-users` [clients.view / clients.manage].
 
 **Contracts:** `GET|POST contracts`, `GET|PATCH contracts/{id}`, `POST contracts/{id}/rate-lines`, `PATCH rate-lines/{id}`, `GET contracts/renewals-due` [contracts.view / contracts.manage].
 
@@ -158,7 +160,7 @@ All routes are under `/api`. Permissions are shown in brackets.
 
 **Dashboards:** `GET dashboards/workforce`, `GET dashboards/accounts` [reports.operational]; `GET dashboards/financial` [reports.financial]; `GET dashboards/sales` [pipeline.view].
 
-**Portal (`/api/portal`):** `GET team` [portal.team.view]; `GET timesheets`, `POST timesheets/{id}/approve`, `POST timesheets/{id}/reject` [portal.timesheets.approve]; `GET invoices`, `GET invoices/{id}` [portal.invoices.view]; `GET|POST requests`, `GET requests/{id}`, `POST requests/{id}/messages` [portal.requests.manage]; `GET|POST headcount-requests`, `GET candidates`, `POST applications/{id}/approve`, `POST applications/{id}/decline` [portal.headcount.request]; `GET|POST users` [portal.users.manage]; `GET home`.
+**Portal (`/api/portal`):** `GET team` [portal.team.view]; `GET timesheets`, `POST timesheets/{id}/approve`, `POST timesheets/{id}/reject` [portal.timesheets.approve]; `GET invoices`, `GET invoices/{id}` [portal.invoices.view]; `GET|POST requests`, `GET requests/{id}`, `POST requests/{id}/messages` [portal.requests.manage]; `GET|POST headcount-requests`, `GET candidates`, `POST applications/{id}/approve`, `POST applications/{id}/decline` [portal.headcount.request]; `GET|POST users`, `GET roles` [portal.users.manage]; `GET home`.
 
 Portal responses never include staff cost, margin, internal notes or applications before SubmittedToClient.
 

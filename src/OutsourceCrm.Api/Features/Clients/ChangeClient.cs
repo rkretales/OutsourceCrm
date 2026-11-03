@@ -16,8 +16,7 @@ internal static class ChangeClient
         [property: RegularExpression("^[A-Za-z]{2}$", ErrorMessage = "Use a two-letter country code.")] string? Country = null,
         [property: Url, MaxLength(300)] string? Website = null);
 
-    public static async Task<Results<NoContent, NotFound, ProblemHttpResult>> Handle(
-        Guid id, Request request, CrmDbContext db, CancellationToken ct)
+    public static async Task<Results<NoContent, NotFound>> Handle(Guid id, Request request, CrmDbContext db, CancellationToken ct)
     {
         var client = await db.Clients.SingleOrDefaultAsync(c => c.Id == id, ct);
         if (client is null)
@@ -27,17 +26,13 @@ internal static class ChangeClient
 
         if (request.Name is { } name)
         {
-            if (await ClientEndpoints.NameTakenAsync(db, name, exceptId: id, ct))
-            {
-                return ClientEndpoints.NameConflict(name);
-            }
-
             client.Rename(name);
+            await ClientRules.EnsureNameIsFreeAsync(db, client.Name, exceptId: id, ct);
         }
 
         if (request.AccountManagerId is { } managerId)
         {
-            await ClientEndpoints.EnsureInternalUsersAsync(db, [managerId], "accountManagerId", ct);
+            await ClientRules.EnsureInternalUsersAsync(db, [managerId], "accountManagerId", ct);
             client.AssignAccountManager(managerId);
         }
 

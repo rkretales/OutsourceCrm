@@ -39,6 +39,16 @@ export function useCreateClient() {
   })
 }
 
+export function useChangeClient(clientId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (body: components['schemas']['ChangeClientRequest']) => {
+      await api.PATCH('/api/clients/{id}', { params: { path: { id: clientId } }, body })
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['clients'] }),
+  })
+}
+
 export function useReplaceAccountTeam(clientId: string) {
   const queryClient = useQueryClient()
   return useMutation({
@@ -66,6 +76,26 @@ export function useAddContact(clientId: string) {
   })
 }
 
+export function useChangeContact(clientId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, ...body }: components['schemas']['ChangeContactRequest'] & { id: string }) => {
+      await api.PATCH('/api/contacts/{id}', { params: { path: { id } }, body })
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: contactsQuery(clientId).queryKey }),
+  })
+}
+
+export function useRemoveContact(clientId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await api.DELETE('/api/contacts/{id}', { params: { path: { id } } })
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: contactsQuery(clientId).queryKey }),
+  })
+}
+
 export type PortalUser = components['schemas']['PortalUser']
 
 export const portalUsersQuery = (clientId: string) =>
@@ -82,7 +112,7 @@ export const portalRolesQuery = queryOptions({
 export function useInvitePortalUser(clientId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (body: components['schemas']['InvitePortalUserRequest']) =>
+    mutationFn: async (body: components['schemas']['InvitePersonRequest']) =>
       (await api.POST('/api/clients/{clientId}/portal-users', { params: { path: { clientId } }, body })).data!,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: portalUsersQuery(clientId).queryKey }),
   })

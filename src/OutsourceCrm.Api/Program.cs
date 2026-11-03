@@ -16,6 +16,7 @@ builder.AddAuth();
 builder.AddFeatures();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
+builder.Services.AddExceptionHandler<UniqueViolationHandler>();
 builder.Services.AddValidation();
 builder.Services.AddOpenApi(options =>
     // Slices nest records simply named Request/Response; prefixing the slice name (InviteUserRequest) keeps

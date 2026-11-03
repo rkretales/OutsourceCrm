@@ -27,15 +27,15 @@ public enum ClientAccess
 
 /// <summary>
 /// The data scope of the current request, applied by a query filter on <c>Client</c> and on every
-/// <see cref="IClientOwned"/> entity. A signed-in request starts with no access until
-/// <see cref="ResolveClientScopeFilter"/> resolves it; work outside a request (seeding, jobs) sees all
-/// clients of the company it entered.
+/// <see cref="IClientOwned"/> entity. It fails closed: nothing is visible until either
+/// <see cref="ResolveClientScopeFilter"/> resolves a signed-in user's scope, or system code (seeding,
+/// jobs) explicitly enters a company, which then sees all of that company's clients.
 /// </summary>
-public sealed class ClientScope(CurrentUser currentUser)
+public sealed class ClientScope(CurrentUser currentUser, CompanyScope companyScope)
 {
     private ClientAccess? _resolved;
 
-    public ClientAccess Access => _resolved ?? (currentUser.IsAuthenticated ? ClientAccess.None : ClientAccess.All);
+    public ClientAccess Access => _resolved ?? (companyScope.IsEntered ? ClientAccess.All : ClientAccess.None);
 
     public Guid? UserId => currentUser.IsAuthenticated ? currentUser.UserId : null;
 

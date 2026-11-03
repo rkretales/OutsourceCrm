@@ -1,10 +1,10 @@
 import type { ReactNode, TdHTMLAttributes, ThHTMLAttributes } from 'react'
 
 /** A plain, dense data table. Semantic HTML keeps rows and headers readable by screen readers without extra roles. */
-export function Table({ label, children }: { label: string; children: ReactNode }) {
+export function Table({ label, isBusy, children }: { label: string; isBusy?: boolean; children: ReactNode }) {
   return (
     <div className="overflow-x-auto rounded-lg border border-line bg-surface">
-      <table aria-label={label} className="w-full border-collapse text-sm">
+      <table aria-label={label} aria-busy={isBusy || undefined} className="w-full border-collapse text-sm">
         {children}
       </table>
     </div>

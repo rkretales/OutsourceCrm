@@ -1,3 +1,4 @@
+using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Persistence;
 
 namespace OutsourceCrm.Api.Features.Clients;
@@ -38,19 +39,19 @@ public sealed class Client : ICompanyOwned
 
     public static Client Create(string name, ClientStatus status, Guid accountManagerId, DateTimeOffset now)
     {
-        var client = new Client { Id = Guid.CreateVersion7(), Name = name.Trim(), Status = status, CreatedAt = now };
+        var client = new Client { Id = Guid.CreateVersion7(), Name = Text.Required(name, "name"), Status = status, CreatedAt = now };
         client.AssignAccountManager(accountManagerId);
         return client;
     }
 
     public void Describe(string? industry, string? country, string? website)
     {
-        Industry = Blank(industry);
-        Country = Blank(country)?.ToUpperInvariant();
-        Website = Blank(website);
+        Industry = Text.OrNull(industry);
+        Country = Text.OrNull(country)?.ToUpperInvariant();
+        Website = Text.OrNull(website);
     }
 
-    public void Rename(string name) => Name = name.Trim();
+    public void Rename(string name) => Name = Text.Required(name, "name");
 
     public void ChangeStatus(ClientStatus status) => Status = status;
 
@@ -72,6 +73,8 @@ public sealed class Client : ICompanyOwned
         }
     }
 
+    public void JoinTeam(Guid userId) => AddToTeam(userId);
+
     private void AddToTeam(Guid userId)
     {
         if (_accountTeam.All(m => m.UserId != userId))
@@ -79,8 +82,6 @@ public sealed class Client : ICompanyOwned
             _accountTeam.Add(new AccountTeamMember(Id, userId));
         }
     }
-
-    private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }
 
 /// <summary>An internal user on a client's account team.</summary>

@@ -117,3 +117,34 @@ test('the account team can be changed from the client page', async () => {
 
   await waitFor(() => expect(sent).toEqual({ userIds: ['u-priya'] }))
 })
+
+test('the search is kept in the address, so the list can be bookmarked or shared', async () => {
+  const { queries } = clientsApi()
+
+  render(<App initialPath="/clients?search=north" />)
+
+  expect(await screen.findByRole('searchbox', { name: 'Search clients' })).toHaveValue('north')
+  await waitFor(() => expect(queries.at(-1)?.get('search')).toBe('north'))
+})
+
+test("a client's details, status and account manager can be edited", async () => {
+  clientsApi()
+  let sent: unknown
+  server.use(
+    http.patch('/api/clients/:id', async ({ request }) => {
+      sent = await request.json()
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+  const user = userEvent.setup()
+  render(<App initialPath="/clients/c3" />)
+
+  await user.click(await screen.findByRole('button', { name: 'Edit client' }))
+  const dialog = await screen.findByRole('dialog', { name: 'Edit Northgate Health' })
+  await user.click(within(dialog).getByRole('radio', { name: 'Active client' }))
+  await user.click(within(dialog).getByRole('button', { name: /Account manager/ }))
+  await user.click(await screen.findByRole('option', { name: 'Priya Natarajan' }))
+  await user.click(within(dialog).getByRole('button', { name: 'Save client' }))
+
+  await waitFor(() => expect(sent).toMatchObject({ name: 'Northgate Health', status: 'Active', accountManagerId: 'u-priya' }))
+})

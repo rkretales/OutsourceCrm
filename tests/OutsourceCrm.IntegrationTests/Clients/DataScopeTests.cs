@@ -73,6 +73,20 @@ public sealed class DataScopeTests(ApiFactory api)
     }
 
     [Fact]
+    public async Task An_account_manager_who_creates_a_client_for_someone_else_keeps_seeing_it()
+    {
+        var company = await api.CreateCompanyAsync();
+        var priya = await api.CreateInternalUserAsync(company, roles: ["Account Manager"]);
+        var omar = await api.CreateInternalUserAsync(company, roles: ["Account Manager"]);
+        using var session = await ApiSession.SignInAsync(api, priya.Email!);
+
+        var client = await session.CreateClientAsync("Halden Insurance", omar.Id);
+
+        var detail = await (await session.GetAsync($"/api/clients/{client}")).ShouldBeJsonAsync();
+        detail.GetProperty("accountManager").GetProperty("id").GetGuid().ShouldBe(omar.Id);
+    }
+
+    [Fact]
     public async Task Client_names_stay_unique_even_across_clients_the_user_cannot_see()
     {
         var company = await api.CreateCompanyAsync();

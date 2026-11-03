@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http.HttpResults;
+using OutsourceCrm.Api.Features.Access;
+using OutsourceCrm.Api.Infrastructure.Auth;
 using OutsourceCrm.Api.Infrastructure.Persistence;
 
 namespace OutsourceCrm.Api.Features.Clients;
@@ -17,18 +19,22 @@ internal static class CreateClient
 
     public sealed record Response(Guid Id);
 
-    public static async Task<Results<Created<Response>, ProblemHttpResult>> Handle(
-        Request request, CrmDbContext db, TimeProvider clock, CancellationToken ct)
+    public static async Task<Created<Response>> Handle(
+        Request request, CrmDbContext db, CurrentUser current, UserAccess access, TimeProvider clock, CancellationToken ct)
     {
-        if (await ClientEndpoints.NameTakenAsync(db, request.Name, exceptId: null, ct))
-        {
-            return ClientEndpoints.NameConflict(request.Name);
-        }
-
-        await ClientEndpoints.EnsureInternalUsersAsync(db, [request.AccountManagerId], "accountManagerId", ct);
+        await ClientRules.EnsureNameIsFreeAsync(db, request.Name, exceptId: null, ct);
+        await ClientRules.EnsureInternalUsersAsync(db, [request.AccountManagerId], "accountManagerId", ct);
 
         var client = Client.Create(request.Name, request.Status, request.AccountManagerId, clock.GetUtcNow());
         client.Describe(request.Industry, request.Country, request.Website);
+
+        // Someone who sees only assigned clients joins the team of a client they create for someone
+        // else; otherwise the client would vanish from their view the moment it was saved.
+        if ((await access.GetAsync(ct)).DataScope == DataScope.Assigned)
+        {
+            client.JoinTeam(current.UserId);
+        }
+
         db.Clients.Add(client);
         await db.SaveChangesAsync(ct);
         return TypedResults.Created($"/api/clients/{client.Id}", new Response(client.Id));

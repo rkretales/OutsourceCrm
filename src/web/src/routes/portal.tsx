@@ -4,7 +4,7 @@ import { AppShell, type NavSection } from '@/features/shell/AppShell'
 
 const sections: NavSection[] = [
   { items: [{ label: 'Home', to: '/portal' }] },
-  { title: 'Your company', items: [{ label: 'Colleagues', to: '/portal/colleagues', permission: 'portal.users.manage' }] },
+  { title: 'Administration', items: [{ label: 'Portal users', to: '/portal/users', permission: 'portal.users.manage' }] },
 ]
 
 /** The client portal. Internal users are sent to the internal app. */

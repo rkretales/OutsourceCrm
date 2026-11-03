@@ -1,27 +1,25 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
-using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Auth;
 using OutsourceCrm.Api.Infrastructure.Persistence;
 
 namespace OutsourceCrm.Api.Features.Access;
 
-public enum UserStatus
-{
-    Invited,
-    Active,
-    Deactivated,
-}
+/// <summary>Who to invite. Shared by every invitation route: internal users, client portal users and portal colleagues.</summary>
+public sealed record InvitePersonRequest(
+    [property: Required, EmailAddress, MaxLength(256)] string Email,
+    [property: Required, MaxLength(200)] string DisplayName,
+    [property: Required] IReadOnlyList<Guid> RoleIds);
 
-/// <summary>Routes for user administration. The larger slices live in their own files (InviteUser, ChangeUser, AcceptInvitation).</summary>
+/// <summary>Routes for user administration. The larger slices live in their own files (ChangeUser, AcceptInvitation).</summary>
 internal static class UserEndpoints
 {
     public static void MapUsers(this RouteGroupBuilder api)
     {
         var users = api.MapGroup("/users").WithTags("Users").RequirePermission(Permissions.AdminUsers);
         users.MapGet("/", ListUsers);
-        users.MapPost("/", InviteUser.Handle);
+        users.MapPost("/", InviteUser);
         users.MapPatch("/{id:guid}", ChangeUser.Handle);
         users.MapPost("/{id:guid}/invitation", ReissueInvitation);
 
@@ -43,17 +41,21 @@ internal static class UserEndpoints
         var rolesByUser = roles.ToLookup(r => r.UserId, r => r.Role);
 
         return [.. users.Select(u => new UserResponse(
-            u.Id, u.Email!, u.DisplayName, u.Kind, u.ClientId, StatusOf(u), [.. rolesByUser[u.Id].OrderBy(r => r.Name)]))];
+            u.Id, u.Email!, u.DisplayName, u.Kind, u.ClientId, u.Status, [.. rolesByUser[u.Id].OrderBy(r => r.Name)]))];
     }
 
-    /// <summary>Replaces a pending invitation (for example, an expired one) with a new link; earlier links stop working.</summary>
+    private static async Task<Created<InvitedUser>> InviteUser(
+        InvitePersonRequest request, UserInvitations invitations, CurrentUser current, CancellationToken ct)
+    {
+        var user = AppUser.CreateInternal(current.CompanyId, request.Email.Trim(), request.DisplayName.Trim());
+        var invited = await invitations.InviteAsync(user, request.RoleIds, ct);
+        return TypedResults.Created($"/api/users/{invited.Id}", invited);
+    }
+
     private static async Task<Results<Ok<InvitedUser>, NotFound>> ReissueInvitation(
         Guid id, CrmDbContext db, UserInvitations invitations, CancellationToken ct)
     {
         var user = await db.CompanyUsers.SingleOrDefaultAsync(u => u.Id == id, ct);
         return user is null ? TypedResults.NotFound() : TypedResults.Ok(await invitations.ReissueAsync(user, ct));
     }
-
-    internal static UserStatus StatusOf(AppUser user) =>
-        !user.IsActive ? UserStatus.Deactivated : user.PasswordHash is null ? UserStatus.Invited : UserStatus.Active;
 }

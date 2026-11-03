@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { useCan } from '@/features/auth/permissions'
 import { InvitePersonDialog } from '@/features/users/InvitePersonDialog'
+import { userStatusTone } from '@/features/users/status'
 import { portalRolesQuery, portalUsersQuery, useInvitePortalUser } from './api'
 
 /** People at the client who can sign in to the portal. */
@@ -36,7 +37,7 @@ export function PortalUsersSection({ clientId }: { clientId: string }) {
                 <span className="block font-medium">{user.displayName}</span>
                 <span className="block text-xs text-muted">{user.roles.join(', ') || 'No roles'}</span>
               </span>
-              {user.status !== 'Active' && <Badge tone={user.status === 'Invited' ? 'accent' : 'neutral'}>{user.status}</Badge>}
+              {user.status !== 'Active' && <Badge tone={userStatusTone[user.status]}>{user.status}</Badge>}
             </li>
           ))}
         </ul>

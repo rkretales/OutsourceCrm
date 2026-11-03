@@ -302,7 +302,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["InviteColleagueRequest"];
+                    "application/json": components["schemas"]["InvitePersonRequest"];
                 };
             };
             responses: {
@@ -635,7 +635,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["InvitePortalUserRequest"];
+                    "application/json": components["schemas"]["InvitePersonRequest"];
                 };
             };
             responses: {
@@ -858,7 +858,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["InviteUserRequest"];
+                    "application/json": components["schemas"]["InvitePersonRequest"];
                 };
             };
             responses: {
@@ -1160,7 +1160,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["AccountTeamRequest"];
+                    "application/json": components["schemas"]["ReplaceAccountTeamRequest"];
                 };
             };
             responses: {
@@ -1193,9 +1193,6 @@ export interface components {
     schemas: {
         AcceptInvitationRequest: {
             password: string;
-        };
-        AccountTeamRequest: {
-            userIds: string[];
         };
         AddContactRequest: {
             name: string;
@@ -1298,11 +1295,6 @@ export interface components {
             role: string;
             company: string;
         };
-        InviteColleagueRequest: {
-            email: string;
-            displayName: string;
-            roleIds: string[];
-        };
         InvitedUser: {
             /** Format: uuid */
             id: string;
@@ -1311,12 +1303,7 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
         };
-        InvitePortalUserRequest: {
-            email: string;
-            displayName: string;
-            roleIds: string[];
-        };
-        InviteUserRequest: {
+        InvitePersonRequest: {
             email: string;
             displayName: string;
             roleIds: string[];
@@ -1374,6 +1361,9 @@ export interface components {
             displayName: string;
             status: components["schemas"]["UserStatus"];
             roles: string[];
+        };
+        ReplaceAccountTeamRequest: {
+            userIds: string[];
         };
         RoleOption: {
             /** Format: uuid */

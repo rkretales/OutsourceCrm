@@ -59,8 +59,7 @@ public sealed partial class DemoSeeder(
 
             foreach (var person in demo.Contacts)
             {
-                var contact = Contact.Create(client.Id, person.Name);
-                contact.Change(person.Name, person.Email, phone: null, person.JobTitle);
+                var contact = Contact.Create(client.Id, person.Name, person.Email, phone: null, person.JobTitle);
                 contact.MarkPrimary(person.IsPrimary);
                 db.Add(contact);
             }

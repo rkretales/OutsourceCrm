@@ -1,3 +1,4 @@
+import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Form } from 'react-aria-components'
@@ -7,14 +8,20 @@ import { applyServerErrors } from '@/components/form/serverErrors'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
+import { z } from 'zod'
 import { teamOptionsQuery, useReplaceAccountTeam, type ClientDetail } from './api'
+
+const schema = z.object({ userIds: z.array(z.string()) })
 
 /** Picks the account team. The account manager is shown ticked and cannot be removed here. */
 export function AccountTeamDialog({ client, onClose }: { client: ClientDetail; onClose: () => void }) {
   const { data: people = [] } = useQuery(teamOptionsQuery)
   const replace = useReplaceAccountTeam(client.id)
   const [failure, setFailure] = useState<string | null>(null)
-  const { control, handleSubmit, setError } = useForm({ defaultValues: { userIds: client.accountTeam.map((p) => p.id) } })
+  const { control, handleSubmit, setError } = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: { userIds: client.accountTeam.map((p) => p.id) },
+  })
 
   const submit = handleSubmit(async ({ userIds }) => {
     setFailure(null)

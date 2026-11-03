@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { App } from '@/App'
@@ -58,4 +58,31 @@ test('a contact can be added', async () => {
 
   expect(await within(await screen.findByRole('list', { name: 'Contacts' })).findByText('Mei Chen')).toBeInTheDocument()
   expect(added[0]).toMatchObject({ name: 'Mei Chen', jobTitle: 'Finance Manager', isPrimary: false })
+})
+
+test('a contact can be edited and removed', async () => {
+  clientWithContacts()
+  const requests: { method: string; body?: unknown }[] = []
+  server.use(
+    http.patch('/api/contacts/:id', async ({ request }) => {
+      requests.push({ method: 'PATCH', body: await request.json() })
+      return new HttpResponse(null, { status: 204 })
+    }),
+    http.delete('/api/contacts/:id', () => {
+      requests.push({ method: 'DELETE' })
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+  const user = userEvent.setup()
+  render(<App initialPath="/clients/c2" />)
+
+  await user.click(await screen.findByRole('button', { name: 'Edit Ken Ito' }))
+  const dialog = await screen.findByRole('dialog', { name: 'Edit contact' })
+  await user.type(within(dialog).getByLabelText('Job title'), 'Finance Manager')
+  await user.click(within(dialog).getByRole('button', { name: 'Save contact' }))
+  await waitFor(() => expect(requests[0]).toMatchObject({ method: 'PATCH', body: { name: 'Ken Ito', jobTitle: 'Finance Manager' } }))
+
+  await user.click(await screen.findByRole('button', { name: 'Remove Ken Ito' }))
+  await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Remove' }))
+  await waitFor(() => expect(requests).toContainEqual({ method: 'DELETE' }))
 })

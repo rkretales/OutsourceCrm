@@ -49,11 +49,17 @@ public sealed partial class UserInvitations(
 
         Delegation.EnsureCanGrant(await access.GetAsync(ct), current.Kind, roles.SelectMany(r => r.Permissions));
 
-        (await userManager.CreateAsync(user)).ThrowIfFailed("email");
-        db.UserRoles.AddRange(roles.Select(r => UserRole.Assign(user.Id, r)));
-        var (invitation, token) = Invitation.Issue(user, clock.GetUtcNow());
-        db.Add(invitation);
-        await db.SaveChangesAsync(ct);
+        // Identity saves the user on its own, so the user, their roles and the invitation share one
+        // transaction: a failure part-way never leaves a role-less user whose email is then "taken".
+        var (invitation, token) = await db.InTransactionAsync(async () =>
+        {
+            (await userManager.CreateAsync(user)).ThrowIfFailed("email");
+            db.UserRoles.AddRange(roles.Select(r => UserRole.Assign(user.Id, r)));
+            var issued = Invitation.Issue(user, clock.GetUtcNow());
+            db.Add(issued.Invitation);
+            await db.SaveChangesAsync(ct);
+            return issued;
+        }, ct);
 
         return new InvitedUser(user.Id, user.Email!, LinkFor(token), invitation.ExpiresAt);
     }
@@ -61,7 +67,7 @@ public sealed partial class UserInvitations(
     /// <summary>Replaces a pending invitation (for example, an expired one) with a new link; earlier links stop working.</summary>
     public async Task<InvitedUser> ReissueAsync(AppUser user, CancellationToken ct)
     {
-        if (user.PasswordHash is not null || !user.IsActive)
+        if (user.Status != UserStatus.Invited)
         {
             throw new DomainException("Only a user who has not yet accepted their invitation can be sent a new one.");
         }

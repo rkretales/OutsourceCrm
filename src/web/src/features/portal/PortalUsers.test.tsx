@@ -47,7 +47,7 @@ test("a client's page shows its portal users and invites new ones", async () => 
   expect(sent[0]).toEqual({ email: 'mei@brightwater.example', displayName: 'Mei Chen', roleIds: ['r-cf'] })
 })
 
-test('a client admin manages colleagues from the portal, under their client name', async () => {
+test('a client admin manages their portal users from the portal, under their client name', async () => {
   server.use(
     http.get('/api/me', () =>
       HttpResponse.json(
@@ -67,9 +67,9 @@ test('a client admin manages colleagues from the portal, under their client name
   render(<App initialPath="/portal" />)
 
   expect(await screen.findByText('Brightwater Logistics')).toBeInTheDocument()
-  await user.click(within(screen.getByRole('navigation', { name: 'Portal' })).getByRole('link', { name: 'Colleagues' }))
+  await user.click(within(screen.getByRole('navigation', { name: 'Portal' })).getByRole('link', { name: 'Portal users' }))
   expect(await screen.findByRole('row', { name: /Rosa Field/ })).toBeInTheDocument()
-  await user.click(screen.getByRole('button', { name: 'Invite colleague' }))
+  await user.click(screen.getByRole('button', { name: 'Invite a colleague' }))
   const dialog = await screen.findByRole('dialog', { name: 'Invite a colleague' })
   await user.type(within(dialog).getByLabelText('Name'), 'Mei Chen')
   await user.type(within(dialog).getByLabelText('Email'), 'mei@brightwater.example')

@@ -19,7 +19,7 @@ export const rolesQuery = queryOptions({
 export function useInviteUser() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (body: components['schemas']['InviteUserRequest']) => (await api.POST('/api/users', { body })).data!,
+    mutationFn: async (body: components['schemas']['InvitePersonRequest']) => (await api.POST('/api/users', { body })).data!,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: usersQuery.queryKey }),
   })
 }

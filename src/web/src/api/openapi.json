@@ -178,7 +178,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/InviteColleagueRequest"
+                "$ref": "#/components/schemas/InvitePersonRequest"
               }
             }
           },
@@ -468,7 +468,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/InvitePortalUserRequest"
+                "$ref": "#/components/schemas/InvitePersonRequest"
               }
             }
           },
@@ -660,7 +660,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/InviteUserRequest"
+                "$ref": "#/components/schemas/InvitePersonRequest"
               }
             }
           },
@@ -940,7 +940,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AccountTeamRequest"
+                "$ref": "#/components/schemas/ReplaceAccountTeamRequest"
               }
             }
           },
@@ -968,21 +968,6 @@
           "password": {
             "minLength": 12,
             "type": "string"
-          }
-        }
-      },
-      "AccountTeamRequest": {
-        "required": [
-          "userIds"
-        ],
-        "type": "object",
-        "properties": {
-          "userIds": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
           }
         }
       },
@@ -1433,31 +1418,6 @@
           }
         }
       },
-      "InviteColleagueRequest": {
-        "required": [
-          "email",
-          "displayName",
-          "roleIds"
-        ],
-        "type": "object",
-        "properties": {
-          "email": {
-            "maxLength": 256,
-            "type": "string"
-          },
-          "displayName": {
-            "maxLength": 200,
-            "type": "string"
-          },
-          "roleIds": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        }
-      },
       "InvitedUser": {
         "required": [
           "id",
@@ -1483,32 +1443,7 @@
           }
         }
       },
-      "InvitePortalUserRequest": {
-        "required": [
-          "email",
-          "displayName",
-          "roleIds"
-        ],
-        "type": "object",
-        "properties": {
-          "email": {
-            "maxLength": 256,
-            "type": "string"
-          },
-          "displayName": {
-            "maxLength": 200,
-            "type": "string"
-          },
-          "roleIds": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        }
-      },
-      "InviteUserRequest": {
+      "InvitePersonRequest": {
         "required": [
           "email",
           "displayName",
@@ -1730,6 +1665,21 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          }
+        }
+      },
+      "ReplaceAccountTeamRequest": {
+        "required": [
+          "userIds"
+        ],
+        "type": "object",
+        "properties": {
+          "userIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         }

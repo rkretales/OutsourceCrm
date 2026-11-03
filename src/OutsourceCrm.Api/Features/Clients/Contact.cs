@@ -1,5 +1,4 @@
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Persistence;
 
 namespace OutsourceCrm.Api.Features.Clients;
@@ -20,32 +19,20 @@ public sealed class Contact : ICompanyOwned, IClientOwned
 
     private Contact() { }
 
-    public static Contact Create(Guid clientId, string name) => new() { Id = Guid.CreateVersion7(), ClientId = clientId, Name = name.Trim() };
+    public static Contact Create(Guid clientId, string name, string? email, string? phone, string? jobTitle)
+    {
+        var contact = new Contact { Id = Guid.CreateVersion7(), ClientId = clientId };
+        contact.Change(name, email, phone, jobTitle);
+        return contact;
+    }
 
     public void Change(string name, string? email, string? phone, string? jobTitle)
     {
-        Name = name.Trim();
-        Email = Blank(email);
-        Phone = Blank(phone);
-        JobTitle = Blank(jobTitle);
+        Name = Text.Required(name, "name");
+        Email = Text.OrNull(email);
+        Phone = Text.OrNull(phone);
+        JobTitle = Text.OrNull(jobTitle);
     }
 
     public void MarkPrimary(bool isPrimary) => IsPrimary = isPrimary;
-
-    private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-}
-
-internal sealed class ContactConfiguration : IEntityTypeConfiguration<Contact>
-{
-    public void Configure(EntityTypeBuilder<Contact> builder)
-    {
-        builder.Property(c => c.Name).HasMaxLength(200);
-        builder.Property(c => c.Email).HasMaxLength(256);
-        builder.Property(c => c.Phone).HasMaxLength(50);
-        builder.Property(c => c.JobTitle).HasMaxLength(100);
-        builder.HasOne<Client>().WithMany().HasForeignKey(c => c.ClientId).OnDelete(DeleteBehavior.Cascade);
-        // At most one primary contact per client, enforced by the database as well as by the endpoint.
-        builder.HasIndex(c => c.ClientId).IsUnique().HasFilter("is_primary").HasDatabaseName("ix_contacts_one_primary_per_client");
-        builder.HasIndex(c => c.ClientId);
-    }
 }

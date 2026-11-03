@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { useCan } from '@/features/auth/permissions'
 import { AccountTeamDialog } from './AccountTeamDialog'
 import { clientQuery, statusTone } from './api'
+import { ClientDialog } from './ClientDialog'
 import { ContactsSection } from './ContactsSection'
 import { PortalUsersSection } from './PortalUsersSection'
 
@@ -13,6 +14,7 @@ export function ClientPage({ clientId }: { clientId: string }) {
   const { data: client } = useSuspenseQuery(clientQuery(clientId))
   const canManage = useCan('clients.manage')
   const [editingTeam, setEditingTeam] = useState(false)
+  const [editingClient, setEditingClient] = useState(false)
 
   return (
     <>
@@ -24,6 +26,13 @@ export function ClientPage({ clientId }: { clientId: string }) {
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <h1 className="text-xl font-semibold">{client.name}</h1>
         <Badge tone={statusTone[client.status]}>{client.status}</Badge>
+        {canManage && (
+          <span className="ml-auto">
+            <Button aria-label="Edit client" onPress={() => setEditingClient(true)}>
+              Edit
+            </Button>
+          </span>
+        )}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -41,12 +50,13 @@ export function ClientPage({ clientId }: { clientId: string }) {
               {client.website ? (
                 <a href={client.website} className="text-accent underline" target="_blank" rel="noreferrer">
                   {client.website}
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               ) : (
                 '—'
               )}
             </dd>
-            <dt className="text-muted">Client since</dt>
+            <dt className="text-muted">Added</dt>
             <dd>{new Date(client.createdAt).toLocaleDateString()}</dd>
           </dl>
         </section>
@@ -81,6 +91,7 @@ export function ClientPage({ clientId }: { clientId: string }) {
         </div>
         <PortalUsersSection clientId={client.id} />
       </div>
+      {editingClient && <ClientDialog client={client} onClose={() => setEditingClient(false)} />}
       {editingTeam && <AccountTeamDialog client={client} onClose={() => setEditingTeam(false)} />}
     </>
   )

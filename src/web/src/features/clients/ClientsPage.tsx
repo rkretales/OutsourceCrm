@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { DataTable, type Column } from '@/components/ui/DataTable'
@@ -10,7 +10,7 @@ import { SearchField } from '@/components/ui/SearchField'
 import { useCan } from '@/features/auth/permissions'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import { clientsQuery, statusTone, type ClientListItem } from './api'
-import { NewClientDialog } from './NewClientDialog'
+import { ClientDialog } from './ClientDialog'
 
 const columns: Column<ClientListItem>[] = [
   {
@@ -27,13 +27,24 @@ const columns: Column<ClientListItem>[] = [
   { header: 'Account manager', cell: (c) => c.accountManager.displayName },
 ]
 
-export function ClientsPage() {
+interface ClientsPageProps {
+  search: string
+  page: number
+  /** The route owns these in the address bar; the page asks it to change them. */
+  onChange: (next: { search: string; page: number }) => void
+}
+
+export function ClientsPage({ search, page, onChange }: ClientsPageProps) {
   const canManage = useCan('clients.manage')
-  const [search, setSearch] = useState('')
-  const [page, setPage] = useState(1)
+  const [text, setText] = useState(search)
   const [creating, setCreating] = useState(false)
-  const debouncedSearch = useDebouncedValue(search)
-  const { data, isPending } = useQuery(clientsQuery({ page, search: debouncedSearch }))
+  const debouncedText = useDebouncedValue(text)
+  const { data, isPending } = useQuery(clientsQuery({ page, search }))
+
+  // Typing updates the box at once; the address (and so the query) follows once typing pauses.
+  useEffect(() => {
+    if (debouncedText !== search) onChange({ search: debouncedText, page: 1 })
+  }, [debouncedText, search, onChange])
 
   return (
     <>
@@ -49,14 +60,7 @@ export function ClientsPage() {
         }
       />
       <div className="mb-3">
-        <SearchField
-          label="Search clients"
-          value={search}
-          onChange={(value) => {
-            setSearch(value)
-            setPage(1)
-          }}
-        />
+        <SearchField label="Search clients" value={text} onChange={setText} />
       </div>
       <DataTable
         label="Clients"
@@ -66,8 +70,8 @@ export function ClientsPage() {
         isLoading={isPending}
         empty={search ? 'No clients match that search.' : 'No clients yet.'}
       />
-      {data && <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onChange={setPage} />}
-      {creating && <NewClientDialog onClose={() => setCreating(false)} />}
+      {data && <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onChange={(next) => onChange({ search, page: next })} />}
+      {creating && <ClientDialog onClose={() => setCreating(false)} />}
     </>
   )
 }

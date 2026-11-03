@@ -15,7 +15,7 @@ import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AcceptInvitationTokenRouteImport } from './routes/accept-invitation.$token'
 import { Route as PortalIndexRouteImport } from './routes/portal/index'
-import { Route as PortalColleaguesRouteImport } from './routes/portal/colleagues'
+import { Route as PortalUsersRouteImport } from './routes/portal/users'
 import { Route as AppClientsIndexRouteImport } from './routes/_app/clients/index'
 import { Route as AppClientsClientIdRouteImport } from './routes/_app/clients/$clientId'
 import { Route as AppSettingsRolesRouteImport } from './routes/_app/settings/roles'
@@ -50,9 +50,9 @@ const PortalIndexRoute = PortalIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PortalRoute,
 } as any)
-const PortalColleaguesRoute = PortalColleaguesRouteImport.update({
-  id: '/colleagues',
-  path: '/colleagues',
+const PortalUsersRoute = PortalUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
   getParentRoute: () => PortalRoute,
 } as any)
 const AppClientsIndexRoute = AppClientsIndexRouteImport.update({
@@ -81,7 +81,7 @@ export interface FileRoutesByFullPath {
   '/portal': typeof PortalRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/accept-invitation/$token': typeof AcceptInvitationTokenRoute
-  '/portal/colleagues': typeof PortalColleaguesRoute
+  '/portal/users': typeof PortalUsersRoute
   '/portal/': typeof PortalIndexRoute
   '/clients/$clientId': typeof AppClientsClientIdRoute
   '/settings/roles': typeof AppSettingsRolesRoute
@@ -91,7 +91,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/accept-invitation/$token': typeof AcceptInvitationTokenRoute
-  '/portal/colleagues': typeof PortalColleaguesRoute
+  '/portal/users': typeof PortalUsersRoute
   '/': typeof AppIndexRoute
   '/portal': typeof PortalIndexRoute
   '/clients/$clientId': typeof AppClientsClientIdRoute
@@ -105,7 +105,7 @@ export interface FileRoutesById {
   '/portal': typeof PortalRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/accept-invitation/$token': typeof AcceptInvitationTokenRoute
-  '/portal/colleagues': typeof PortalColleaguesRoute
+  '/portal/users': typeof PortalUsersRoute
   '/_app/': typeof AppIndexRoute
   '/portal/': typeof PortalIndexRoute
   '/_app/clients/$clientId': typeof AppClientsClientIdRoute
@@ -120,7 +120,7 @@ export interface FileRouteTypes {
     | '/portal'
     | '/sign-in'
     | '/accept-invitation/$token'
-    | '/portal/colleagues'
+    | '/portal/users'
     | '/portal/'
     | '/clients/$clientId'
     | '/settings/roles'
@@ -130,7 +130,7 @@ export interface FileRouteTypes {
   to:
     | '/sign-in'
     | '/accept-invitation/$token'
-    | '/portal/colleagues'
+    | '/portal/users'
     | '/'
     | '/portal'
     | '/clients/$clientId'
@@ -143,7 +143,7 @@ export interface FileRouteTypes {
     | '/portal'
     | '/sign-in'
     | '/accept-invitation/$token'
-    | '/portal/colleagues'
+    | '/portal/users'
     | '/_app/'
     | '/portal/'
     | '/_app/clients/$clientId'
@@ -203,11 +203,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalIndexRouteImport
       parentRoute: typeof PortalRoute
     }
-    '/portal/colleagues': {
-      id: '/portal/colleagues'
-      path: '/colleagues'
-      fullPath: '/portal/colleagues'
-      preLoaderRoute: typeof PortalColleaguesRouteImport
+    '/portal/users': {
+      id: '/portal/users'
+      path: '/users'
+      fullPath: '/portal/users'
+      preLoaderRoute: typeof PortalUsersRouteImport
       parentRoute: typeof PortalRoute
     }
     '/_app/clients/': {
@@ -260,12 +260,12 @@ const AppRouteChildren: AppRouteChildren = {
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 interface PortalRouteChildren {
-  PortalColleaguesRoute: typeof PortalColleaguesRoute
+  PortalUsersRoute: typeof PortalUsersRoute
   PortalIndexRoute: typeof PortalIndexRoute
 }
 
 const PortalRouteChildren: PortalRouteChildren = {
-  PortalColleaguesRoute: PortalColleaguesRoute,
+  PortalUsersRoute: PortalUsersRoute,
   PortalIndexRoute: PortalIndexRoute,
 }
 

@@ -22,11 +22,6 @@ internal static class PortalUserEndpoints
 
     public sealed record PortalUser(Guid Id, string Email, string DisplayName, UserStatus Status, IReadOnlyList<string> Roles);
 
-    public sealed record InvitePortalUserRequest(
-        [property: Required, EmailAddress, MaxLength(256)] string Email,
-        [property: Required, MaxLength(200)] string DisplayName,
-        [property: Required] IReadOnlyList<Guid> RoleIds);
-
     internal static async Task<IReadOnlyList<RoleOption>> ListPortalRoles(CrmDbContext db, CancellationToken ct) =>
         await db.Roles.Where(r => r.Kind == UserKind.Portal).OrderBy(r => r.Name)
             .Select(r => new RoleOption(r.Id, r.Name, r.Permissions)).ToListAsync(ct);
@@ -42,7 +37,7 @@ internal static class PortalUserEndpoints
     }
 
     private static async Task<Results<Created<InvitedUser>, NotFound>> InvitePortalUser(
-        Guid clientId, InvitePortalUserRequest request, CrmDbContext db, UserInvitations invitations, CurrentUser current, CancellationToken ct)
+        Guid clientId, InvitePersonRequest request, CrmDbContext db, UserInvitations invitations, CurrentUser current, CancellationToken ct)
     {
         if (!await db.Clients.AnyAsync(c => c.Id == clientId, ct))
         {
@@ -64,7 +59,7 @@ internal static class PortalUserEndpoints
                 .ToListAsync(ct))
             .ToLookup(r => r.UserId, r => r.Name);
 
-        return [.. users.Select(u => new PortalUser(u.Id, u.Email!, u.DisplayName, UserEndpoints.StatusOf(u), [.. roles[u.Id].Order()]))];
+        return [.. users.Select(u => new PortalUser(u.Id, u.Email!, u.DisplayName, u.Status, [.. roles[u.Id].Order()]))];
     }
 }
 

@@ -3,6 +3,13 @@ using OutsourceCrm.Api.Infrastructure.Persistence;
 
 namespace OutsourceCrm.Api.Features.Access;
 
+public enum UserStatus
+{
+    Invited,
+    Active,
+    Deactivated,
+}
+
 public enum UserKind
 {
     /// <summary>Works for the company and runs it.</summary>
@@ -26,6 +33,9 @@ public sealed class AppUser : IdentityUser<Guid>, ICompanyOwned
     public Guid? ClientId { get; private set; }
 
     public bool IsActive { get; private set; } = true;
+
+    /// <summary>Invited until they set a password; Deactivated overrides both. Derived, not stored.</summary>
+    public UserStatus Status => !IsActive ? UserStatus.Deactivated : PasswordHash is null ? UserStatus.Invited : UserStatus.Active;
 
     private AppUser() { }
 
