@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using OutsourceCrm.Api.Features.Access;
+using OutsourceCrm.Api.Features.Requests;
 using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Auth;
 using OutsourceCrm.Api.Infrastructure.Persistence;
@@ -33,7 +34,7 @@ internal static class ContractEndpoints
 
     public sealed record ContractDetail(
         Guid Id, Guid ClientId, string ClientName, string? Reference, DateOnly StartDate, DateOnly? EndDate, ContractStatus Status,
-        int PaymentTermsDays, bool AutoRenew, int RenewalTermMonths, IReadOnlyList<RateLineResponse> RateLines);
+        int PaymentTermsDays, bool AutoRenew, int RenewalTermMonths, IReadOnlyList<RateLineResponse> RateLines, IReadOnlyList<SlaOverride> SlaOverrides);
 
     private static async Task<Paged<ContractListItem>> ListContracts(
         [AsParameters] PageRequest page, Guid? clientId, CrmDbContext db, CompanyCalendar calendar, CancellationToken ct)
@@ -110,6 +111,7 @@ internal static class ContractEndpoints
             contract.StatusOn(await calendar.TodayAsync(ct)), contract.PaymentTermsDays, contract.AutoRenew, contract.RenewalTermMonths,
             [.. contract.RateLines
                 .OrderBy(l => l.RoleTitle, StringComparer.OrdinalIgnoreCase).ThenBy(l => l.EffectiveFrom)
-                .Select(l => new RateLineResponse(l.Id, l.RoleTitle, l.BillingModel, l.Rate, l.EffectiveFrom, l.EffectiveTo))]));
+                .Select(l => new RateLineResponse(l.Id, l.RoleTitle, l.BillingModel, l.Rate, l.EffectiveFrom, l.EffectiveTo))],
+            contract.SlaOverrides));
     }
 }

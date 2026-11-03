@@ -1,3 +1,4 @@
+using OutsourceCrm.Api.Features.Requests;
 using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Persistence;
 
@@ -23,6 +24,7 @@ public enum BillingModel
 public sealed class Contract : ICompanyOwned, IClientOwned
 {
     private readonly List<RateLine> _rateLines = [];
+    private readonly List<ContractSlaTarget> _slaTargets = [];
 
     public Guid Id { get; private set; }
     public Guid CompanyId { get; private set; }
@@ -50,6 +52,9 @@ public sealed class Contract : ICompanyOwned, IClientOwned
     public int Version { get; private set; }
 
     public IReadOnlyCollection<RateLine> RateLines => _rateLines;
+
+    /// <summary>SLA targets this contract sets in place of the defaults, per priority (none for most contracts).</summary>
+    public IReadOnlyList<SlaOverride> SlaOverrides => [.. _slaTargets.Select(t => new SlaOverride(t.Priority, t.FirstResponseHours, t.ResolutionHours))];
 
     private Contract() { }
 
@@ -94,6 +99,24 @@ public sealed class Contract : ICompanyOwned, IClientOwned
 
         AutoRenew = autoRenew;
         RenewalTermMonths = termMonths;
+        Version++;
+    }
+
+    /// <summary>Replaces the contract's SLA targets. Each priority at most once; resolution never sooner than first response.</summary>
+    public void SetSlaOverrides(IReadOnlyList<SlaOverride> overrides)
+    {
+        if (overrides.Select(o => o.Priority).Distinct().Count() != overrides.Count)
+        {
+            throw new FieldValidationException("slaOverrides", ["Set each priority at most once."]);
+        }
+
+        if (overrides.Any(o => o.FirstResponseHours is < 1 or > 720 || o.ResolutionHours is < 1 or > 2160 || o.ResolutionHours < o.FirstResponseHours))
+        {
+            throw new FieldValidationException("slaOverrides", ["Hours are whole numbers above zero, and resolution is no sooner than first response."]);
+        }
+
+        _slaTargets.Clear();
+        _slaTargets.AddRange(overrides.Select(o => new ContractSlaTarget(o.Priority, o.FirstResponseHours, o.ResolutionHours)));
         Version++;
     }
 
@@ -253,4 +276,12 @@ public sealed class RateLine : ICompanyOwned, IClientOwned
         EffectiveFrom <= (other.EffectiveTo ?? DateOnly.MaxValue) && other.EffectiveFrom <= (EffectiveTo ?? DateOnly.MaxValue);
 
     internal void EndOn(DateOnly? lastDay) => EffectiveTo = lastDay;
+}
+
+/// <summary>A contract's SLA targets for one priority; stored with the contract.</summary>
+public sealed class ContractSlaTarget(RequestPriority priority, int firstResponseHours, int resolutionHours)
+{
+    public RequestPriority Priority { get; private set; } = priority;
+    public int FirstResponseHours { get; private set; } = firstResponseHours;
+    public int ResolutionHours { get; private set; } = resolutionHours;
 }

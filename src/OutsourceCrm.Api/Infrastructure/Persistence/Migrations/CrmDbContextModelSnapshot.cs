@@ -1009,6 +1009,89 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("headcount_requests", (string)null);
                 });
 
+            modelBuilder.Entity("OutsourceCrm.Api.Features.Requests.ClientRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("AssigneeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("assignee_id");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("category");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("client_id");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("FirstPublicReplyAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("first_public_reply_at");
+
+                    b.Property<DateTimeOffset?>("FirstResponseBreachedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("first_response_breached_at");
+
+                    b.Property<string>("Priority")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)")
+                        .HasColumnName("priority");
+
+                    b.Property<DateTimeOffset?>("ResolutionBreachedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("resolution_breached_at");
+
+                    b.Property<DateTimeOffset?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("resolved_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_requests");
+
+                    b.HasIndex("AssigneeId")
+                        .HasDatabaseName("ix_requests_assignee_id");
+
+                    b.HasIndex("ClientId")
+                        .HasDatabaseName("ix_requests_client_id");
+
+                    b.HasIndex("CompanyId", "Status")
+                        .HasDatabaseName("ix_requests_company_id_status");
+
+                    b.ToTable("requests", (string)null);
+                });
+
             modelBuilder.Entity("OutsourceCrm.Api.Features.Staff.Deployment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1381,6 +1464,36 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_contracts_clients_client_id");
+
+                    b.OwnsMany("OutsourceCrm.Api.Features.Contracts.ContractSlaTarget", "_slaTargets", b1 =>
+                        {
+                            b1.Property<Guid>("ContractId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<int>("FirstResponseHours");
+
+                            b1.Property<string>("Priority")
+                                .IsRequired();
+
+                            b1.Property<int>("ResolutionHours");
+
+                            b1.HasKey("ContractId", "__synthesizedOrdinal")
+                                .HasName("pk_contracts");
+
+                            b1.ToTable("contracts");
+
+                            b1
+                                .ToJson("sla_targets")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ContractId")
+                                .HasConstraintName("fk_contracts_contracts_contract_id");
+                        });
+
+                    b.Navigation("_slaTargets");
                 });
 
             modelBuilder.Entity("OutsourceCrm.Api.Features.Contracts.RateLine", b =>
@@ -1553,6 +1666,107 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ReplacesDeploymentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_headcount_requests_deployments_replaces_deployment_id");
+                });
+
+            modelBuilder.Entity("OutsourceCrm.Api.Features.Requests.ClientRequest", b =>
+                {
+                    b.HasOne("OutsourceCrm.Api.Features.Access.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("AssigneeId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_requests_users_assignee_id");
+
+                    b.HasOne("OutsourceCrm.Api.Features.Clients.Client", null)
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_requests_clients_client_id");
+
+                    b.OwnsMany("OutsourceCrm.Api.Features.Requests.RequestMessage", "Messages", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<DateTimeOffset>("At")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("at");
+
+                            b1.Property<Guid>("AuthorId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("author_id");
+
+                            b1.Property<string>("Body")
+                                .IsRequired()
+                                .HasMaxLength(4000)
+                                .HasColumnType("character varying(4000)")
+                                .HasColumnName("body");
+
+                            b1.Property<bool>("FromCompany")
+                                .HasColumnType("boolean")
+                                .HasColumnName("from_company");
+
+                            b1.Property<bool>("IsInternalNote")
+                                .HasColumnType("boolean")
+                                .HasColumnName("is_internal_note");
+
+                            b1.Property<Guid>("RequestId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("request_id");
+
+                            b1.HasKey("Id")
+                                .HasName("pk_request_messages");
+
+                            b1.HasIndex("RequestId")
+                                .HasDatabaseName("ix_request_messages_request_id");
+
+                            b1.ToTable("request_messages", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("RequestId")
+                                .HasConstraintName("fk_request_messages_requests_request_id");
+                        });
+
+                    b.OwnsMany("OutsourceCrm.Api.Features.Requests.StatusChange", "History", b1 =>
+                        {
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer")
+                                .HasColumnName("id");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
+
+                            b1.Property<DateTimeOffset>("At")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("at");
+
+                            b1.Property<Guid>("RequestId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("request_id");
+
+                            b1.Property<string>("Status")
+                                .IsRequired()
+                                .HasMaxLength(16)
+                                .HasColumnType("character varying(16)")
+                                .HasColumnName("status");
+
+                            b1.HasKey("Id")
+                                .HasName("pk_request_status_changes");
+
+                            b1.HasIndex("RequestId")
+                                .HasDatabaseName("ix_request_status_changes_request_id");
+
+                            b1.ToTable("request_status_changes", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("RequestId")
+                                .HasConstraintName("fk_request_status_changes_requests_request_id");
+                        });
+
+                    b.Navigation("History");
+
+                    b.Navigation("Messages");
                 });
 
             modelBuilder.Entity("OutsourceCrm.Api.Features.Staff.Deployment", b =>

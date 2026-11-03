@@ -15,6 +15,12 @@ internal sealed class ContractConfiguration : IEntityTypeConfiguration<Contract>
         builder.HasIndex(c => new { c.CompanyId, c.EndDate });
 
         builder.HasMany(c => c.RateLines).WithOne().HasForeignKey(l => l.ContractId).OnDelete(DeleteBehavior.Cascade);
+        builder.Ignore(c => c.SlaOverrides);
+        builder.OwnsMany<ContractSlaTarget>("_slaTargets", target =>
+        {
+            target.ToJson("sla_targets");
+            target.Property(t => t.Priority).HasConversion<string>();
+        });
         builder.Navigation(c => c.RateLines).HasField("_rateLines");
     }
 }

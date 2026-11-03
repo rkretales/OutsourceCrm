@@ -7,6 +7,7 @@ using OutsourceCrm.Api.Features.Contracts;
 using OutsourceCrm.Api.Features.Invoicing;
 using OutsourceCrm.Api.Features.Pipeline;
 using OutsourceCrm.Api.Features.Recruitment;
+using OutsourceCrm.Api.Features.Requests;
 using OutsourceCrm.Api.Features.Staff;
 using OutsourceCrm.Api.Features.Timesheets;
 
@@ -48,6 +49,7 @@ public sealed class CrmDbContext(DbContextOptions<CrmDbContext> options, Company
     public DbSet<Deployment> Deployments => Set<Deployment>();
     public DbSet<Timesheet> Timesheets => Set<Timesheet>();
     public DbSet<Invoice> Invoices => Set<Invoice>();
+    public DbSet<ClientRequest> Requests => Set<ClientRequest>();
 
     /// <summary>
     /// Users of the current company. Identity's own lookups (sign-in by email, security stamp checks)

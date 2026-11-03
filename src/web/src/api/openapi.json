@@ -573,6 +573,150 @@
         }
       }
     },
+    "/api/portal/requests": {
+      "get": {
+        "tags": [
+          "Portal"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedOfRequestListItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Portal"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RaiseRequestPortalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaiseRequestResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/portal/requests/{id}": {
+      "get": {
+        "tags": [
+          "Portal"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/portal/requests/{id}/messages": {
+      "post": {
+        "tags": [
+          "Portal"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostMessagePortalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostMessageResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/permissions": {
       "get": {
         "tags": [
@@ -3198,6 +3342,249 @@
           }
         }
       }
+    },
+    "/api/requests": {
+      "get": {
+        "tags": [
+          "Requests"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/RequestStatus"
+            }
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/RequestPriority"
+            }
+          },
+          {
+            "name": "clientId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "open",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedOfRequestListItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Requests"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RaiseRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaiseRequestResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/requests/{id}": {
+      "get": {
+        "tags": [
+          "Requests"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Requests"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/requests/{id}/messages": {
+      "post": {
+        "tags": [
+          "Requests"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostMessageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostMessageResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/requests/{id}/status": {
+      "post": {
+        "tags": [
+          "Requests"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeRequestStatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3707,6 +4094,15 @@
               "null",
               "string"
             ]
+          },
+          "slaOverrides": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SlaOverride"
+            }
           }
         }
       },
@@ -3771,6 +4167,43 @@
               "string"
             ],
             "format": "date"
+          }
+        }
+      },
+      "ChangeRequestRequest": {
+        "type": "object",
+        "properties": {
+          "priority": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RequestPriority"
+              }
+            ]
+          },
+          "assigneeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "unassign": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "ChangeRequestStatusRequest": {
+        "required": [
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/RequestStatus"
           }
         }
       },
@@ -4037,7 +4470,8 @@
           "paymentTermsDays",
           "autoRenew",
           "renewalTermMonths",
-          "rateLines"
+          "rateLines",
+          "slaOverrides"
         ],
         "type": "object",
         "properties": {
@@ -4087,6 +4521,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RateLineResponse"
+            }
+          },
+          "slaOverrides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlaOverride"
             }
           }
         }
@@ -5297,6 +5737,39 @@
           }
         }
       },
+      "MessageView": {
+        "required": [
+          "id",
+          "authorName",
+          "fromCompany",
+          "isInternalNote",
+          "body",
+          "at"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "authorName": {
+            "type": "string"
+          },
+          "fromCompany": {
+            "type": "boolean"
+          },
+          "isInternalNote": {
+            "type": "boolean"
+          },
+          "body": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "MoveApplicationStageRequest": {
         "required": [
           "stage"
@@ -5640,6 +6113,35 @@
           }
         }
       },
+      "PagedOfRequestListItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequestListItem"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PagedOfStaffMemberResponse": {
         "required": [
           "items",
@@ -5824,6 +6326,46 @@
           }
         }
       },
+      "PostMessagePortalRequest": {
+        "required": [
+          "body"
+        ],
+        "type": "object",
+        "properties": {
+          "body": {
+            "maxLength": 4000,
+            "type": "string"
+          }
+        }
+      },
+      "PostMessageRequest": {
+        "required": [
+          "body"
+        ],
+        "type": "object",
+        "properties": {
+          "body": {
+            "maxLength": 4000,
+            "type": "string"
+          },
+          "internalNote": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "PostMessageResponse": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "RaiseHeadcountRequestPortalRequest": {
         "required": [
           "roleTitle",
@@ -5880,6 +6422,73 @@
           },
           "status": {
             "$ref": "#/components/schemas/HeadcountRequestStatus"
+          }
+        }
+      },
+      "RaiseRequestPortalRequest": {
+        "required": [
+          "title",
+          "category",
+          "priority",
+          "body"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/RequestCategory"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/RequestPriority"
+          },
+          "body": {
+            "maxLength": 4000,
+            "type": "string"
+          }
+        }
+      },
+      "RaiseRequestRequest": {
+        "required": [
+          "clientId",
+          "title",
+          "category",
+          "priority",
+          "body"
+        ],
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/RequestCategory"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/RequestPriority"
+          },
+          "body": {
+            "maxLength": 4000,
+            "type": "string"
+          }
+        }
+      },
+      "RaiseRequestResponse": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       },
@@ -6005,6 +6614,168 @@
           }
         }
       },
+      "RequestCategory": {
+        "enum": [
+          "General",
+          "StaffIssue",
+          "Replacement",
+          "BillingQuery",
+          "Offboarding"
+        ]
+      },
+      "RequestDetail": {
+        "required": [
+          "id",
+          "title",
+          "clientId",
+          "clientName",
+          "category",
+          "priority",
+          "status",
+          "assignee",
+          "createdAt",
+          "firstResponse",
+          "resolution",
+          "messages",
+          "history"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clientName": {
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/RequestCategory"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/RequestPriority"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RequestStatus"
+          },
+          "assignee": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PersonSummary"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "firstResponse": {
+            "$ref": "#/components/schemas/SlaView"
+          },
+          "resolution": {
+            "$ref": "#/components/schemas/SlaView"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MessageView"
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatusChange"
+            }
+          }
+        }
+      },
+      "RequestListItem": {
+        "required": [
+          "id",
+          "title",
+          "clientId",
+          "clientName",
+          "category",
+          "priority",
+          "status",
+          "assignee",
+          "createdAt",
+          "firstResponse",
+          "resolution"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clientName": {
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/RequestCategory"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/RequestPriority"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RequestStatus"
+          },
+          "assignee": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PersonSummary"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "firstResponse": {
+            "$ref": "#/components/schemas/SlaView"
+          },
+          "resolution": {
+            "$ref": "#/components/schemas/SlaView"
+          }
+        }
+      },
+      "RequestPriority": {
+        "enum": [
+          "P1",
+          "P2",
+          "P3",
+          "P4"
+        ]
+      },
+      "RequestStatus": {
+        "enum": [
+          "Open",
+          "InProgress",
+          "WaitingOnClient",
+          "Resolved",
+          "Closed"
+        ]
+      },
       "RoleOption": {
         "required": [
           "id",
@@ -6095,6 +6866,65 @@
           }
         }
       },
+      "SlaOverride": {
+        "required": [
+          "priority",
+          "firstResponseHours",
+          "resolutionHours"
+        ],
+        "type": "object",
+        "properties": {
+          "priority": {
+            "$ref": "#/components/schemas/RequestPriority"
+          },
+          "firstResponseHours": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "resolutionHours": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SlaState": {
+        "enum": [
+          "OnTrack",
+          "AtRisk",
+          "Breached",
+          "Met",
+          "Missed"
+        ]
+      },
+      "SlaView": {
+        "required": [
+          "state",
+          "elapsedHours",
+          "targetHours",
+          "breachedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/SlaState"
+          },
+          "elapsedHours": {
+            "type": "number",
+            "format": "double"
+          },
+          "targetHours": {
+            "type": "number",
+            "format": "double"
+          },
+          "breachedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "StaffMemberResponse": {
         "required": [
           "id",
@@ -6174,6 +7004,22 @@
           "weightedValue": {
             "type": "number",
             "format": "double"
+          }
+        }
+      },
+      "StatusChange": {
+        "required": [
+          "status",
+          "at"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/RequestStatus"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -6473,6 +7319,9 @@
     },
     {
       "name": "Timesheets"
+    },
+    {
+      "name": "Requests"
     }
   ]
 }

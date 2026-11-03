@@ -5,6 +5,7 @@ using OutsourceCrm.Api.Features.Demo;
 using OutsourceCrm.Api.Features.Invoicing;
 using OutsourceCrm.Api.Features.Pipeline;
 using OutsourceCrm.Api.Features.Recruitment;
+using OutsourceCrm.Api.Features.Requests;
 using OutsourceCrm.Api.Features.Staff;
 using OutsourceCrm.Api.Features.Timesheets;
 using OutsourceCrm.Api.Features.Portal;
@@ -30,6 +31,7 @@ internal static class FeatureRegistration
         builder.Services.AddScoped<IHourlyJob, OpenAwaitingRequests>();
         builder.Services.AddScoped<IHourlyJob, DeploymentCalendar>();
         builder.Services.AddScoped<IHourlyJob, DeemedApprovals>();
+        builder.Services.AddScoped<IHourlyJob, SlaWatch>();
         builder.Services.AddHostedService<HourlyJobs>();
 
         builder.Services.Configure<DemoOptions>(builder.Configuration.GetSection(DemoOptions.Section));
@@ -54,6 +56,7 @@ internal static class FeatureRegistration
         portal.MapPortalTeam();
         portal.MapPortalTimesheets();
         portal.MapPortalInvoices();
+        portal.MapPortalRequests();
 
         var internalApi = api.MapGroup("").RequireAuthorization(UserKindPolicies.Internal);
         internalApi.MapRoles();
@@ -70,5 +73,6 @@ internal static class FeatureRegistration
         internalApi.MapStaff();
         internalApi.MapTimesheets();
         internalApi.MapInvoices();
+        internalApi.MapRequests();
     }
 }
