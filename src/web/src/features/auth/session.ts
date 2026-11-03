@@ -51,3 +51,33 @@ export function useSignOut() {
     },
   })
 }
+
+export type DemoUser = components['schemas']['DemoUser']
+
+/** The seeded demo accounts, or an empty list when the API is not in demo mode. */
+export const demoUsersQuery = queryOptions({
+  queryKey: ['demo-users'],
+  staleTime: Infinity,
+  queryFn: async (): Promise<DemoUser[]> => {
+    try {
+      const { data } = await api.GET('/api/auth/demo-users')
+      return data ?? []
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return []
+      throw error
+    }
+  },
+})
+
+export function useDemoSignIn() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (email: string) => {
+      await api.POST('/api/auth/demo-sign-in', { body: { email } })
+    },
+    onSuccess: async () => {
+      resetAntiforgeryToken()
+      await queryClient.fetchQuery({ ...meQuery, staleTime: 0 })
+    },
+  })
+}

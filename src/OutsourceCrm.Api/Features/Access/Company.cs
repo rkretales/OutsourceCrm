@@ -17,9 +17,9 @@ public sealed class Company
 
     private Company() { }
 
-    public static Company Create(string name, string timeZoneId, string currency = "USD") => new()
+    public static Company Create(string name, string timeZoneId, string currency = "USD", Guid? id = null) => new()
     {
-        Id = Guid.CreateVersion7(),
+        Id = id ?? Guid.CreateVersion7(),
         Name = name,
         TimeZoneId = timeZoneId,
         Currency = currency,

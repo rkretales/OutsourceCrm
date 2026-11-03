@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net.Http.Json;
 using System.Text.Json;
 
@@ -8,14 +9,14 @@ public sealed class ApiSession(HttpClient client) : IDisposable
 {
     public HttpClient Client { get; } = client;
 
-    public static async Task<ApiSession> StartAsync(ApiFactory api)
+    public static async Task<ApiSession> StartAsync(WebApplicationFactory<Program> api)
     {
         var session = new ApiSession(api.CreateClient());
         await session.RefreshAntiforgeryAsync();
         return session;
     }
 
-    public static async Task<ApiSession> SignInAsync(ApiFactory api, string email, string password = TestData.Password)
+    public static async Task<ApiSession> SignInAsync(WebApplicationFactory<Program> api, string email, string password = TestData.Password)
     {
         var session = await StartAsync(api);
         var response = await session.PostAsync("/api/auth/sign-in", new { email, password });

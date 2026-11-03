@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,15 +15,15 @@ public static class TestData
 {
     public const string Password = "Correct-Horse-9";
 
-    public static async Task<Company> CreateCompanyAsync(this ApiFactory api, string? name = null)
+    public static async Task<Company> CreateCompanyAsync(this WebApplicationFactory<Program> api, string? name = null)
     {
         await using var scope = api.Services.CreateAsyncScope();
         var provisioning = scope.ServiceProvider.GetRequiredService<CompanyProvisioning>();
-        return await provisioning.CreateAsync(name ?? $"Company {Guid.NewGuid():N}", "UTC", "USD", CancellationToken.None);
+        return await provisioning.CreateAsync(name ?? $"Company {Guid.NewGuid():N}", "UTC", "USD");
     }
 
     public static async Task<AppUser> CreateInternalUserAsync(
-        this ApiFactory api, Company company, string? displayName = null, string[]? roles = null)
+        this WebApplicationFactory<Program> api, Company company, string? displayName = null, string[]? roles = null)
     {
         await using var scope = api.Services.CreateAsyncScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
@@ -33,7 +34,7 @@ public static class TestData
         return user;
     }
 
-    public static async Task DeactivateAsync(this ApiFactory api, AppUser user)
+    public static async Task DeactivateAsync(this WebApplicationFactory<Program> api, AppUser user)
     {
         await using var scope = api.Services.CreateAsyncScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
@@ -42,7 +43,7 @@ public static class TestData
         (await users.UpdateAsync(stored)).Succeeded.ShouldBeTrue();
     }
 
-    public static async Task<List<Guid>> RoleIdsAsync(this ApiFactory api, Company company)
+    public static async Task<List<Guid>> RoleIdsAsync(this WebApplicationFactory<Program> api, Company company)
     {
         await using var scope = api.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<CrmDbContext>();

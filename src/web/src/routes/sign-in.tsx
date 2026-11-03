@@ -5,6 +5,7 @@ import { ApiError } from '@/api/client'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { TextField } from '@/components/ui/TextField'
+import { DemoAccounts } from '@/features/auth/DemoAccounts'
 import { meQuery, useSignIn } from '@/features/auth/session'
 
 export const Route = createFileRoute('/sign-in')({
@@ -31,9 +32,9 @@ function SignInPage() {
   const failure = signIn.error instanceof ApiError ? signIn.error.message : signIn.error ? 'Sign-in is unavailable right now.' : null
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-sm">
-        <p className="mb-6 text-sm font-semibold tracking-wide text-muted">Outsource Company CRM</p>
+    <main className="flex min-h-screen items-center justify-center px-4 py-10">
+      <div className="grid w-full max-w-3xl items-start gap-6 md:grid-cols-2">
+        <p className="text-sm font-semibold tracking-wide text-muted md:col-span-2">Outsource Company CRM</p>
         <div className="rounded-lg border border-line bg-surface p-6">
           <h1 className="mb-5 text-lg font-semibold">Sign in</h1>
           <Form onSubmit={submit} className="flex flex-col gap-4">
@@ -53,6 +54,7 @@ function SignInPage() {
             </Button>
           </Form>
         </div>
+        <DemoAccounts />
       </div>
     </main>
   )

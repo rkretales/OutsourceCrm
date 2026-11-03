@@ -13,10 +13,13 @@ var database = postgres.AddDatabase("crm");
 var migrations = builder.AddProject<Projects.OutsourceCrm_Api>("migrations", launchProfileName: null)
     .WithArgs("migrate")
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
+    .WithEnvironment("Demo__Enabled", "true")
     .WithReference(database)
     .WaitFor(database);
 
+// Local runs are demo runs: seeded fictional companies and one-click sign-in.
 var api = builder.AddProject<Projects.OutsourceCrm_Api>("api")
+    .WithEnvironment("Demo__Enabled", "true")
     .WithReference(database)
     .WaitForCompletion(migrations);
 

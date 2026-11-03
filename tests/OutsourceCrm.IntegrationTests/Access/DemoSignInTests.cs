@@ -1,0 +1,77 @@
+using System.Net;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using OutsourceCrm.Api.Features.Demo;
+using OutsourceCrm.IntegrationTests.Support;
+
+namespace OutsourceCrm.IntegrationTests.Access;
+
+public sealed class DemoSignInTests(ApiFactory api)
+{
+    [Fact]
+    public async Task Demo_sign_in_does_not_exist_unless_demo_mode_is_on()
+    {
+        using var session = await ApiSession.StartAsync(api);
+
+        await (await session.GetAsync("/api/auth/demo-users")).ShouldBeProblemAsync(HttpStatusCode.NotFound);
+        await (await session.PostAsync("/api/auth/demo-sign-in", new { email = "finance@harborpine.demo" }))
+            .ShouldBeProblemAsync(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Demo_mode_lists_one_account_per_internal_role_and_the_other_companys_owner()
+    {
+        await using var demo = await DemoApiAsync();
+        using var session = await ApiSession.StartAsync(demo);
+
+        var accounts = await (await session.GetAsync("/api/auth/demo-users")).ShouldBeJsonAsync();
+
+        accounts.EnumerateArray().Select(a => $"{a.GetProperty("company").GetString()}: {a.GetProperty("role").GetString()}").ShouldBe(
+        [
+            "Harbor & Pine Outsourcing: Owner",
+            "Harbor & Pine Outsourcing: Admin",
+            "Harbor & Pine Outsourcing: Account Manager",
+            "Harbor & Pine Outsourcing: Sales",
+            "Harbor & Pine Outsourcing: Recruiter",
+            "Harbor & Pine Outsourcing: Finance",
+            "Harbor & Pine Outsourcing: Support Agent",
+            "Meridian Talent Partners: Owner",
+        ]);
+    }
+
+    [Fact]
+    public async Task A_demo_account_signs_in_with_one_click_and_gets_its_roles_permissions()
+    {
+        await using var demo = await DemoApiAsync();
+        using var session = await ApiSession.StartAsync(demo);
+
+        (await session.PostAsync("/api/auth/demo-sign-in", new { email = "finance@harborpine.demo" })).StatusCode
+            .ShouldBe(HttpStatusCode.NoContent);
+        var me = await (await session.GetAsync("/api/me")).ShouldBeJsonAsync();
+
+        me.GetProperty("company").GetProperty("name").GetString().ShouldBe("Harbor & Pine Outsourcing");
+        me.GetProperty("permissions").EnumerateArray().Select(p => p.GetString()).ShouldContain("invoices.issue");
+    }
+
+    [Fact]
+    public async Task Demo_sign_in_refuses_accounts_that_are_not_demo_accounts()
+    {
+        await using var demo = await DemoApiAsync();
+        var company = await demo.CreateCompanyAsync();
+        var realUser = await demo.CreateInternalUserAsync(company, roles: ["Owner"]);
+        using var session = await ApiSession.StartAsync(demo);
+
+        var response = await session.PostAsync("/api/auth/demo-sign-in", new { email = realUser.Email });
+
+        await response.ShouldBeProblemAsync(HttpStatusCode.NotFound);
+    }
+
+    private async Task<WebApplicationFactory<Program>> DemoApiAsync()
+    {
+        var demo = api.WithWebHostBuilder(builder => builder.UseSetting("Demo:Enabled", "true"));
+        await using var scope = demo.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<DemoSeeder>().SeedAsync(CancellationToken.None);
+        return demo;
+    }
+}
