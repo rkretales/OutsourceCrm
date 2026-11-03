@@ -2,10 +2,12 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using OutsourceCrm.Api.Infrastructure.Persistence;
 using Testcontainers.PostgreSql;
 
 [assembly: AssemblyFixture(typeof(OutsourceCrm.IntegrationTests.ApiFactory))]
+[assembly: CaptureConsole]
 
 namespace OutsourceCrm.IntegrationTests;
 
@@ -21,6 +23,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:crm", _database.GetConnectionString());
+        // Server-side errors land in the failing test's output (captured console), next to the 500 they caused.
+        builder.ConfigureLogging(logging => logging.ClearProviders().AddSimpleConsole().SetMinimumLevel(LogLevel.Error));
     }
 
     public async ValueTask InitializeAsync()

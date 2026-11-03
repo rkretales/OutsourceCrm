@@ -72,8 +72,16 @@ internal sealed class CompanyIsolationInterceptor : SaveChangesInterceptor
                     break;
                 case EntityState.Added when scope is { } current && companyId.CurrentValue != current:
                     throw CrossCompanyWrite(entry.Metadata.ClrType);
+                // Changing an existing row needs a scope, and it must be that row's company. New rows
+                // without a scope are allowed when they name their company: that is how a company is provisioned.
                 case EntityState.Modified or EntityState.Deleted:
-                    if (companyId.IsModified || (scope is { } owner && companyId.OriginalValue != owner))
+                    if (scope is null)
+                    {
+                        throw new InvalidOperationException($"Refused to change a {entry.Metadata.ClrType.Name} with no company scope set.");
+                    }
+
+                    // Compare values, not IsModified: Identity's UpdateAsync marks every column modified.
+                    if (companyId.CurrentValue != companyId.OriginalValue || companyId.OriginalValue != scope)
                     {
                         throw CrossCompanyWrite(entry.Metadata.ClrType);
                     }

@@ -38,6 +38,7 @@ public static class TestData
     {
         await using var scope = api.Services.CreateAsyncScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+        using var _ = scope.ServiceProvider.GetRequiredService<CrmDbContext>().CompanyScope.Enter(user.CompanyId);
         var stored = await users.FindByIdAsync(user.Id.ToString());
         stored.ShouldNotBeNull().Deactivate();
         (await users.UpdateAsync(stored)).Succeeded.ShouldBeTrue();

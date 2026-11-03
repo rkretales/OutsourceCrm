@@ -77,6 +77,56 @@
         }
       }
     },
+    "/api/auth/demo-users": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DemoUser"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/auth/demo-sign-in": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoSignInRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/permissions": {
       "get": {
         "tags": [
@@ -118,57 +168,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AcceptInvitationRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      }
-    },
-    "/api/auth/demo-users": {
-      "get": {
-        "tags": [
-          "Auth"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/DemoUser"
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      }
-    },
-    "/api/auth/demo-sign-in": {
-      "post": {
-        "tags": [
-          "Auth"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DemoSignInRequest"
+                "$ref": "#/components/schemas/Request"
               }
             }
           },
@@ -353,7 +353,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/InviteUserRequest"
+                "$ref": "#/components/schemas/Request"
               }
             }
           },
@@ -365,7 +365,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvitedUserResponse"
+                  "$ref": "#/components/schemas/Response"
                 }
               }
             }
@@ -393,7 +393,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ChangeUserRequest"
+                "$ref": "#/components/schemas/Request"
               }
             }
           },
@@ -408,22 +408,43 @@
           }
         }
       }
+    },
+    "/api/users/{id}/invitation": {
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
-      "AcceptInvitationRequest": {
-        "required": [
-          "password"
-        ],
-        "type": "object",
-        "properties": {
-          "password": {
-            "minLength": 12,
-            "type": "string"
-          }
-        }
-      },
       "AntiforgeryToken": {
         "required": [
           "token"
@@ -455,27 +476,6 @@
             "items": {
               "type": "string"
             }
-          }
-        }
-      },
-      "ChangeUserRequest": {
-        "type": "object",
-        "properties": {
-          "roleIds": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          "isActive": {
-            "type": [
-              "null",
-              "boolean"
-            ]
           }
         }
       },
@@ -543,56 +543,6 @@
           },
           "company": {
             "type": "string"
-          }
-        }
-      },
-      "InvitedUserResponse": {
-        "required": [
-          "id",
-          "email",
-          "invitationLink",
-          "expiresAt"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "email": {
-            "type": "string"
-          },
-          "invitationLink": {
-            "type": "string"
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "InviteUserRequest": {
-        "required": [
-          "email",
-          "displayName",
-          "roleIds"
-        ],
-        "type": "object",
-        "properties": {
-          "email": {
-            "maxLength": 256,
-            "type": "string"
-          },
-          "displayName": {
-            "maxLength": 200,
-            "type": "string"
-          },
-          "roleIds": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
           }
         }
       },
@@ -687,6 +637,43 @@
           },
           "description": {
             "type": "string"
+          }
+        }
+      },
+      "Request": {
+        "required": [
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "password": {
+            "minLength": 12,
+            "type": "string"
+          }
+        }
+      },
+      "Response": {
+        "required": [
+          "id",
+          "email",
+          "invitationLink",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "invitationLink": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },

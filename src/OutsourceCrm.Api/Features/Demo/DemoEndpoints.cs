@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using OutsourceCrm.Api.Features.Access;
+using OutsourceCrm.Api.Infrastructure.Persistence;
 
 namespace OutsourceCrm.Api.Features.Demo;
 
@@ -26,7 +27,8 @@ internal static class DemoEndpoints
             : TypedResults.NotFound();
 
     private static async Task<Results<NoContent, NotFound>> DemoSignIn(
-        DemoSignInRequest request, IOptions<DemoOptions> options, UserManager<AppUser> users, SignInManager<AppUser> signIn)
+        DemoSignInRequest request, IOptions<DemoOptions> options, UserManager<AppUser> users, SignInManager<AppUser> signIn,
+        CrmDbContext db)
     {
         if (!options.Value.Enabled || DemoAccounts.Find(request.Email) is null
             || await users.FindByEmailAsync(request.Email) is not { } user || !await signIn.CanSignInAsync(user))
@@ -34,6 +36,8 @@ internal static class DemoEndpoints
             return TypedResults.NotFound();
         }
 
+        // Signing in updates the user row, which the isolation interceptor allows only within their company.
+        using var _ = db.CompanyScope.Enter(user.CompanyId);
         await signIn.SignInAsync(user, isPersistent: false);
         return TypedResults.NoContent();
     }

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using OutsourceCrm.Api.Infrastructure.Persistence;
 
 namespace OutsourceCrm.Api.Features.Access;
 
@@ -15,7 +16,7 @@ public enum UserKind
 /// A person who signs in. Email addresses are unique across the whole system, so signing in never
 /// needs a company picker; every user still belongs to exactly one company.
 /// </summary>
-public sealed class AppUser : IdentityUser<Guid>
+public sealed class AppUser : IdentityUser<Guid>, ICompanyOwned
 {
     public Guid CompanyId { get; private set; }
     public string DisplayName { get; private set; } = "";

@@ -37,7 +37,10 @@ public sealed class CrmDbContext(DbContextOptions<CrmDbContext> options, Company
         builder.HasPostgresExtension("citext");
         builder.ApplyConfigurationsFromAssembly(typeof(CrmDbContext).Assembly);
 
-        foreach (var entity in builder.Model.GetEntityTypes().Where(e => typeof(ICompanyOwned).IsAssignableFrom(e.ClrType)))
+        // Users are company-owned (so the interceptor guards their writes) but carry no read filter: see CompanyUsers.
+        var filtered = builder.Model.GetEntityTypes()
+            .Where(e => typeof(ICompanyOwned).IsAssignableFrom(e.ClrType) && e.ClrType != typeof(AppUser));
+        foreach (var entity in filtered)
         {
             ApplyCompanyFilterMethod.MakeGenericMethod(entity.ClrType).Invoke(this, [builder]);
         }

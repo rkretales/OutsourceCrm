@@ -13,10 +13,10 @@ public sealed class UserAdminTests(ApiFactory api)
     public async Task An_invited_user_accepts_with_a_password_and_signs_in_with_the_invited_roles()
     {
         var (company, admin) = await CompanyWithAdminAsync();
-        var financeRole = await RoleIdAsync(admin, "Finance");
+        var recruiterRole = await RoleIdAsync(admin, "Recruiter");
         var email = $"{Guid.NewGuid():N}@example.test";
 
-        var invited = await (await admin.PostAsync("/api/users", new { email, displayName = "Ivy Chen", roleIds = new[] { financeRole } }))
+        var invited = await (await admin.PostAsync("/api/users", new { email, displayName = "Ivy Chen", roleIds = new[] { recruiterRole } }))
             .ShouldBeJsonAsync(HttpStatusCode.Created);
         var token = TokenFrom(invited);
         var listed = await ListedUserAsync(admin, email);
@@ -29,7 +29,7 @@ public sealed class UserAdminTests(ApiFactory api)
         using var ivy = await ApiSession.SignInAsync(api, email, "A-long-enough-pw");
         var me = await (await ivy.GetAsync("/api/me")).ShouldBeJsonAsync();
         me.GetProperty("company").GetProperty("id").GetGuid().ShouldBe(company.Id);
-        me.GetProperty("permissions").EnumerateArray().Select(p => p.GetString()).ShouldContain("invoices.issue");
+        me.GetProperty("permissions").EnumerateArray().Select(p => p.GetString()).ShouldContain("recruitment.manage");
         (await ListedUserAsync(admin, email)).GetProperty("status").GetString().ShouldBe("Active");
     }
 

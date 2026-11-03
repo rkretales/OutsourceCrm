@@ -23,13 +23,13 @@ internal static class AuthRegistration
         builder.Services.AddScoped<IAuthorizationHandler, PermissionHandler>();
 
         builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
-        builder.Services.AddAuthorization();
+        builder.Services.AddAuthorizationBuilder().AddUserKindPolicies();
 
         builder.Services.AddIdentityCore<AppUser>(options =>
             {
+                // Unique across all companies: sign-in takes only an email, with no company picker.
                 options.User.RequireUniqueEmail = true;
-                // Length over composition rules, as NIST SP 800-63B recommends.
-                options.Password.RequiredLength = 12;
+                options.Password.RequiredLength = PasswordPolicy.MinimumLength;
                 options.Password.RequireDigit = false;
                 options.Password.RequireLowercase = false;
                 options.Password.RequireUppercase = false;

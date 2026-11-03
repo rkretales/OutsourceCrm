@@ -35,7 +35,7 @@ internal static class AuthEndpoints
         new(antiforgery.GetAndStoreTokens(context).RequestToken!);
 
     private static async Task<Results<NoContent, ProblemHttpResult>> SignIn(
-        SignInRequest request, UserManager<AppUser> users, SignInManager<AppUser> signIn)
+        SignInRequest request, UserManager<AppUser> users, SignInManager<AppUser> signIn, CrmDbContext db)
     {
         var user = await users.FindByEmailAsync(request.Email);
         if (user is null)
@@ -43,6 +43,8 @@ internal static class AuthEndpoints
             return SignInFailed();
         }
 
+        // Sign-in records failed attempts and lockouts on the user, which is a write to their company's data.
+        using var _ = db.CompanyScope.Enter(user.CompanyId);
         var result = await signIn.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: true);
         if (!result.Succeeded)
         {

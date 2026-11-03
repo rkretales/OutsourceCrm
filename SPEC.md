@@ -20,16 +20,16 @@ Internal software for staff-augmentation companies, with a client portal. There 
 | Contract | Built-in OpenAPI document; TypeScript types generated with `openapi-typescript` and checked in CI |
 
 Conventions:
-- Every error response is RFC 9457 ProblemDetails. Validation failures return 400 with `errors` keyed by field.
+- Every error response is RFC 9457 ProblemDetails. Input validation failures return 400 with `errors` keyed by field. A broken business rule returns 400 with the rule's message in `detail`. Trying to grant access you do not hold returns 403.
 - A record that belongs to another company, or is outside the user's data scope, returns **404**, never 403, so its existence is not leaked. A missing permission returns **403**.
 - IDs are UUID v7. Money is `numeric(18,2)` in the company's currency. Timestamps are stored in UTC, and calendar periods use the company's time zone.
 - Time comes from `TimeProvider` everywhere, so tests control the clock.
-- List endpoints page with `?page=&pageSize=` (default 25, maximum 100) and return `{ items, page, pageSize, total }`.
-- Every endpoint is under `/api`. Portal endpoints are under `/api/portal` and accept portal users only; every other endpoint accepts internal users only.
+- Lists of business records (clients, deals, candidates, staff, timesheets, invoices, requests) page with `?page=&pageSize=` (default 25, maximum 100) and return `{ items, page, pageSize, total }`. Bounded admin lists (users, roles, the permission catalogue) return plain arrays.
+- Every endpoint is under `/api`. Portal endpoints are under `/api/portal` and accept portal users only. Session endpoints (`auth/*`, `me`, invitation acceptance) accept anyone they apply to. Every other endpoint accepts internal users only, enforced by a policy on the route group as well as by permissions.
 
 ## 3. Tenancy and access
 
-**Company isolation (ADR 0001).** Each company-owned entity implements `ICompanyOwned`. A global query filter limits reads to the signed-in user's company. A `SaveChanges` interceptor stamps `CompanyId` on inserts and throws if a modified or deleted entity belongs to another company.
+**Company isolation (ADR 0001).** Each company-owned entity implements `ICompanyOwned`. A global query filter limits reads to the signed-in user's company. A `SaveChanges` interceptor stamps `CompanyId` on inserts. It throws if a modified or deleted entity belongs to another company, or if no company scope is set. Users are the one exception to the read filter (see ADR 0001), and are read through `CompanyUsers`.
 
 **Permissions (ADR 0002).**
 
@@ -67,7 +67,9 @@ Portal permissions: `portal.team.view`, `portal.timesheets.approve`, `portal.inv
 
 **Data scope.** A user whose widest scope is *Assigned* sees only clients whose account team includes them, and only those clients' contracts, deals, applications, deployments, timesheets, invoices and requests. This is applied by the same central filter mechanism as company isolation.
 
-**Invitations.** An admin invites by email with roles (and a client, for portal users). The invitation link is valid for 7 days and can be used once. Accepting it sets the password. Inviting an email that already has a user in the company is rejected.
+**Delegation.** A user can grant only internal permissions they hold themselves, whether by creating or editing a role or by giving someone a role. Without this rule, `admin.roles` plus `admin.users` would amount to every permission. Only an Owner can grant, remove or deactivate an Owner. A company always keeps at least one active Owner, and Owner changes are serialized so two concurrent changes cannot remove the last two.
+
+**Invitations.** An admin invites by email with roles (and a client, for portal users). The response returns the one-time link for the admin to pass on, because there is no email delivery. The link is also logged in development only. It is valid for 7 days and can be used once. Accepting it sets the password. A pending invitation can be reissued, which invalidates the earlier link. Email addresses are unique across all companies, because sign-in asks for an email only. Inviting an address that already has an account returns 409 with a message that does not say which company holds it.
 
 **Demo sign-in.** When `Demo:Enabled=true`, `GET /api/auth/demo-users` lists the seeded demo accounts and `POST /api/auth/demo-sign-in {email}` signs one in. When `Demo:Enabled` is not true, both endpoints return 404.
 
@@ -136,7 +138,7 @@ All routes are under `/api`. Permissions are shown in brackets.
 
 **Auth and me:** `POST auth/sign-in`, `POST auth/sign-out`, `GET auth/demo-users`, `POST auth/demo-sign-in`, `GET auth/antiforgery`, `GET me` (user, company, kind, permissions, data scope), `POST invitations/{token}/accept`, `GET auth/sso/authentik` (challenge).
 
-**Admin:** `GET|POST users`, `PATCH users/{id}` (roles, active) [admin.users]; `GET|POST roles`, `PUT|DELETE roles/{id}` [admin.roles]; `GET permissions` [admin.roles]; `GET|PUT settings` [admin.settings].
+**Admin:** `GET|POST users`, `PATCH users/{id}` (roles, active), `POST users/{id}/invitation` (reissue) [admin.users]; `GET|POST roles`, `GET|PUT|DELETE roles/{id}` [admin.roles]; `GET permissions` [admin.roles]; `GET|PUT settings` [admin.settings].
 
 **Clients:** `GET|POST clients`, `GET|PATCH clients/{id}`, `PUT clients/{id}/account-team`, `GET|POST clients/{id}/contacts`, `PATCH|DELETE contacts/{id}`, `POST clients/{id}/health-override`, `GET|POST clients/{id}/portal-users` [clients.view / clients.manage].
 

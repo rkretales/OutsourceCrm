@@ -24,17 +24,20 @@ internal static class RoleEndpoints
         Guid Id, string Name, UserKind Kind, DataScope DataScope, bool IsLocked, IReadOnlyList<string> Permissions, int UserCount);
 
     public sealed record CreateRoleRequest(
-        [property: Required, MaxLength(100)] string Name, UserKind Kind, DataScope DataScope, IReadOnlyList<string> Permissions);
+        [property: Required, MaxLength(100)] string Name, UserKind Kind, DataScope DataScope, [property: Required] IReadOnlyList<string> Permissions);
 
-    public sealed record ChangeRoleRequest([property: Required, MaxLength(100)] string Name, DataScope DataScope, IReadOnlyList<string> Permissions);
+    public sealed record ChangeRoleRequest(
+        [property: Required, MaxLength(100)] string Name, DataScope DataScope, [property: Required] IReadOnlyList<string> Permissions);
 
     private static async Task<Results<Created<RoleResponse>, ProblemHttpResult>> CreateRole(
-        CreateRoleRequest request, CrmDbContext db, CurrentUser current, CancellationToken ct)
+        CreateRoleRequest request, CrmDbContext db, CurrentUser current, UserAccess access, CancellationToken ct)
     {
         if (await NameTakenAsync(db, request.Name, exceptId: null, ct))
         {
             return NameConflict(request.Name);
         }
+
+        Delegation.EnsureCanGrant(await access.GetAsync(ct), request.Permissions);
 
         var role = Role.Create(current.CompanyId, request.Name, request.Kind, request.DataScope, request.Permissions);
         db.Roles.Add(role);
@@ -44,7 +47,7 @@ internal static class RoleEndpoints
     }
 
     private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> ChangeRole(
-        Guid id, ChangeRoleRequest request, CrmDbContext db, CancellationToken ct)
+        Guid id, ChangeRoleRequest request, CrmDbContext db, UserAccess access, CancellationToken ct)
     {
         var role = await db.Roles.SingleOrDefaultAsync(r => r.Id == id, ct);
         if (role is null)
@@ -57,6 +60,7 @@ internal static class RoleEndpoints
             return NameConflict(request.Name);
         }
 
+        Delegation.EnsureCanGrant(await access.GetAsync(ct), request.Permissions.Except(role.Permissions));
         role.Change(request.Name, request.DataScope, request.Permissions);
         await db.SaveChangesAsync(ct);
         return TypedResults.NoContent();
@@ -93,6 +97,7 @@ internal static class RoleEndpoints
     private static ProblemHttpResult NameConflict(string name) => TypedResults.Problem(
         statusCode: StatusCodes.Status409Conflict, title: "Role name in use", detail: $"A role called \"{name.Trim()}\" already exists.");
 
+    // Roles and the permission catalogue are bounded admin lists, so they are not paged (SPEC §2).
     private static IReadOnlyList<Permission> ListPermissions() => Permissions.All;
 
     private static async Task<IReadOnlyList<RoleResponse>> ListRoles(CrmDbContext db, CancellationToken ct) =>
