@@ -1025,8 +1025,8 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    Page?: number;
-                    PageSize?: number;
+                    page?: number;
+                    pageSize?: number;
                     search?: string;
                     status?: components["schemas"]["ClientStatus"];
                 };
@@ -1243,8 +1243,8 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    Page?: number;
-                    PageSize?: number;
+                    page?: number;
+                    pageSize?: number;
                     clientId?: string;
                 };
                 header?: never;
@@ -1464,8 +1464,8 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    Page?: number;
-                    PageSize?: number;
+                    page?: number;
+                    pageSize?: number;
                     stage?: components["schemas"]["DealStage"];
                     clientId?: string;
                     open?: boolean;

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace OutsourceCrm.Api.Infrastructure;
@@ -9,10 +10,13 @@ namespace OutsourceCrm.Api.Infrastructure;
 /// </summary>
 public sealed class PageRequest
 {
+    // Named explicitly so the OpenAPI document (and the generated client) uses the same camelCase as every other parameter.
     [Range(1, int.MaxValue)]
+    [FromQuery(Name = "page")]
     public int? Page { get; set; }
 
     [Range(1, 100)]
+    [FromQuery(Name = "pageSize")]
     public int? PageSize { get; set; }
 
     internal int Number => Page ?? 1;
