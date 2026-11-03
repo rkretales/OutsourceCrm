@@ -20,8 +20,10 @@ internal static class FeatureRegistration
         builder.Services.AddScoped<CompanyCalendar>();
 
         builder.Services.Configure<JobOptions>(builder.Configuration.GetSection(JobOptions.Section));
-        builder.Services.AddScoped<ContractRenewals>();
-        builder.Services.AddHostedService<ContractRenewalService>();
+        // Contracts renew before renewal deals are looked for, so a renewed contract is judged by its new end date.
+        builder.Services.AddScoped<IHourlyJob, ContractRenewals>();
+        builder.Services.AddScoped<IHourlyJob, RenewalDeals>();
+        builder.Services.AddHostedService<HourlyJobs>();
 
         builder.Services.Configure<DemoOptions>(builder.Configuration.GetSection(DemoOptions.Section));
         builder.Services.AddScoped<DemoSeeder>();

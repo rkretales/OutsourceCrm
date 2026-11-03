@@ -1,3 +1,5 @@
+using System.Globalization;
+using OutsourceCrm.Api.Features.Contracts;
 using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Persistence;
 
@@ -46,6 +48,9 @@ public sealed class Deal : ICompanyOwned, IClientOwned
     /// <summary>The contract a renewal deal renews. Null for other kinds.</summary>
     public Guid? ContractId { get; private set; }
 
+    /// <summary>Goes up with every change, so two people closing the same deal at once cannot both succeed.</summary>
+    public int Version { get; private set; }
+
     public decimal MonthlyValue => Seats * MonthlyRate;
 
     /// <summary>The monthly value weighted by how likely the stage is to close: what the forecast adds up.</summary>
@@ -63,6 +68,33 @@ public sealed class Deal : ICompanyOwned, IClientOwned
         return deal;
     }
 
+    /// <summary>
+    /// The renewal deal for a contract, expected to close on its end date and owned by the client's account
+    /// manager. Until deployments are tracked its value is an estimate: one seat of every role the contract
+    /// bills monthly, at today's rates.
+    /// </summary>
+    public static Deal OpenRenewal(Contract contract, Guid ownerId, DateOnly today)
+    {
+        var end = contract.EndDate ?? throw new InvalidOperationException("An open-ended contract has nothing to renew.");
+        var current = contract.RateLines
+            .Where(l => l.BillingModel == BillingModel.PerSeatMonthly && l.EffectiveFrom <= today && (l.EffectiveTo ?? DateOnly.MaxValue) >= today)
+            .ToList();
+        return new Deal
+        {
+            Id = Guid.CreateVersion7(),
+            ClientId = contract.ClientId,
+            ContractId = contract.Id,
+            Kind = DealKind.Renewal,
+            Stage = DealStage.Lead,
+            Title = string.Create(CultureInfo.InvariantCulture, $"Renewal of {contract.Reference ?? "contract"} ending {end:d MMM yyyy}"),
+            OwnerId = ownerId,
+            Seats = Math.Max(current.Count, 1),
+            RoleTitle = current.Count == 1 ? current[0].RoleTitle : "All roles on the contract",
+            MonthlyRate = current.Count == 0 ? 0m : decimal.Round(current.Sum(l => l.Rate) / current.Count, 2),
+            ExpectedCloseDate = end,
+        };
+    }
+
     public void Describe(string title, Guid ownerId, int seats, string roleTitle, decimal monthlyRate, DateOnly expectedCloseDate)
     {
         EnsureOpen();
@@ -77,6 +109,7 @@ public sealed class Deal : ICompanyOwned, IClientOwned
         Seats = seats;
         MonthlyRate = Money.Positive(monthlyRate, "monthlyRate");
         ExpectedCloseDate = expectedCloseDate;
+        Version++;
     }
 
     /// <summary>Moves an open deal to another open stage, forwards or backwards.</summary>
@@ -89,6 +122,7 @@ public sealed class Deal : ICompanyOwned, IClientOwned
         }
 
         Stage = stage;
+        Version++;
     }
 
     public void Win(DateOnly today)
@@ -96,6 +130,7 @@ public sealed class Deal : ICompanyOwned, IClientOwned
         EnsureOpen();
         Stage = DealStage.Won;
         ClosedOn = today;
+        Version++;
     }
 
     public void Lose(string reason, DateOnly today)
@@ -104,6 +139,7 @@ public sealed class Deal : ICompanyOwned, IClientOwned
         LostReason = Text.Required(reason, "reason");
         Stage = DealStage.Lost;
         ClosedOn = today;
+        Version++;
     }
 
     public static decimal Probability(DealStage stage) => stage switch

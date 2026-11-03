@@ -666,6 +666,11 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("title");
 
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
                     b.HasKey("Id")
                         .HasName("pk_deals");
 
@@ -682,6 +687,65 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_deals_company_id_stage_expected_close_date");
 
                     b.ToTable("deals", (string)null);
+                });
+
+            modelBuilder.Entity("OutsourceCrm.Api.Features.Recruitment.HeadcountRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("client_id");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("DealId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deal_id");
+
+                    b.Property<int>("Positions")
+                        .HasColumnType("integer")
+                        .HasColumnName("positions");
+
+                    b.Property<Guid?>("RateLineId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rate_line_id");
+
+                    b.Property<string>("RoleTitle")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("role_title");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_headcount_requests");
+
+                    b.HasIndex("ClientId")
+                        .HasDatabaseName("ix_headcount_requests_client_id");
+
+                    b.HasIndex("DealId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_headcount_requests_deal_id");
+
+                    b.HasIndex("RateLineId")
+                        .HasDatabaseName("ix_headcount_requests_rate_line_id");
+
+                    b.ToTable("headcount_requests", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
@@ -874,6 +938,28 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_deals_users_owner_id");
+                });
+
+            modelBuilder.Entity("OutsourceCrm.Api.Features.Recruitment.HeadcountRequest", b =>
+                {
+                    b.HasOne("OutsourceCrm.Api.Features.Clients.Client", null)
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_headcount_requests_clients_client_id");
+
+                    b.HasOne("OutsourceCrm.Api.Features.Pipeline.Deal", null)
+                        .WithMany()
+                        .HasForeignKey("DealId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_headcount_requests_deals_deal_id");
+
+                    b.HasOne("OutsourceCrm.Api.Features.Contracts.RateLine", null)
+                        .WithMany()
+                        .HasForeignKey("RateLineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_headcount_requests_rate_line_rate_line_id");
                 });
 
             modelBuilder.Entity("OutsourceCrm.Api.Features.Contracts.Contract", b =>

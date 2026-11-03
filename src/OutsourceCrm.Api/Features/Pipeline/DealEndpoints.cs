@@ -20,6 +20,8 @@ internal static class DealEndpoints
         deals.MapPost("/", OpenDeal.Handle).RequirePermission(Permissions.PipelineManage);
         deals.MapPatch("/{id:guid}", ChangeDeal.Handle).RequirePermission(Permissions.PipelineManage);
         deals.MapPost("/{id:guid}/stage", MoveDealStage.Handle).RequirePermission(Permissions.PipelineManage);
+        deals.MapPost("/{id:guid}/win", WinDeal.Handle).RequirePermission(Permissions.PipelineManage);
+        deals.MapPost("/{id:guid}/lose", LoseDeal.Handle).RequirePermission(Permissions.PipelineManage);
     }
 
     public sealed record DealResponse(

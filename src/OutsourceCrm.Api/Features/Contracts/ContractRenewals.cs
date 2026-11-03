@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Persistence;
 
@@ -9,7 +8,7 @@ namespace OutsourceCrm.Api.Features.Contracts;
 /// Renews auto-renew contracts that have passed their end date, in every company. Each company's
 /// "today" is taken in its own time zone, so a contract renews the day after it ends there.
 /// </summary>
-internal sealed partial class ContractRenewals(CrmDbContext db, TimeProvider clock, ILogger<ContractRenewals> logger)
+internal sealed partial class ContractRenewals(CrmDbContext db, TimeProvider clock, ILogger<ContractRenewals> logger) : IHourlyJob
 {
     public async Task RunAsync(CancellationToken ct)
     {
@@ -56,36 +55,4 @@ internal sealed partial class ContractRenewals(CrmDbContext db, TimeProvider clo
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Renewing contracts failed for company {CompanyId}")]
     private partial void LogFailed(Guid companyId, Exception error);
-}
-
-/// <summary>Runs <see cref="ContractRenewals"/> at start-up and then every hour; a run that finds nothing due does nothing.</summary>
-internal sealed partial class ContractRenewalService(
-    IServiceScopeFactory scopes, TimeProvider clock, IOptions<JobOptions> options, ILogger<ContractRenewalService> logger) : BackgroundService
-{
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-    {
-        if (!options.Value.Enabled)
-        {
-            return;
-        }
-
-        using var timer = new PeriodicTimer(TimeSpan.FromHours(1), clock);
-        do
-        {
-            try
-            {
-                await using var scope = scopes.CreateAsyncScope();
-                await scope.ServiceProvider.GetRequiredService<ContractRenewals>().RunAsync(stoppingToken);
-            }
-            catch (Exception error) when (error is not OperationCanceledException)
-            {
-                // The next run tries again; one failure must not stop renewals for good.
-                LogFailed(error);
-            }
-        }
-        while (await timer.WaitForNextTickAsync(stoppingToken));
-    }
-
-    [LoggerMessage(Level = LogLevel.Error, Message = "Contract renewal run failed")]
-    private partial void LogFailed(Exception error);
 }

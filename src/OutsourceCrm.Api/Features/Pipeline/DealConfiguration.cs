@@ -11,6 +11,7 @@ internal sealed class DealConfiguration : IEntityTypeConfiguration<Deal>
     public void Configure(EntityTypeBuilder<Deal> builder)
     {
         builder.Property(d => d.Title).HasMaxLength(200);
+        builder.Property(d => d.Version).IsConcurrencyToken();
         builder.Property(d => d.RoleTitle).HasMaxLength(100);
         builder.Property(d => d.Kind).HasConversion<string>().HasMaxLength(16);
         builder.Property(d => d.Stage).HasConversion<string>().HasMaxLength(16);
