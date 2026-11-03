@@ -46,7 +46,7 @@ internal static class WinDeal
         HeadcountRequest? request = null;
         if (deal.Kind is DealKind.NewClient or DealKind.Expansion)
         {
-            request = HeadcountRequest.ForWonDeal(deal, await CurrentRateAsync(db, deal, today, ct), clock.GetUtcNow());
+            request = HeadcountRequest.ForWonDeal(deal, await RateCard.CurrentRateAsync(db, deal.ClientId, deal.RoleTitle, today, ct), clock.GetUtcNow());
             db.HeadcountRequests.Add(request);
         }
 
@@ -75,19 +75,5 @@ internal static class WinDeal
         }
 
         client.ChangeStatus(ClientStatus.Active);
-    }
-
-    /// <summary>
-    /// The client's rate for the deal's role today, from any active contract; role names match ignoring case. When
-    /// more than one fits, the newest contract's most recent rate wins, so the choice is the same every time.
-    /// </summary>
-    private static async Task<RateLine?> CurrentRateAsync(CrmDbContext db, Deal deal, DateOnly today, CancellationToken ct)
-    {
-        var contracts = await db.Contracts.Include(c => c.RateLines).Where(c => c.ClientId == deal.ClientId).ToListAsync(ct);
-        return contracts
-            .Where(c => c.StatusOn(today) == ContractStatus.Active)
-            .OrderByDescending(c => c.StartDate)
-            .SelectMany(c => c.RateLines.OrderByDescending(l => l.EffectiveFrom))
-            .FirstOrDefault(l => string.Equals(l.RoleTitle, deal.RoleTitle.Trim(), StringComparison.OrdinalIgnoreCase) && l.IsEffectiveOn(today));
     }
 }

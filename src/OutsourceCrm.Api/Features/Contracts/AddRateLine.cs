@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
+using OutsourceCrm.Api.Features.Recruitment;
 using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Persistence;
 
@@ -27,8 +28,10 @@ internal static class AddRateLine
             return TypedResults.NotFound();
         }
 
-        contract.EnsureRateCardOpenOn(await calendar.TodayAsync(ct));
+        var today = await calendar.TodayAsync(ct);
+        contract.EnsureRateCardOpenOn(today);
         var line = contract.AddRateLine(request.RoleTitle, request.BillingModel, request.Rate, request.EffectiveFrom, request.EffectiveTo);
+        await AwaitingRequests.OpenCoveredAsync(db, contract, today, ct);
         await db.SaveChangesAsync(ct);
         return TypedResults.Created($"/api/contracts/{id}", new Response(line.Id));
     }

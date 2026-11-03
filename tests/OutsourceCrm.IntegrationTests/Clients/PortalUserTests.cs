@@ -123,24 +123,10 @@ public sealed class PortalUserTests(ApiFactory api)
         return (sales, await sales.CreateClientAsync(name, manager.Id));
     }
 
-    private async Task<ApiSession> InvitePortalUserAsync(ApiSession inviter, Guid client, string role)
-    {
-        var email = NewEmail();
-        var invited = await (await inviter.PostAsync($"/api/clients/{client}/portal-users", new
-        {
-            email, displayName = $"{role} Person", roleIds = new[] { await PortalRoleAsync(inviter, role) },
-        })).ShouldBeJsonAsync(HttpStatusCode.Created);
-        return await AcceptAndSignInAsync(invited, email);
-    }
+    private Task<ApiSession> InvitePortalUserAsync(ApiSession inviter, Guid client, string role) =>
+        api.SignInPortalUserAsync(inviter, client, role);
 
-    private async Task<ApiSession> AcceptAndSignInAsync(JsonElement invited, string email)
-    {
-        var token = invited.GetProperty("invitationLink").GetString()!.Split("/accept-invitation/")[1];
-        using var anonymous = await ApiSession.StartAsync(api);
-        (await anonymous.PostAsync($"/api/invitations/{token}/accept", new { password = "A-long-enough-pw" })).StatusCode
-            .ShouldBe(HttpStatusCode.NoContent);
-        return await ApiSession.SignInAsync(api, email, "A-long-enough-pw");
-    }
+    private Task<ApiSession> AcceptAndSignInAsync(JsonElement invited, string email) => api.AcceptInvitationAndSignInAsync(invited, email);
 
     /// <summary>People who manage clients pick portal roles from this list; it needs only clients.manage.</summary>
     private static async Task<Guid> PortalRoleAsync(ApiSession session, string name)

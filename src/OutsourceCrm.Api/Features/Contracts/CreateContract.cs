@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
+using OutsourceCrm.Api.Features.Recruitment;
 using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Persistence;
 
@@ -21,7 +22,7 @@ internal static class CreateContract
 
     public sealed record Response(Guid Id);
 
-    public static async Task<Created<Response>> Handle(Request request, CrmDbContext db, CancellationToken ct)
+    public static async Task<Created<Response>> Handle(Request request, CrmDbContext db, CompanyCalendar calendar, CancellationToken ct)
     {
         // The Client filter applies here, so a client outside the caller's data scope reads as unknown.
         if (!await db.Clients.AnyAsync(c => c.Id == request.ClientId, ct))
@@ -45,6 +46,7 @@ internal static class CreateContract
         }
 
         db.Contracts.Add(contract);
+        await AwaitingRequests.OpenCoveredAsync(db, contract, await calendar.TodayAsync(ct), ct);
         await db.SaveChangesAsync(ct);
         return TypedResults.Created($"/api/contracts/{contract.Id}", new Response(contract.Id));
     }
