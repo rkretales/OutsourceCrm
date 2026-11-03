@@ -38,8 +38,9 @@ function timesheetsApi(me = signedInAs({ permissions: ['timesheets.view', 'times
   server.use(
     http.get('/api/me', () => HttpResponse.json(me)),
     http.get('/api/timesheets', () => HttpResponse.json({ items: timesheets, page: 1, pageSize: 25, total: 3 })),
-    http.get('/api/deployments', () =>
-      HttpResponse.json({
+    http.get('/api/deployments', ({ request }) => {
+      const model = new URL(request.url).searchParams.get('billingModel')
+      return HttpResponse.json({
         items: [
           {
             id: 'd1',
@@ -67,12 +68,12 @@ function timesheetsApi(me = signedInAs({ permissions: ['timesheets.view', 'times
             status: 'Active',
             endReason: null,
           },
-        ],
+        ].filter((d) => !model || d.billingModel === model),
         page: 1,
         pageSize: 100,
         total: 2,
-      }),
-    ),
+      })
+    }),
     http.post('/api/timesheets', ({ request }) => record(request, HttpResponse.json({ id: 't9' }, { status: 201 }))),
     http.post('/api/timesheets/:id/submit', ({ request }) => record(request, new HttpResponse(null, { status: 204 }))),
     http.get('/api/portal/timesheets', () =>

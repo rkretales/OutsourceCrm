@@ -22,6 +22,8 @@ export function PortalTimesheetsPage() {
   const { data, isPending } = useQuery(portalTimesheetsQuery(page))
   const decide = useDecideTimesheet()
   const [rejecting, setRejecting] = useState<Timesheet | null>(null)
+  // The row being decided, so neither of its buttons can be pressed again until the answer is back.
+  const busyId = decide.isPending ? decide.variables?.id : rejecting?.id
 
   const columns: Column<Timesheet>[] = [
     { header: 'Week', cell: (t) => <span className="font-medium">{formatDate(t.weekStart)}</span> },
@@ -50,12 +52,17 @@ export function PortalTimesheetsPage() {
               size="sm"
               variant="primary"
               aria-label={`Approve ${t.staffName}, week of ${formatDate(t.weekStart)}`}
-              isDisabled={decide.isPending}
+              isDisabled={busyId === t.id}
               onPress={() => decide.mutate({ id: t.id, decision: 'approve' })}
             >
               Approve
             </Button>
-            <Button size="sm" aria-label={`Reject ${t.staffName}, week of ${formatDate(t.weekStart)}`} onPress={() => setRejecting(t)}>
+            <Button
+              size="sm"
+              aria-label={`Reject ${t.staffName}, week of ${formatDate(t.weekStart)}`}
+              isDisabled={busyId === t.id}
+              onPress={() => setRejecting(t)}
+            >
               Reject
             </Button>
           </span>
@@ -67,7 +74,7 @@ export function PortalTimesheetsPage() {
     <>
       <PageHeader
         title="Timesheets"
-        description="Hours your team has logged. Weeks you have not answered are approved automatically after a few days."
+        description="Hours your team has logged. A week you have not answered within a few days is deemed approved."
       />
       {decide.error && <Alert>{decide.error.message}</Alert>}
       <DataTable

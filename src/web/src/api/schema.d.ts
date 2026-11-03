@@ -2626,6 +2626,8 @@ export interface paths {
                     pageSize?: number;
                     status?: components["schemas"]["DeploymentStatus"];
                     current?: boolean;
+                    workingSince?: string;
+                    billingModel?: components["schemas"]["BillingModel"];
                     clientId?: string;
                     staffMemberId?: string;
                 };

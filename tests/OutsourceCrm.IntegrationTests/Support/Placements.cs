@@ -1,10 +1,12 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using OutsourceCrm.Api.Features.Access;
 using OutsourceCrm.Api.Features.Staff;
 using OutsourceCrm.Api.Features.Timesheets;
+using OutsourceCrm.Api.Infrastructure.Persistence;
 
 namespace OutsourceCrm.IntegrationTests.Support;
 
@@ -70,5 +72,18 @@ public sealed class Placements(WebApplicationFactory<Program> api, Company compa
     {
         await using var scope = api.Services.CreateAsyncScope();
         await ActivatorUtilities.CreateInstance<DeemedApprovals>(scope.ServiceProvider, new FakeTimeProvider(moment)).RunAsync(CancellationToken.None);
+    }
+
+    /// <summary>
+    /// Moves a deployment's start into the past and makes it Active, as if it had been running since
+    /// <paramref name="start"/>. Hires can only start today or later, so this is the one way to arrange past work.
+    /// </summary>
+    public async Task BackdateAsync(Guid deployment, DateOnly start)
+    {
+        await using var scope = api.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<CrmDbContext>();
+        await db.Deployments.IgnoreQueryFilters()
+            .Where(d => d.Id == deployment)
+            .ExecuteUpdateAsync(set => set.SetProperty(d => d.StartDate, start).SetProperty(d => d.Status, DeploymentStatus.Active));
     }
 }

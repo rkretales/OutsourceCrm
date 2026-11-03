@@ -2308,6 +2308,21 @@
             }
           },
           {
+            "name": "workingSince",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "billingModel",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/BillingModel"
+            }
+          },
+          {
             "name": "clientId",
             "in": "query",
             "schema": {

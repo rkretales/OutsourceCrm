@@ -17,16 +17,32 @@ internal sealed partial class DeemedApprovals(CrmDbContext db, TimeProvider cloc
         var days = await db.Companies.Where(c => c.Id == companyId).Select(c => c.DeemedApprovalDays).SingleAsync(ct);
         var now = clock.GetUtcNow();
         var cutoff = now.AddDays(-days);
-        var due = await db.Timesheets.Where(t => t.Status == TimesheetStatus.Submitted && t.SubmittedAt <= cutoff).ToListAsync(ct);
-        foreach (var timesheet in due)
+        var candidates = await db.Timesheets.Where(t => t.Status == TimesheetStatus.Submitted && t.SubmittedAt <= cutoff).Select(t => t.Id).ToListAsync(ct);
+        var approved = 0;
+        foreach (var id in candidates)
         {
-            timesheet.DeemApproveIfDue(now, days);
+            // One at a time: a client deciding a week at the same moment fails only that week, which they have decided anyway.
+            try
+            {
+                var timesheet = await db.Timesheets.SingleAsync(t => t.Id == id, ct);
+                if (timesheet.DeemApproveIfDue(now, days))
+                {
+                    await db.SaveChangesAsync(ct);
+                    approved++;
+                }
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+            }
+            finally
+            {
+                db.ChangeTracker.Clear();
+            }
         }
 
-        await db.SaveChangesAsync(ct);
-        if (due.Count > 0)
+        if (approved > 0)
         {
-            LogApproved(due.Count, companyId);
+            LogApproved(approved, companyId);
         }
     }
 

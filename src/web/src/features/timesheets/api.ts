@@ -16,14 +16,20 @@ export const timesheetsQuery = (page: number) =>
     placeholderData: keepPreviousData,
   })
 
-/** Current deployments billed by the hour: the ones that need timesheets. */
-export const hourlyDeploymentsQuery = queryOptions({
-  queryKey: ['deployments', 'hourly'],
-  queryFn: async () =>
-    ((await api.GET('/api/deployments', { params: { query: { current: true, pageSize: 100 } } })).data?.items ?? []).filter(
-      (d) => d.billingModel === 'Hourly',
-    ),
-})
+/** Deployments billed by the hour that may still have hours to log: current ones, and any that ended in the last month. */
+export const hourlyDeploymentsQuery = (since: string) =>
+  queryOptions({
+    queryKey: ['deployments', 'hourly', since],
+    queryFn: async () =>
+      (await api.GET('/api/deployments', { params: { query: { billingModel: 'Hourly', workingSince: since, pageSize: 100 } } })).data
+        ?.items ?? [],
+  })
+
+/** The day a month ago, as yyyy-mm-dd: how far back the timesheet picker looks for ended deployments. */
+export const aMonthAgo = () => new Date(Date.now() - 31 * 86_400_000).toISOString().slice(0, 10)
+
+/** Hours as typed: "7.5", ".5", "7." and "7,5" all mean what they look like. */
+export const parseHours = (value: string) => Number(value.trim().replace(',', '.') || '0')
 
 export const portalTimesheetsQuery = (page: number) =>
   queryOptions({

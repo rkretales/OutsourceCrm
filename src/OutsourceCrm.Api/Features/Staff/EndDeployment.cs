@@ -30,6 +30,14 @@ internal static class EndDeployment
         var today = await calendar.TodayAsync(ct);
         // The calendar job runs hourly; act on the deployment as it stands today.
         deployment.CatchUp(today);
+        var sent = await db.Timesheets
+            .Where(t => t.DeploymentId == id && t.Status != Timesheets.TimesheetStatus.Draft && t.WeekStart > request.EndDate.AddDays(-7))
+            .ToListAsync(ct);
+        if (sent.Any(t => t.HasHoursAfter(request.EndDate)))
+        {
+            throw new FieldValidationException("endDate", ["Hours sent to the client fall after this day. Choose a later last day."]);
+        }
+
         deployment.End(request.EndDate, request.Reason!.Value, today);
 
         HeadcountRequest? replacement = null;

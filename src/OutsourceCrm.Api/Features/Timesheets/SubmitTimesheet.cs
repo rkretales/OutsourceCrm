@@ -15,7 +15,8 @@ internal static class SubmitTimesheet
             return TypedResults.NotFound();
         }
 
-        timesheet.Submit(clock.GetUtcNow());
+        var deployment = await db.Deployments.SingleAsync(d => d.Id == timesheet.DeploymentId, ct);
+        timesheet.Submit(clock.GetUtcNow(), deployment);
         await db.SaveChangesAsync(ct);
         return TypedResults.NoContent();
     }

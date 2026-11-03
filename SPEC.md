@@ -122,6 +122,7 @@ Portal permissions: `portal.team.view`, `portal.timesheets.approve`, `portal.inv
 - One timesheet covers one deployment for one Monday–Sunday week, with hours per day. Timesheets are required only for deployments on hourly rate lines.
 - Hours must be between 0 and 24 for each day, and zero on any day outside the deployment's dates. More than 50 hours in a week shows a warning but is accepted.
 - Statuses: `Draft → Submitted → Approved | Rejected`, and `Rejected → Draft` for editing. Only Drafts are editable. Rejection needs a comment.
+- A timesheet is for a week that has started, and has no hours on days still to come. An empty week is not sent. Sending and approving check the hours against the deployment as it stands then (not cancelled, within its dates); a deployment cannot be cancelled once hours were sent, nor ended before them.
 - **Deemed approval:** a timesheet still Submitted after the company's `DeemedApprovalDays` (default 7) is approved by the system and recorded as deemed approved.
 
 ### Invoicing

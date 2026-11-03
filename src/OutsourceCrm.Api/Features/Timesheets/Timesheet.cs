@@ -1,3 +1,5 @@
+using System.Linq.Expressions;
+using OutsourceCrm.Api.Features.Staff;
 using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Persistence;
 
@@ -9,12 +11,6 @@ public enum TimesheetStatus
     Submitted,
     Approved,
     Rejected,
-}
-
-/// <summary>The days a deployment covers; hours outside them must be zero.</summary>
-public sealed record WorkPeriod(DateOnly Start, DateOnly? End)
-{
-    public bool Covers(DateOnly day) => day >= Start && (End is not { } end || day <= end);
 }
 
 /// <summary>One staff member's daily hours for one Monday-to-Sunday week on one deployment, sent to the client for approval.</summary>
@@ -45,16 +41,24 @@ public sealed class Timesheet : ICompanyOwned, IClientOwned
 
     public decimal TotalHours => Hours.Sum();
 
+    /// <summary>What the client sees: anything sent to them. Drafts are the company's own business.</summary>
+    public static readonly Expression<Func<Timesheet, bool>> VisibleToClient = t => t.Status != TimesheetStatus.Draft;
+
     /// <summary>More than 50 hours: accepted, but shown with a warning.</summary>
     public bool IsLongWeek => TotalHours > LongWeekHours;
 
     private Timesheet() { }
 
-    public static Timesheet Start(Guid deploymentId, Guid clientId, DateOnly weekStart, WorkPeriod period)
+    public static Timesheet Start(Guid deploymentId, Guid clientId, DateOnly weekStart, WorkPeriod period, DateOnly today)
     {
         if (weekStart.DayOfWeek != DayOfWeek.Monday)
         {
             throw new FieldValidationException("weekStart", ["A timesheet week starts on a Monday."]);
+        }
+
+        if (weekStart > today)
+        {
+            throw new FieldValidationException("weekStart", ["This week has not started yet."]);
         }
 
         if (!Enumerable.Range(0, 7).Any(day => period.Covers(weekStart.AddDays(day))))
@@ -65,7 +69,8 @@ public sealed class Timesheet : ICompanyOwned, IClientOwned
         return new Timesheet { Id = Guid.CreateVersion7(), DeploymentId = deploymentId, ClientId = clientId, WeekStart = weekStart };
     }
 
-    public void SetHours(IReadOnlyList<decimal> hours, WorkPeriod period)
+    /// <summary>Replaces the week's hours. Days the deployment does not cover, and days still to come, have none.</summary>
+    public void SetHours(IReadOnlyList<decimal> hours, WorkPeriod period, DateOnly today)
     {
         EnsureDraft();
         if (hours.Count != 7)
@@ -84,23 +89,58 @@ public sealed class Timesheet : ICompanyOwned, IClientOwned
             {
                 throw new FieldValidationException($"hours[{day}]", ["The deployment does not cover this day, so it has no hours."]);
             }
+
+            if (hours[day] > 0 && WeekStart.AddDays(day) > today)
+            {
+                throw new FieldValidationException($"hours[{day}]", ["This day has not happened yet."]);
+            }
         }
 
         Hours = [.. hours];
         Version++;
     }
 
-    public void Submit(DateTimeOffset now)
+    /// <summary>Sends the week to the client. The deployment may have changed since the hours were entered, so they are checked again.</summary>
+    public void Submit(DateTimeOffset now, Deployment deployment)
     {
         EnsureDraft();
+        if (TotalHours == 0)
+        {
+            throw new DomainException("This week has no hours to send.");
+        }
+
+        EnsureStillFits(deployment);
         Status = TimesheetStatus.Submitted;
         SubmittedAt = now;
+        DecidedAt = null;
         Version++;
     }
+
+    /// <summary>The hours must still lie within a deployment that was not cancelled; it may have been cut short since.</summary>
+    public void EnsureStillFits(Deployment deployment)
+    {
+        if (deployment.Status == DeploymentStatus.Cancelled)
+        {
+            throw new DomainException("The deployment was cancelled, so this week cannot be billed.");
+        }
+
+        for (var day = 0; day < 7; day++)
+        {
+            if (Hours[day] > 0 && !deployment.Period.Covers(WeekStart.AddDays(day)))
+            {
+                throw new DomainException(string.Create(
+                    System.Globalization.CultureInfo.InvariantCulture, $"The deployment no longer covers {WeekStart.AddDays(day):d MMM}. Correct the hours first."));
+            }
+        }
+    }
+
+    /// <summary>Whether any hours are logged after <paramref name="day"/>, which a deployment ending then would leave unbilled.</summary>
+    public bool HasHoursAfter(DateOnly day) => Enumerable.Range(0, 7).Any(d => Hours[d] > 0 && WeekStart.AddDays(d) > day);
 
     public void Approve(DateTimeOffset now)
     {
         EnsureSubmitted();
+        // DecidedAt and the comment of an earlier rejection are replaced by this decision.
         Status = TimesheetStatus.Approved;
         DecidedAt = now;
         Version++;

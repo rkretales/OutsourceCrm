@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
+using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Persistence;
 
 namespace OutsourceCrm.Api.Features.Timesheets;
@@ -10,7 +11,7 @@ internal static class ChangeTimesheet
 {
     public sealed record Request([property: Required] IReadOnlyList<decimal> Hours);
 
-    public static async Task<Results<NoContent, NotFound>> Handle(Guid id, Request request, CrmDbContext db, CancellationToken ct)
+    public static async Task<Results<NoContent, NotFound>> Handle(Guid id, Request request, CrmDbContext db, CompanyCalendar calendar, CancellationToken ct)
     {
         var timesheet = await db.Timesheets.SingleOrDefaultAsync(t => t.Id == id, ct);
         if (timesheet is null)
@@ -24,7 +25,7 @@ internal static class ChangeTimesheet
             timesheet.Reopen();
         }
 
-        timesheet.SetHours(request.Hours, new WorkPeriod(deployment.StartDate, deployment.EndDate));
+        timesheet.SetHours(request.Hours, deployment.Period, await calendar.TodayAsync(ct));
         await db.SaveChangesAsync(ct);
         return TypedResults.NoContent();
     }

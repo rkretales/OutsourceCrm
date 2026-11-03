@@ -20,8 +20,8 @@ export function HoursCell({ timesheet }: { timesheet: Timesheet }) {
     <span className="tabular-nums">
       {timesheet.totalHours}
       {timesheet.isLongWeek && (
-        <span className="ml-1.5 text-xs text-warn" title="More than 50 hours this week">
-          long week
+        <span className="ml-1.5">
+          <Badge tone="warn">Over 50 hours</Badge>
         </span>
       )}
     </span>

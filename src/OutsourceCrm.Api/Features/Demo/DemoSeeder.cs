@@ -250,7 +250,7 @@ public sealed partial class DemoSeeder(
         var week = 0;
         foreach (var deployment in hourly)
         {
-            var period = new WorkPeriod(deployment.StartDate, deployment.EndDate);
+            var period = deployment.Period;
             for (var monday = thisMonday.AddDays(-7 * 8); monday <= thisMonday; monday = monday.AddDays(7), week++)
             {
                 if (!Enumerable.Range(0, 7).Any(d => period.Covers(monday.AddDays(d))))
@@ -258,25 +258,35 @@ public sealed partial class DemoSeeder(
                     continue;
                 }
 
-                var timesheet = Timesheet.Start(deployment.Id, deployment.ClientId, monday, period);
+                var timesheet = Timesheet.Start(deployment.Id, deployment.ClientId, monday, period, today);
                 var weekday = week % 3 == 0 ? 7.5m : 8m;
                 timesheet.SetHours(
                     [.. Enumerable.Range(0, 7).Select(d => d < 5 && period.Covers(monday.AddDays(d)) && monday.AddDays(d) <= today ? weekday : 0m)],
-                    period);
+                    period, today);
                 db.Timesheets.Add(timesheet);
                 if (monday == thisMonday)
                 {
                     continue;
                 }
 
-                var submitted = new DateTimeOffset(monday.AddDays(7).ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero);
-                timesheet.Submit(submitted);
+                // Sent first thing on the Monday after; never later than now, whatever the company's time zone.
+                var submitted = Earlier(new DateTimeOffset(monday.AddDays(7).ToDateTime(new TimeOnly(1, 0)), TimeSpan.Zero), clock.GetUtcNow());
+                timesheet.Submit(submitted, deployment);
                 if (monday == thisMonday.AddDays(-7))
                 {
                     continue;
                 }
 
-                if (week % 3 == 0)
+                if (monday == thisMonday.AddDays(-28))
+                {
+                    // The client spotted a public holiday; the week was corrected and sent again.
+                    timesheet.Reject("Thursday was a public holiday", submitted.AddHours(5));
+                    timesheet.Reopen();
+                    timesheet.SetHours([.. timesheet.Hours.Select((h, d) => d == 3 ? 0m : h)], period, today);
+                    timesheet.Submit(submitted.AddDays(1), deployment);
+                    timesheet.Approve(submitted.AddDays(2));
+                }
+                else if (week % 3 == 0)
                 {
                     timesheet.DeemApproveIfDue(submitted.AddDays(7), deemedApprovalDays: 7);
                 }
@@ -290,6 +300,8 @@ public sealed partial class DemoSeeder(
         await db.SaveChangesAsync(ct);
         LogSeededTimesheets(logger, company.Name);
     }
+
+    private static DateTimeOffset Earlier(DateTimeOffset a, DateTimeOffset b) => a < b ? a : b;
 
     private StaffMember PlaceDemoStaff(string name, DemoCompany company, DateOnly hiredOn, decimal billedRate)
     {

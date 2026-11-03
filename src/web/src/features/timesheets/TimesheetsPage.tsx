@@ -2,8 +2,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Form } from 'react-aria-components'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
+import { ApiError } from '@/api/client'
 import { FormSelect, FormTextField } from '@/components/form/fields'
 import { applyServerErrors } from '@/components/form/serverErrors'
 import { Alert } from '@/components/ui/Alert'
@@ -15,8 +16,10 @@ import { Pagination } from '@/components/ui/Pagination'
 import { useCan } from '@/features/auth/permissions'
 import { formatDate, isoDatePattern } from '@/lib/format'
 import {
+  aMonthAgo,
   dayNames,
   hourlyDeploymentsQuery,
+  parseHours,
   timesheetsQuery,
   useChangeTimesheet,
   useCreateTimesheet,
@@ -76,7 +79,7 @@ export function TimesheetsPage() {
     <>
       <PageHeader
         title="Timesheets"
-        description="Weekly hours for staff billed by the hour. A week the client leaves unanswered is approved after the company's deadline."
+        description="Weekly hours for staff billed by the hour. A week the client leaves unanswered is deemed approved after the company's set number of days."
         actions={
           canManage && (
             <Button variant="primary" onPress={() => setEditing('new')}>
@@ -102,8 +105,8 @@ export function TimesheetsPage() {
 
 const hoursField = z
   .string()
-  .regex(/^\d{1,2}(\.\d{1,2})?$/, 'Hours, such as 7.5.')
-  .refine((v) => Number(v) <= 24, 'At most 24.')
+  .regex(/^\s*(\d{0,2}([.,]\d{0,2})?)\s*$/, 'Hours, such as 7.5.')
+  .refine((v) => parseHours(v) <= 24, 'At most 24.')
 
 const schema = z.object({
   deploymentId: z.string().min(1, 'Choose whose week this is.'),
@@ -116,7 +119,7 @@ const schema = z.object({
 
 /** Enters a new week of hours, or edits a draft or rejected one. Saving keeps it as a draft; submitting is a separate step. */
 function TimesheetDialog({ timesheet, onClose }: { timesheet?: Timesheet; onClose: () => void }) {
-  const { data: deployments = [] } = useQuery({ ...hourlyDeploymentsQuery, enabled: !timesheet })
+  const { data: deployments = [] } = useQuery({ ...hourlyDeploymentsQuery(aMonthAgo()), enabled: !timesheet })
   const create = useCreateTimesheet()
   const change = useChangeTimesheet()
   const [failure, setFailure] = useState<string | null>(null)
@@ -129,18 +132,19 @@ function TimesheetDialog({ timesheet, onClose }: { timesheet?: Timesheet; onClos
     },
   })
 
+  const typed = useWatch({ control, name: 'hours' })
+  const total = typed.reduce((sum, value) => sum + (Number.isFinite(parseHours(value)) ? parseHours(value) : 0), 0)
+
   const submit = handleSubmit(async ({ deploymentId, weekStart, hours }) => {
     setFailure(null)
-    const numbers = hours.map(Number)
+    const numbers = hours.map(parseHours)
     try {
       if (timesheet) await change.mutateAsync({ id: timesheet.id, hours: numbers })
       else await create.mutateAsync({ deploymentId, weekStart, hours: numbers })
       onClose()
     } catch (error) {
       const fields = ['deploymentId', 'weekStart', ...dayNames.map((_, i) => `hours.${i}` as const)] as const
-      // The API names a day's field hours[2]; the form names it hours.2.
-      const normalised = renameDayErrors(error)
-      setFailure(applyServerErrors(normalised, [...fields], setError) || null)
+      setFailure(applyServerErrors(withFormDayNames(error), [...fields], setError) || null)
     }
   })
 
@@ -178,6 +182,10 @@ function TimesheetDialog({ timesheet, onClose }: { timesheet?: Timesheet; onClos
               <FormTextField key={day} control={control} name={`hours.${i}`} label={day} inputMode="decimal" />
             ))}
           </div>
+          <p className="mt-2 text-sm" aria-live="polite">
+            {total} hours this week
+            {total > 50 && <span className="ml-2 font-medium text-warn">More than 50 hours: check before sending.</span>}
+          </p>
         </fieldset>
         <div className="flex justify-end gap-2">
           <Button onPress={onClose}>Cancel</Button>
@@ -190,14 +198,11 @@ function TimesheetDialog({ timesheet, onClose }: { timesheet?: Timesheet; onClos
   )
 }
 
-/** Maps the API's hours[2] keys to the form's hours.2 so the message lands on the right day. */
-function renameDayErrors(error: unknown) {
-  if (!(error instanceof Object) || !('problem' in error)) return error
-  const problem = (error as { problem: { errors?: Record<string, string[]> } }).problem
-  if (problem.errors) {
-    problem.errors = Object.fromEntries(
-      Object.entries(problem.errors).map(([key, value]) => [key.replace(/^hours\[(\d)\]$/i, 'hours.$1'), value]),
-    )
-  }
-  return error
+/** The API names a day's field hours[2]; the form names it hours.2. Returns a copy with the form's names. */
+function withFormDayNames(error: unknown) {
+  if (!(error instanceof ApiError) || !error.problem.errors) return error
+  const errors = Object.fromEntries(
+    Object.entries(error.problem.errors).map(([key, value]) => [key.replace(/^hours\[(\d)\]$/i, 'hours.$1'), value]),
+  )
+  return new ApiError({ ...error.problem, errors })
 }

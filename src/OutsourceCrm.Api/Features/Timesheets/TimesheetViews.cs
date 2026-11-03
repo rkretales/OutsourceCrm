@@ -5,7 +5,7 @@ using OutsourceCrm.Api.Infrastructure.Persistence;
 
 namespace OutsourceCrm.Api.Features.Timesheets;
 
-/// <summary>A timesheet with the names people read. The same shape serves recruitment staff and the client portal: it holds no cost.</summary>
+/// <summary>A timesheet with the names people read. The same shape serves internal users and the client portal: it holds no cost.</summary>
 public sealed record TimesheetResponse(
     Guid Id, Guid DeploymentId, string StaffName, Guid ClientId, string ClientName, string RoleTitle, DateOnly WeekStart,
     IReadOnlyList<decimal> Hours, decimal TotalHours, bool IsLongWeek, TimesheetStatus Status, DateTimeOffset? SubmittedAt,

@@ -22,6 +22,12 @@ public enum EndReason
     Redeployed,
 }
 
+/// <summary>The days a deployment covers, both ends included; timesheet hours outside them must be zero.</summary>
+public sealed record WorkPeriod(DateOnly Start, DateOnly? End)
+{
+    public bool Covers(DateOnly day) => day >= Start && (End is not { } end || day <= end);
+}
+
 /// <summary>A staff member working for a client under a rate line, from a start date to an optional end date.</summary>
 public sealed class Deployment : ICompanyOwned, IClientOwned
 {
@@ -43,6 +49,8 @@ public sealed class Deployment : ICompanyOwned, IClientOwned
     public EndReason? EndReason { get; private set; }
 
     public int Version { get; private set; }
+
+    public WorkPeriod Period => new(StartDate, EndDate);
 
     /// <summary>Pending or Active: the staff member is committed to this client.</summary>
     public bool IsCurrent => Status is DeploymentStatus.Pending or DeploymentStatus.Active;

@@ -7,13 +7,10 @@ namespace OutsourceCrm.IntegrationTests.Timesheets;
 
 public sealed class TimesheetApiTests(ApiFactory api)
 {
-    private static readonly DateOnly NextMonday = NextMondayAfter(Placements.Today);
+    /// <summary>Last week's Monday: a whole week already past, whatever day the tests run (test companies use UTC).</summary>
+    private static readonly DateOnly LastMonday = Placements.Today.AddDays(-(((int)Placements.Today.DayOfWeek + 6) % 7) - 7);
 
-    private static DateOnly NextMondayAfter(DateOnly day)
-    {
-        var days = ((int)DayOfWeek.Monday - (int)day.DayOfWeek + 7) % 7;
-        return day.AddDays(days == 0 ? 7 : days);
-    }
+    private static readonly DateOnly NextMonday = LastMonday.AddDays(14);
 
     private static string Iso(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
@@ -51,7 +48,7 @@ public sealed class TimesheetApiTests(ApiFactory api)
         var (placements, deployment) = await HourlyPlacementAsync();
         await CreateAsync(placements.Admin, deployment, FullWeek);
 
-        var again = await placements.Admin.PostAsync("/api/timesheets", new { deploymentId = deployment, weekStart = Iso(NextMonday), hours = FullWeek });
+        var again = await placements.Admin.PostAsync("/api/timesheets", new { deploymentId = deployment, weekStart = Iso(LastMonday), hours = FullWeek });
 
         await again.ShouldBeProblemAsync(HttpStatusCode.Conflict);
     }
@@ -59,9 +56,9 @@ public sealed class TimesheetApiTests(ApiFactory api)
     [Fact]
     public async Task Hours_on_days_before_the_deployment_starts_are_refused()
     {
-        var (placements, deployment) = await HourlyPlacementAsync(start: NextMonday.AddDays(2));
+        var (placements, deployment) = await HourlyPlacementAsync(start: LastMonday.AddDays(2));
 
-        var response = await placements.Admin.PostAsync("/api/timesheets", new { deploymentId = deployment, weekStart = Iso(NextMonday), hours = FullWeek });
+        var response = await placements.Admin.PostAsync("/api/timesheets", new { deploymentId = deployment, weekStart = Iso(LastMonday), hours = FullWeek });
 
         (await response.ShouldBeProblemAsync(HttpStatusCode.BadRequest)).GetProperty("errors").TryGetProperty("hours[0]", out _).ShouldBeTrue();
     }
@@ -82,7 +79,7 @@ public sealed class TimesheetApiTests(ApiFactory api)
         var (placements, deployment) = await HourlyPlacementAsync();
         var submitted = await CreateAsync(placements.Admin, deployment, FullWeek);
         await placements.Admin.PostAsync($"/api/timesheets/{submitted}/submit", new { });
-        var (_, other) = await placements.PlaceAsync("Jonah Reyes", NextMonday);
+        var other = await PlaceSinceAsync(placements, "Jonah Reyes", LastMonday.AddDays(-28));
         var draft = await CreateAsync(placements.Admin, other, FullWeek);
 
         var seen = await (await placements.Portal.GetAsync("/api/portal/timesheets")).ShouldBeJsonAsync();
@@ -127,15 +124,45 @@ public sealed class TimesheetApiTests(ApiFactory api)
         (approved.GetProperty("status").GetString(), approved.GetProperty("deemedApproved").GetBoolean()).ShouldBe(("Approved", true));
     }
 
+    /// <summary>An hourly deployment that has been running since <paramref name="start"/> (a month ago unless given).</summary>
     private async Task<(Placements Placements, Guid Deployment)> HourlyPlacementAsync(DateOnly? start = null)
     {
         var placements = await Placements.StartHourlyAsync(api);
-        var (_, deployment) = await placements.PlaceAsync("Maya Lindqvist", start ?? NextMonday);
+        var deployment = await PlaceSinceAsync(placements, "Maya Lindqvist", start ?? LastMonday.AddDays(-28));
         return (placements, deployment);
     }
 
+    private static async Task<Guid> PlaceSinceAsync(Placements placements, string name, DateOnly start)
+    {
+        var (_, deployment) = await placements.PlaceAsync(name, Placements.Today);
+        await placements.BackdateAsync(deployment, start);
+        return deployment;
+    }
+
+    [Fact]
+    public async Task A_week_that_has_not_started_has_no_timesheet()
+    {
+        var (placements, deployment) = await HourlyPlacementAsync();
+
+        var response = await placements.Admin.PostAsync("/api/timesheets", new { deploymentId = deployment, weekStart = Iso(NextMonday), hours = FullWeek });
+
+        (await response.ShouldBeProblemAsync(HttpStatusCode.BadRequest)).GetProperty("errors").TryGetProperty("weekStart", out _).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task A_deployment_cannot_end_before_hours_already_sent_to_the_client()
+    {
+        var (placements, deployment) = await HourlyPlacementAsync();
+        var id = await CreateAsync(placements.Admin, deployment, FullWeek);
+        await placements.Admin.PostAsync($"/api/timesheets/{id}/submit", new { });
+
+        var response = await placements.Admin.PostAsync($"/api/deployments/{deployment}/end", new { endDate = Iso(LastMonday.AddDays(1)), reason = "Resigned" });
+
+        (await response.ShouldBeProblemAsync(HttpStatusCode.BadRequest)).GetProperty("errors").TryGetProperty("endDate", out _).ShouldBeTrue();
+    }
+
     private static async Task<Guid> CreateAsync(ApiSession session, Guid deployment, decimal[] hours) =>
-        (await (await session.PostAsync("/api/timesheets", new { deploymentId = deployment, weekStart = Iso(NextMonday), hours }))
+        (await (await session.PostAsync("/api/timesheets", new { deploymentId = deployment, weekStart = Iso(LastMonday), hours }))
             .ShouldBeJsonAsync(HttpStatusCode.Created)).GetProperty("id").GetGuid();
 
     private static async Task<JsonElement> GetAsync(ApiSession session, Guid id) =>

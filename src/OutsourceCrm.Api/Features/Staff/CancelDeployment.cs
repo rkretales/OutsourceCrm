@@ -24,6 +24,11 @@ internal static class CancelDeployment
         // The calendar job runs hourly; act on the deployment as it stands today.
         deployment.CatchUp(today);
         deployment.Cancel(today);
+        if (await db.Timesheets.AnyAsync(t => t.DeploymentId == id && t.Status != Timesheets.TimesheetStatus.Draft, ct))
+        {
+            throw new DomainException("Hours have been sent to the client for this deployment, so it started. End it instead.");
+        }
+
         if (deployment.ApplicationId is { } applicationId)
         {
             var application = await db.Applications.SingleAsync(a => a.Id == applicationId, ct);

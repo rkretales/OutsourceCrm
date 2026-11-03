@@ -15,7 +15,7 @@ internal static class CreateTimesheet
 
     public sealed record Response(Guid Id);
 
-    public static async Task<Created<Response>> Handle(Request request, CrmDbContext db, CancellationToken ct)
+    public static async Task<Created<Response>> Handle(Request request, CrmDbContext db, CompanyCalendar calendar, CancellationToken ct)
     {
         // The Client filter applies, so a deployment with a client outside the caller's data scope reads as unknown.
         var deployment = await db.Deployments.SingleOrDefaultAsync(d => d.Id == request.DeploymentId, ct)
@@ -36,9 +36,9 @@ internal static class CreateTimesheet
             throw new ConflictException("Timesheet already exists", "This deployment already has a timesheet for that week.");
         }
 
-        var period = new WorkPeriod(deployment.StartDate, deployment.EndDate);
-        var timesheet = Timesheet.Start(deployment.Id, deployment.ClientId, request.WeekStart, period);
-        timesheet.SetHours(request.Hours, period);
+        var today = await calendar.TodayAsync(ct);
+        var timesheet = Timesheet.Start(deployment.Id, deployment.ClientId, request.WeekStart, deployment.Period, today);
+        timesheet.SetHours(request.Hours, deployment.Period, today);
         db.Timesheets.Add(timesheet);
         await db.SaveChangesAsync(ct);
         return TypedResults.Created($"/api/timesheets/{timesheet.Id}", new Response(timesheet.Id));

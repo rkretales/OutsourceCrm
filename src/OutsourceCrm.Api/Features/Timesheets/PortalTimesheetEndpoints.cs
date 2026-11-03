@@ -27,25 +27,35 @@ internal static class PortalTimesheetEndpoints
     /// <summary>Waiting for a decision first, then the most recent weeks.</summary>
     private static Task<Paged<TimesheetResponse>> ListSent([AsParameters] PageRequest page, CrmDbContext db, CancellationToken ct) =>
         TimesheetViews.PageAsync(
-            db.Timesheets.Where(t => t.Status != TimesheetStatus.Draft)
+            db.Timesheets.Where(Timesheet.VisibleToClient)
                 .OrderBy(t => t.Status == TimesheetStatus.Submitted ? 0 : 1).ThenByDescending(t => t.WeekStart).ThenBy(t => t.Id),
             db, page, ct);
 
-    private static Task<Results<NoContent, NotFound>> Approve(Guid id, CrmDbContext db, TimeProvider clock, CancellationToken ct) =>
-        DecideAsync(id, db, t => t.Approve(clock.GetUtcNow()), ct);
-
-    private static Task<Results<NoContent, NotFound>> Reject(Guid id, RejectRequest request, CrmDbContext db, TimeProvider clock, CancellationToken ct) =>
-        DecideAsync(id, db, t => t.Reject(request.Comment, clock.GetUtcNow()), ct);
-
-    private static async Task<Results<NoContent, NotFound>> DecideAsync(Guid id, CrmDbContext db, Action<Timesheet> decide, CancellationToken ct)
+    /// <summary>Approval makes the hours billable, so they are checked against the deployment as it stands now.</summary>
+    private static async Task<Results<NoContent, NotFound>> Approve(Guid id, CrmDbContext db, TimeProvider clock, CancellationToken ct)
     {
-        var timesheet = await db.Timesheets.Where(t => t.Status != TimesheetStatus.Draft).SingleOrDefaultAsync(t => t.Id == id, ct);
+        var timesheet = await db.Timesheets.Where(Timesheet.VisibleToClient).SingleOrDefaultAsync(t => t.Id == id, ct);
         if (timesheet is null)
         {
             return TypedResults.NotFound();
         }
 
-        decide(timesheet);
+        timesheet.EnsureStillFits(await db.Deployments.SingleAsync(d => d.Id == timesheet.DeploymentId, ct));
+        timesheet.Approve(clock.GetUtcNow());
+        await db.SaveChangesAsync(ct);
+        return TypedResults.NoContent();
+    }
+
+    private static async Task<Results<NoContent, NotFound>> Reject(
+        Guid id, RejectRequest request, CrmDbContext db, TimeProvider clock, CancellationToken ct)
+    {
+        var timesheet = await db.Timesheets.Where(Timesheet.VisibleToClient).SingleOrDefaultAsync(t => t.Id == id, ct);
+        if (timesheet is null)
+        {
+            return TypedResults.NotFound();
+        }
+
+        timesheet.Reject(request.Comment, clock.GetUtcNow());
         await db.SaveChangesAsync(ct);
         return TypedResults.NoContent();
     }
