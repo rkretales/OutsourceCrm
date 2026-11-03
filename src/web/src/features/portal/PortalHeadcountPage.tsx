@@ -1,3 +1,4 @@
+import { CompanyDate } from '@/components/CompanyDate'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -14,14 +15,13 @@ import { Dialog } from '@/components/ui/Dialog'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Pagination } from '@/components/ui/Pagination'
 import { requestStatusLabel, requestStatusTone, type HeadcountRequest } from '@/features/recruitment/api'
-import { formatDate } from '@/lib/format'
 import { portalRequestsQuery, useAskForStaff } from './recruitmentApi'
 
 const columns: Column<HeadcountRequest>[] = [
   { header: 'Role', cell: (r) => <span className="font-medium">{r.roleTitle}</span> },
   { header: 'Filled', align: 'right', cell: (r) => `${r.hires} of ${r.positions}` },
   { header: 'Status', cell: (r) => <Badge tone={requestStatusTone[r.status]}>{requestStatusLabel[r.status]}</Badge> },
-  { header: 'Asked', cell: (r) => formatDate(r.createdAt.slice(0, 10)) },
+  { header: 'Asked', cell: (r) => <CompanyDate instant={r.createdAt} /> },
 ]
 
 /** A client's requests for staff, and asking for more. */

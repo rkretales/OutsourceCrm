@@ -1,3 +1,4 @@
+import { CompanyDate } from '@/components/CompanyDate'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -15,7 +16,6 @@ import {
   type RequestListItem,
 } from '@/features/requests/api'
 import { RaiseRequestDialog } from '@/features/requests/RaiseRequestForm'
-import { formatDate } from '@/lib/format'
 
 const columns: Column<RequestListItem>[] = [
   {
@@ -32,7 +32,7 @@ const columns: Column<RequestListItem>[] = [
   },
   { header: 'Priority', cell: (r) => <Badge tone={priorityTone[r.priority]}>{r.priority}</Badge> },
   { header: 'Status', cell: (r) => <Badge tone={statusTone[r.status]}>{statusLabel[r.status]}</Badge> },
-  { header: 'Raised', cell: (r) => formatDate(r.createdAt.slice(0, 10)) },
+  { header: 'Raised', cell: (r) => <CompanyDate instant={r.createdAt} /> },
 ]
 
 /** The client's requests to the company, and raising new ones. */

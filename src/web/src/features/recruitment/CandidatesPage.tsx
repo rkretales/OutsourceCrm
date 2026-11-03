@@ -1,3 +1,4 @@
+import { CompanyDate } from '@/components/CompanyDate'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -14,7 +15,6 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { Pagination } from '@/components/ui/Pagination'
 import { SearchField } from '@/components/ui/SearchField'
 import { useCan } from '@/features/auth/permissions'
-import { formatDate } from '@/lib/format'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import { candidatesQuery, useAddCandidate, type Candidate } from './api'
 
@@ -30,7 +30,7 @@ const columns: Column<Candidate>[] = [
   },
   { header: 'Email', cell: (c) => <span className="text-muted">{c.email}</span> },
   { header: 'Phone', cell: (c) => c.phone ?? <span className="text-muted">—</span> },
-  { header: 'Added', cell: (c) => formatDate(c.createdAt.slice(0, 10)) },
+  { header: 'Added', cell: (c) => <CompanyDate instant={c.createdAt} /> },
 ]
 
 export function CandidatesPage() {

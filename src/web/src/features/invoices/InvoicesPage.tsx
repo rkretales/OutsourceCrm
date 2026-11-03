@@ -15,7 +15,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { Pagination } from '@/components/ui/Pagination'
 import { useCan } from '@/features/auth/permissions'
 import { useMe } from '@/features/auth/session'
-import { formatDate, formatMoney } from '@/lib/format'
+import { dateIn, formatDate, formatMoney, previousMonth } from '@/lib/format'
 import { invoicesQuery, monthLabel, useRunInvoices, type InvoiceListItem } from './api'
 import { InvoiceStatusBadge } from './InvoiceStatusBadge'
 
@@ -75,17 +75,17 @@ export function InvoicesPage() {
   )
 }
 
-const lastMonth = () => {
-  const now = new Date()
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)).toISOString().slice(0, 7)
-}
-
 const schema = z.object({ month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Enter a month, such as 2026-10.') })
 
 function RunDialog({ onClose, onDone }: { onClose: () => void; onDone: (message: string) => void }) {
   const run = useRunInvoices()
   const [failure, setFailure] = useState<string | null>(null)
-  const { control, handleSubmit, setError } = useForm({ resolver: zodResolver(schema), defaultValues: { month: lastMonth() } })
+  const { company } = useMe()
+  // Last month in the company's calendar: on the morning of the 1st in Manila it is still the 31st in UTC.
+  const { control, handleSubmit, setError } = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: { month: previousMonth(dateIn(new Date(), company.timeZoneId)) },
+  })
 
   const submit = handleSubmit(async ({ month }) => {
     setFailure(null)

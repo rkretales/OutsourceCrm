@@ -1,3 +1,4 @@
+import { CompanyDate } from '@/components/CompanyDate'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
@@ -16,7 +17,6 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { Pagination } from '@/components/ui/Pagination'
 import { useCan } from '@/features/auth/permissions'
 import { clientOptionsQuery } from '@/features/clients/api'
-import { formatDate } from '@/lib/format'
 import { requestStatusLabel, requestStatusTone, requestsQuery, useRaiseRequest, type HeadcountRequest } from './api'
 
 const columns: Column<HeadcountRequest>[] = [
@@ -35,7 +35,7 @@ const columns: Column<HeadcountRequest>[] = [
   { header: 'Client', cell: (r) => r.clientName },
   { header: 'Filled', align: 'right', cell: (r) => `${r.hires} of ${r.positions}` },
   { header: 'Status', cell: (r) => <Badge tone={requestStatusTone[r.status]}>{requestStatusLabel[r.status]}</Badge> },
-  { header: 'Raised', cell: (r) => formatDate(r.createdAt.slice(0, 10)) },
+  { header: 'Raised', cell: (r) => <CompanyDate instant={r.createdAt} /> },
 ]
 
 /** Open requests first: what recruitment is working to fill. */

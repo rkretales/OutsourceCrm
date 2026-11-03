@@ -1,3 +1,4 @@
+import { CompanyDate } from '@/components/CompanyDate'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -16,7 +17,7 @@ import { ConfirmDialog, Dialog } from '@/components/ui/Dialog'
 import { RadioGroup } from '@/components/ui/RadioGroup'
 import { SearchField } from '@/components/ui/SearchField'
 import { useCan } from '@/features/auth/permissions'
-import { formatDate, isoDatePattern } from '@/lib/format'
+import { isoDatePattern } from '@/lib/format'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import {
   applicationsQuery,
@@ -69,7 +70,7 @@ export function RequestPage({ requestId }: { requestId: string }) {
         </span>
       ),
     },
-    { header: 'Updated', cell: (a) => formatDate(a.stageChangedAt.slice(0, 10)) },
+    { header: 'Updated', cell: (a) => <CompanyDate instant={a.stageChangedAt} /> },
     ...(canManage && isLive
       ? [
           {

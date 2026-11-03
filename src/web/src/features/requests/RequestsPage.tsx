@@ -1,3 +1,4 @@
+import { CompanyDate } from '@/components/CompanyDate'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -9,7 +10,6 @@ import { Pagination } from '@/components/ui/Pagination'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { useCan } from '@/features/auth/permissions'
 import { clientOptionsQuery } from '@/features/clients/api'
-import { formatDate } from '@/lib/format'
 import { priorityTone, requestsQuery, statusLabel, statusTone, useRaiseRequest, type RequestListItem } from './api'
 import { RaiseRequestDialog } from './RaiseRequestForm'
 import { UrgentSla } from './Sla'
@@ -37,7 +37,7 @@ export function RequestsPage() {
     { header: 'Status', cell: (r) => <Badge tone={statusTone[r.status]}>{statusLabel[r.status]}</Badge> },
     { header: 'SLA', cell: (r) => <UrgentSla firstResponse={r.firstResponse} resolution={r.resolution} /> },
     { header: 'Assignee', cell: (r) => r.assignee?.displayName ?? <span className="text-muted">Unassigned</span> },
-    { header: 'Raised', cell: (r) => formatDate(r.createdAt.slice(0, 10)) },
+    { header: 'Raised', cell: (r) => <CompanyDate instant={r.createdAt} /> },
   ]
 
   return (
