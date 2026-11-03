@@ -997,7 +997,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RunInvoicesResponse"
+                  "$ref": "#/components/schemas/InvoiceRunResult"
                 }
               }
             }
@@ -5100,6 +5100,30 @@
           }
         }
       },
+      "InvoiceRunResult": {
+        "required": [
+          "month",
+          "drafts",
+          "removed"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "drafts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "removed": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "InvoiceStatus": {
         "enum": [
           "Draft",
@@ -6053,30 +6077,6 @@
           "month": {
             "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
             "type": "string"
-          }
-        }
-      },
-      "RunInvoicesResponse": {
-        "required": [
-          "month",
-          "drafts",
-          "removed"
-        ],
-        "type": "object",
-        "properties": {
-          "month": {
-            "type": "string"
-          },
-          "drafts": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          "removed": {
-            "type": "integer",
-            "format": "int32"
           }
         }
       },

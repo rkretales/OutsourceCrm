@@ -1234,7 +1234,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["RunInvoicesResponse"];
+                        "application/json": components["schemas"]["InvoiceRunResult"];
                     };
                 };
             };
@@ -4075,6 +4075,12 @@ export interface components {
             /** Format: date */
             dueOn: null | string;
         };
+        InvoiceRunResult: {
+            month: string;
+            drafts: string[];
+            /** Format: int32 */
+            removed: number;
+        };
         /** @enum {unknown} */
         InvoiceStatus: "Draft" | "Issued" | "Paid" | "Void";
         IssueInvoiceResponse: {
@@ -4352,12 +4358,6 @@ export interface components {
         };
         RunInvoicesRequest: {
             month: string;
-        };
-        RunInvoicesResponse: {
-            month: string;
-            drafts: string[];
-            /** Format: int32 */
-            removed: number;
         };
         SignInRequest: {
             email: string;

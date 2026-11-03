@@ -40,9 +40,9 @@ Each slice is a thin vertical cut (API + UI + tests), committed when green. A mo
 | 7.2 | Portal approve and reject; deemed approval job | ✓ |
 | **8** | **Invoicing** | |
 | 8.1 | Proration and line calculation (domain, unit tested) | ✓ |
-| 8.2 | Invoice run, drafts, manual lines, warnings | |
-| 8.3 | Issue, numbering, void, payment, overdue | |
-| 8.4 | Portal invoices | |
+| 8.2 | Invoice run, drafts, manual lines, warnings | ✓ |
+| 8.3 | Issue, numbering, void, payment, overdue | ✓ |
+| 8.4 | Portal invoices | ✓ |
 | **9** | **Requests and SLAs** | |
 | 9.1 | Requests, messages (public and internal), statuses | |
 | 9.2 | SLA clock, targets and contract overrides, at risk and breached | |

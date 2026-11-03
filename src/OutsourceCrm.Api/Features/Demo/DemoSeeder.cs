@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using OutsourceCrm.Api.Features.Access;
 using OutsourceCrm.Api.Features.Clients;
 using OutsourceCrm.Api.Features.Contracts;
+using OutsourceCrm.Api.Features.Invoicing;
 using OutsourceCrm.Api.Features.Pipeline;
 using OutsourceCrm.Api.Features.Recruitment;
 using OutsourceCrm.Api.Features.Staff;
@@ -47,6 +48,7 @@ public sealed partial class DemoSeeder(
         {
             await SeedStaffAsync(company, ct);
             await SeedTimesheetsAsync(company, ct);
+            await SeedInvoicesAsync(company, ct);
         }
 
         foreach (var account in DemoAccounts.Portal)
@@ -301,6 +303,47 @@ public sealed partial class DemoSeeder(
         LogSeededTimesheets(logger, company.Name);
     }
 
+    /// <summary>
+    /// Runs the last three months through the real invoice run: the oldest issued and paid, the next issued and
+    /// awaiting payment, and last month left as drafts for the demo user to review and issue.
+    /// </summary>
+    private async Task SeedInvoicesAsync(DemoCompany company, CancellationToken ct)
+    {
+        using var _ = db.CompanyScope.Enter(company.Id);
+        if (await db.Invoices.AnyAsync(ct))
+        {
+            return;
+        }
+
+        var today = CompanyCalendar.Today(company.TimeZoneId, clock);
+        var thisMonth = BillingMonth.Of(today);
+        for (var monthsAgo = 3; monthsAgo >= 1; monthsAgo--)
+        {
+            var month = BillingMonth.Of(thisMonth.First.AddMonths(-monthsAgo));
+            var run = await InvoiceRun.RunAsync(db, month, ct);
+            if (monthsAgo == 1)
+            {
+                continue;
+            }
+
+            var issuedOn = month.Last.AddDays(3);
+            var drafts = await db.Invoices.Where(i => run.Drafts.Contains(i.Id)).ToListAsync(ct);
+            var terms = await db.Contracts.Where(c => drafts.Select(d => d.ContractId).Contains(c.Id)).ToDictionaryAsync(c => c.Id, c => c.PaymentTermsDays, ct);
+            foreach (var invoice in drafts.OrderBy(i => i.Id))
+            {
+                invoice.Issue(await InvoiceNumbers.NextAsync(db, company.Id, issuedOn.Year, ct), issuedOn, terms[invoice.ContractId]);
+                if (monthsAgo == 3)
+                {
+                    invoice.MarkPaid(issuedOn.AddDays(18));
+                }
+            }
+
+            await db.SaveChangesAsync(ct);
+        }
+
+        LogSeededInvoices(logger, company.Name);
+    }
+
     private static DateTimeOffset Earlier(DateTimeOffset a, DateTimeOffset b) => a < b ? a : b;
 
     private StaffMember PlaceDemoStaff(string name, DemoCompany company, DateOnly hiredOn, decimal billedRate)
@@ -382,6 +425,9 @@ public sealed partial class DemoSeeder(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Seeded demo clients for {Company}")]
     private static partial void LogSeededClients(ILogger logger, string company);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Seeded demo invoices for {Company}")]
+    private static partial void LogSeededInvoices(ILogger logger, string company);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Seeded demo timesheets for {Company}")]
     private static partial void LogSeededTimesheets(ILogger logger, string company);

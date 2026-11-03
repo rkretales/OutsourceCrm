@@ -24,6 +24,10 @@ const sections: NavSection[] = [
     ],
   },
   {
+    title: 'Billing',
+    items: [{ label: 'Invoices', to: '/invoices', permission: 'invoices.view' }],
+  },
+  {
     title: 'Recruitment',
     items: [
       { label: 'Headcount requests', to: '/recruitment', permission: 'recruitment.view' },

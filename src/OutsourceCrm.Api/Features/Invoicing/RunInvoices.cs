@@ -10,20 +10,25 @@ using OutsourceCrm.Api.Infrastructure.Persistence;
 
 namespace OutsourceCrm.Api.Features.Invoicing;
 
-/// <summary>
-/// POST /api/invoice-runs: creates or rebuilds one draft per contract that has something to bill for the month.
-/// Issued, paid and voided invoices are never touched. Manual lines survive a rebuild. A draft that would total
-/// nothing is removed (or not created).
-/// </summary>
+/// <summary>POST /api/invoice-runs: runs <see cref="InvoiceRun"/> for a month.</summary>
 internal static class RunInvoices
 {
     public sealed record Request([property: Required, RegularExpression(@"^\d{4}-(0[1-9]|1[0-2])$", ErrorMessage = "Use the form 2026-04.")] string Month);
 
-    public sealed record Response(string Month, IReadOnlyList<Guid> Drafts, int Removed);
+    public static async Task<Ok<InvoiceRun.Result>> Handle(Request request, CrmDbContext db, CancellationToken ct) =>
+        TypedResults.Ok(await InvoiceRun.RunAsync(db, BillingMonth.Of(DateOnly.ParseExact(request.Month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture)), ct));
+}
 
-    public static async Task<Ok<Response>> Handle(Request request, CrmDbContext db, CancellationToken ct)
+/// <summary>
+/// Creates or rebuilds one draft per contract that has something to bill for the month. Issued, paid and voided
+/// invoices are never touched. Manual lines survive a rebuild. A draft that would total nothing is removed (or not created).
+/// </summary>
+public static class InvoiceRun
+{
+    public sealed record Result(string Month, IReadOnlyList<Guid> Drafts, int Removed);
+
+    public static async Task<Result> RunAsync(CrmDbContext db, BillingMonth month, CancellationToken ct)
     {
-        var month = Parse(request.Month);
         var taxRate = await db.Companies.Where(c => c.Id == db.CompanyScope.CompanyId).Select(c => c.TaxRatePercent).SingleAsync(ct);
         var contracts = await db.Contracts.Include(c => c.RateLines)
             .Where(c => c.StartDate <= month.Last && (c.EndDate == null || c.EndDate >= month.First) || db.Invoices.Any(i => i.ContractId == c.Id && i.Status == InvoiceStatus.Draft && i.Month == month.First))
@@ -47,12 +52,9 @@ internal static class RunInvoices
             }
 
             await db.SaveChangesAsync(ct);
-            return TypedResults.Ok(new Response(month.ToString(), drafts, removed));
+            return new Result(month.ToString(), drafts, removed);
         }, ct);
     }
-
-    private static BillingMonth Parse(string month) =>
-        BillingMonth.Of(DateOnly.ParseExact(month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture));
 
     /// <summary>Builds the contract's draft for the month and returns its id, or null when there is nothing to bill.</summary>
     private static async Task<Guid?> BuildAsync(CrmDbContext db, Contract contract, BillingMonth month, decimal taxRate, CancellationToken ct)

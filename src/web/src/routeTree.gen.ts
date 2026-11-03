@@ -26,6 +26,8 @@ import { Route as AppClientsClientIdRouteImport } from './routes/_app/clients/$c
 import { Route as AppContractsIndexRouteImport } from './routes/_app/contracts/index'
 import { Route as AppContractsContractIdRouteImport } from './routes/_app/contracts/$contractId'
 import { Route as AppDealsDealIdRouteImport } from './routes/_app/deals/$dealId'
+import { Route as AppInvoicesIndexRouteImport } from './routes/_app/invoices/index'
+import { Route as AppInvoicesInvoiceIdRouteImport } from './routes/_app/invoices/$invoiceId'
 import { Route as AppPipelineIndexRouteImport } from './routes/_app/pipeline/index'
 import { Route as AppRecruitmentIndexRouteImport } from './routes/_app/recruitment/index'
 import { Route as AppRecruitmentCandidatesRouteImport } from './routes/_app/recruitment/candidates'
@@ -34,6 +36,8 @@ import { Route as AppSettingsUsersRouteImport } from './routes/_app/settings/use
 import { Route as AppStaffIndexRouteImport } from './routes/_app/staff/index'
 import { Route as AppStaffStaffIdRouteImport } from './routes/_app/staff/$staffId'
 import { Route as AppStaffBenchRouteImport } from './routes/_app/staff/bench'
+import { Route as PortalInvoicesIndexRouteImport } from './routes/portal/invoices/index'
+import { Route as PortalInvoicesInvoiceIdRouteImport } from './routes/portal/invoices/$invoiceId'
 import { Route as AppRecruitmentRequestsRequestIdRouteImport } from './routes/_app/recruitment/requests/$requestId'
 
 const AppRoute = AppRouteImport.update({
@@ -120,6 +124,16 @@ const AppDealsDealIdRoute = AppDealsDealIdRouteImport.update({
   path: '/deals/$dealId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppInvoicesIndexRoute = AppInvoicesIndexRouteImport.update({
+  id: '/invoices/',
+  path: '/invoices/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInvoicesInvoiceIdRoute = AppInvoicesInvoiceIdRouteImport.update({
+  id: '/invoices/$invoiceId',
+  path: '/invoices/$invoiceId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPipelineIndexRoute = AppPipelineIndexRouteImport.update({
   id: '/pipeline/',
   path: '/pipeline/',
@@ -161,6 +175,16 @@ const AppStaffBenchRoute = AppStaffBenchRouteImport.update({
   path: '/staff/bench',
   getParentRoute: () => AppRoute,
 } as any)
+const PortalInvoicesIndexRoute = PortalInvoicesIndexRouteImport.update({
+  id: '/invoices/',
+  path: '/invoices/',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalInvoicesInvoiceIdRoute = PortalInvoicesInvoiceIdRouteImport.update({
+  id: '/invoices/$invoiceId',
+  path: '/invoices/$invoiceId',
+  getParentRoute: () => PortalRoute,
+} as any)
 const AppRecruitmentRequestsRequestIdRoute =
   AppRecruitmentRequestsRequestIdRouteImport.update({
     id: '/recruitment/requests/$requestId',
@@ -183,16 +207,20 @@ export interface FileRoutesByFullPath {
   '/clients/$clientId': typeof AppClientsClientIdRoute
   '/contracts/$contractId': typeof AppContractsContractIdRoute
   '/deals/$dealId': typeof AppDealsDealIdRoute
+  '/invoices/$invoiceId': typeof AppInvoicesInvoiceIdRoute
   '/recruitment/candidates': typeof AppRecruitmentCandidatesRoute
   '/settings/roles': typeof AppSettingsRolesRoute
   '/settings/users': typeof AppSettingsUsersRoute
   '/staff/$staffId': typeof AppStaffStaffIdRoute
   '/staff/bench': typeof AppStaffBenchRoute
+  '/portal/invoices/$invoiceId': typeof PortalInvoicesInvoiceIdRoute
   '/clients/': typeof AppClientsIndexRoute
   '/contracts/': typeof AppContractsIndexRoute
+  '/invoices/': typeof AppInvoicesIndexRoute
   '/pipeline/': typeof AppPipelineIndexRoute
   '/recruitment/': typeof AppRecruitmentIndexRoute
   '/staff/': typeof AppStaffIndexRoute
+  '/portal/invoices/': typeof PortalInvoicesIndexRoute
   '/recruitment/requests/$requestId': typeof AppRecruitmentRequestsRequestIdRoute
 }
 export interface FileRoutesByTo {
@@ -209,16 +237,20 @@ export interface FileRoutesByTo {
   '/clients/$clientId': typeof AppClientsClientIdRoute
   '/contracts/$contractId': typeof AppContractsContractIdRoute
   '/deals/$dealId': typeof AppDealsDealIdRoute
+  '/invoices/$invoiceId': typeof AppInvoicesInvoiceIdRoute
   '/recruitment/candidates': typeof AppRecruitmentCandidatesRoute
   '/settings/roles': typeof AppSettingsRolesRoute
   '/settings/users': typeof AppSettingsUsersRoute
   '/staff/$staffId': typeof AppStaffStaffIdRoute
   '/staff/bench': typeof AppStaffBenchRoute
+  '/portal/invoices/$invoiceId': typeof PortalInvoicesInvoiceIdRoute
   '/clients': typeof AppClientsIndexRoute
   '/contracts': typeof AppContractsIndexRoute
+  '/invoices': typeof AppInvoicesIndexRoute
   '/pipeline': typeof AppPipelineIndexRoute
   '/recruitment': typeof AppRecruitmentIndexRoute
   '/staff': typeof AppStaffIndexRoute
+  '/portal/invoices': typeof PortalInvoicesIndexRoute
   '/recruitment/requests/$requestId': typeof AppRecruitmentRequestsRequestIdRoute
 }
 export interface FileRoutesById {
@@ -238,16 +270,20 @@ export interface FileRoutesById {
   '/_app/clients/$clientId': typeof AppClientsClientIdRoute
   '/_app/contracts/$contractId': typeof AppContractsContractIdRoute
   '/_app/deals/$dealId': typeof AppDealsDealIdRoute
+  '/_app/invoices/$invoiceId': typeof AppInvoicesInvoiceIdRoute
   '/_app/recruitment/candidates': typeof AppRecruitmentCandidatesRoute
   '/_app/settings/roles': typeof AppSettingsRolesRoute
   '/_app/settings/users': typeof AppSettingsUsersRoute
   '/_app/staff/$staffId': typeof AppStaffStaffIdRoute
   '/_app/staff/bench': typeof AppStaffBenchRoute
+  '/portal/invoices/$invoiceId': typeof PortalInvoicesInvoiceIdRoute
   '/_app/clients/': typeof AppClientsIndexRoute
   '/_app/contracts/': typeof AppContractsIndexRoute
+  '/_app/invoices/': typeof AppInvoicesIndexRoute
   '/_app/pipeline/': typeof AppPipelineIndexRoute
   '/_app/recruitment/': typeof AppRecruitmentIndexRoute
   '/_app/staff/': typeof AppStaffIndexRoute
+  '/portal/invoices/': typeof PortalInvoicesIndexRoute
   '/_app/recruitment/requests/$requestId': typeof AppRecruitmentRequestsRequestIdRoute
 }
 export interface FileRouteTypes {
@@ -267,16 +303,20 @@ export interface FileRouteTypes {
     | '/clients/$clientId'
     | '/contracts/$contractId'
     | '/deals/$dealId'
+    | '/invoices/$invoiceId'
     | '/recruitment/candidates'
     | '/settings/roles'
     | '/settings/users'
     | '/staff/$staffId'
     | '/staff/bench'
+    | '/portal/invoices/$invoiceId'
     | '/clients/'
     | '/contracts/'
+    | '/invoices/'
     | '/pipeline/'
     | '/recruitment/'
     | '/staff/'
+    | '/portal/invoices/'
     | '/recruitment/requests/$requestId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -293,16 +333,20 @@ export interface FileRouteTypes {
     | '/clients/$clientId'
     | '/contracts/$contractId'
     | '/deals/$dealId'
+    | '/invoices/$invoiceId'
     | '/recruitment/candidates'
     | '/settings/roles'
     | '/settings/users'
     | '/staff/$staffId'
     | '/staff/bench'
+    | '/portal/invoices/$invoiceId'
     | '/clients'
     | '/contracts'
+    | '/invoices'
     | '/pipeline'
     | '/recruitment'
     | '/staff'
+    | '/portal/invoices'
     | '/recruitment/requests/$requestId'
   id:
     | '__root__'
@@ -321,16 +365,20 @@ export interface FileRouteTypes {
     | '/_app/clients/$clientId'
     | '/_app/contracts/$contractId'
     | '/_app/deals/$dealId'
+    | '/_app/invoices/$invoiceId'
     | '/_app/recruitment/candidates'
     | '/_app/settings/roles'
     | '/_app/settings/users'
     | '/_app/staff/$staffId'
     | '/_app/staff/bench'
+    | '/portal/invoices/$invoiceId'
     | '/_app/clients/'
     | '/_app/contracts/'
+    | '/_app/invoices/'
     | '/_app/pipeline/'
     | '/_app/recruitment/'
     | '/_app/staff/'
+    | '/portal/invoices/'
     | '/_app/recruitment/requests/$requestId'
   fileRoutesById: FileRoutesById
 }
@@ -462,6 +510,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDealsDealIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/invoices/': {
+      id: '/_app/invoices/'
+      path: '/invoices'
+      fullPath: '/invoices/'
+      preLoaderRoute: typeof AppInvoicesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/invoices/$invoiceId': {
+      id: '/_app/invoices/$invoiceId'
+      path: '/invoices/$invoiceId'
+      fullPath: '/invoices/$invoiceId'
+      preLoaderRoute: typeof AppInvoicesInvoiceIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/pipeline/': {
       id: '/_app/pipeline/'
       path: '/pipeline'
@@ -518,6 +580,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppStaffBenchRouteImport
       parentRoute: typeof AppRoute
     }
+    '/portal/invoices/': {
+      id: '/portal/invoices/'
+      path: '/invoices'
+      fullPath: '/portal/invoices/'
+      preLoaderRoute: typeof PortalInvoicesIndexRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/portal/invoices/$invoiceId': {
+      id: '/portal/invoices/$invoiceId'
+      path: '/invoices/$invoiceId'
+      fullPath: '/portal/invoices/$invoiceId'
+      preLoaderRoute: typeof PortalInvoicesInvoiceIdRouteImport
+      parentRoute: typeof PortalRoute
+    }
     '/_app/recruitment/requests/$requestId': {
       id: '/_app/recruitment/requests/$requestId'
       path: '/recruitment/requests/$requestId'
@@ -534,6 +610,7 @@ interface AppRouteChildren {
   AppClientsClientIdRoute: typeof AppClientsClientIdRoute
   AppContractsContractIdRoute: typeof AppContractsContractIdRoute
   AppDealsDealIdRoute: typeof AppDealsDealIdRoute
+  AppInvoicesInvoiceIdRoute: typeof AppInvoicesInvoiceIdRoute
   AppRecruitmentCandidatesRoute: typeof AppRecruitmentCandidatesRoute
   AppSettingsRolesRoute: typeof AppSettingsRolesRoute
   AppSettingsUsersRoute: typeof AppSettingsUsersRoute
@@ -541,6 +618,7 @@ interface AppRouteChildren {
   AppStaffBenchRoute: typeof AppStaffBenchRoute
   AppClientsIndexRoute: typeof AppClientsIndexRoute
   AppContractsIndexRoute: typeof AppContractsIndexRoute
+  AppInvoicesIndexRoute: typeof AppInvoicesIndexRoute
   AppPipelineIndexRoute: typeof AppPipelineIndexRoute
   AppRecruitmentIndexRoute: typeof AppRecruitmentIndexRoute
   AppStaffIndexRoute: typeof AppStaffIndexRoute
@@ -553,6 +631,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppClientsClientIdRoute: AppClientsClientIdRoute,
   AppContractsContractIdRoute: AppContractsContractIdRoute,
   AppDealsDealIdRoute: AppDealsDealIdRoute,
+  AppInvoicesInvoiceIdRoute: AppInvoicesInvoiceIdRoute,
   AppRecruitmentCandidatesRoute: AppRecruitmentCandidatesRoute,
   AppSettingsRolesRoute: AppSettingsRolesRoute,
   AppSettingsUsersRoute: AppSettingsUsersRoute,
@@ -560,6 +639,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppStaffBenchRoute: AppStaffBenchRoute,
   AppClientsIndexRoute: AppClientsIndexRoute,
   AppContractsIndexRoute: AppContractsIndexRoute,
+  AppInvoicesIndexRoute: AppInvoicesIndexRoute,
   AppPipelineIndexRoute: AppPipelineIndexRoute,
   AppRecruitmentIndexRoute: AppRecruitmentIndexRoute,
   AppStaffIndexRoute: AppStaffIndexRoute,
@@ -575,6 +655,8 @@ interface PortalRouteChildren {
   PortalTimesheetsRoute: typeof PortalTimesheetsRoute
   PortalUsersRoute: typeof PortalUsersRoute
   PortalIndexRoute: typeof PortalIndexRoute
+  PortalInvoicesInvoiceIdRoute: typeof PortalInvoicesInvoiceIdRoute
+  PortalInvoicesIndexRoute: typeof PortalInvoicesIndexRoute
 }
 
 const PortalRouteChildren: PortalRouteChildren = {
@@ -584,6 +666,8 @@ const PortalRouteChildren: PortalRouteChildren = {
   PortalTimesheetsRoute: PortalTimesheetsRoute,
   PortalUsersRoute: PortalUsersRoute,
   PortalIndexRoute: PortalIndexRoute,
+  PortalInvoicesInvoiceIdRoute: PortalInvoicesInvoiceIdRoute,
+  PortalInvoicesIndexRoute: PortalInvoicesIndexRoute,
 }
 
 const PortalRouteWithChildren =

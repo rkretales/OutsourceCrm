@@ -110,6 +110,22 @@ public sealed class DemoSignInTests(ApiFactory api)
     }
 
     [Fact]
+    public async Task The_demo_client_admin_sees_issued_invoices_and_finance_has_drafts_to_issue()
+    {
+        await using var demo = await DemoApiAsync();
+        using var client = await ApiSession.StartAsync(demo);
+        using var finance = await ApiSession.StartAsync(demo);
+
+        await client.PostAsync("/api/auth/demo-sign-in", new { email = "rosa.field@brightwater.demo" });
+        await finance.PostAsync("/api/auth/demo-sign-in", new { email = "finance@harborpine.demo" });
+        var seen = await (await client.GetAsync("/api/portal/invoices")).ShouldBeJsonAsync();
+        var drafts = await (await finance.GetAsync("/api/invoices?status=Draft")).ShouldBeJsonAsync();
+
+        seen.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("status").GetString()).ShouldBe(["Issued", "Paid"], ignoreOrder: true);
+        drafts.GetProperty("total").GetInt32().ShouldBeGreaterThan(0);
+    }
+
+    [Fact]
     public async Task The_demo_sales_lead_sees_open_deals_in_every_stage_of_the_pipeline()
     {
         await using var demo = await DemoApiAsync();
