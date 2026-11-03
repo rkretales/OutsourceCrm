@@ -230,6 +230,99 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/portal/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RoleOption"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portal/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PortalUser"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["InviteColleagueRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InvitedUser"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/permissions": {
         parameters: {
             query?: never;
@@ -459,6 +552,117 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/clients/portal-roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RoleOption"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/clients/{clientId}/portal-users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    clientId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PortalUser"][];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    clientId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["InvitePortalUserRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InvitedUser"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/roles": {
         parameters: {
             query?: never;
@@ -664,7 +868,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["InviteUserResponse"];
+                        "application/json": components["schemas"]["InvitedUser"];
                     };
                 };
             };
@@ -747,7 +951,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["InviteUserResponse"];
+                        "application/json": components["schemas"]["InvitedUser"];
                     };
                 };
                 /** @description Not Found */
@@ -1094,18 +1298,28 @@ export interface components {
             role: string;
             company: string;
         };
-        InviteUserRequest: {
+        InviteColleagueRequest: {
             email: string;
             displayName: string;
             roleIds: string[];
         };
-        InviteUserResponse: {
+        InvitedUser: {
             /** Format: uuid */
             id: string;
             email: string;
             invitationLink: string;
             /** Format: date-time */
             expiresAt: string;
+        };
+        InvitePortalUserRequest: {
+            email: string;
+            displayName: string;
+            roleIds: string[];
+        };
+        InviteUserRequest: {
+            email: string;
+            displayName: string;
+            roleIds: string[];
         };
         Me: {
             /** Format: uuid */
@@ -1116,8 +1330,14 @@ export interface components {
             /** Format: uuid */
             clientId: null | string;
             company: components["schemas"]["MeCompany"];
+            client: null | components["schemas"]["MeClient"];
             permissions: string[];
             dataScope: components["schemas"]["DataScope"];
+        };
+        MeClient: {
+            /** Format: uuid */
+            id: string;
+            name: string;
         };
         MeCompany: {
             /** Format: uuid */
@@ -1146,6 +1366,20 @@ export interface components {
             id: string;
             displayName: string;
             email: string;
+        };
+        PortalUser: {
+            /** Format: uuid */
+            id: string;
+            email: string;
+            displayName: string;
+            status: components["schemas"]["UserStatus"];
+            roles: string[];
+        };
+        RoleOption: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            permissions: string[];
         };
         RoleResponse: {
             /** Format: uuid */

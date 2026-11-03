@@ -1,6 +1,7 @@
 using OutsourceCrm.Api.Features.Access;
 using OutsourceCrm.Api.Features.Clients;
 using OutsourceCrm.Api.Features.Demo;
+using OutsourceCrm.Api.Features.Portal;
 using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Auth;
 
@@ -13,6 +14,7 @@ internal static class FeatureRegistration
     {
         builder.Services.Configure<AppOptions>(builder.Configuration.GetSection(AppOptions.Section));
         builder.Services.AddScoped<CompanyProvisioning>();
+        builder.Services.AddScoped<UserInvitations>();
 
         builder.Services.Configure<DemoOptions>(builder.Configuration.GetSection(DemoOptions.Section));
         builder.Services.AddScoped<DemoSeeder>();
@@ -21,18 +23,22 @@ internal static class FeatureRegistration
     }
 
     /// <summary>
-    /// <paramref name="api"/> requires a signed-in user. Session routes accept either kind of user;
-    /// everything else is internal-only, and portal routes (under /portal) will be portal-only.
+    /// <paramref name="api"/> requires a signed-in user. Session routes accept either kind of user,
+    /// routes under /portal accept only portal users, and everything else only internal users.
     /// </summary>
     public static void MapFeatures(this RouteGroupBuilder api)
     {
         api.MapAuth();
         api.MapDemo();
 
+        var portal = api.MapGroup("/portal").RequireAuthorization(UserKindPolicies.Portal);
+        portal.MapPortalColleagues();
+
         var internalApi = api.MapGroup("").RequireAuthorization(UserKindPolicies.Internal);
         internalApi.MapRoles();
         internalApi.MapUsers();
         internalApi.MapClients();
         internalApi.MapContacts();
+        internalApi.MapPortalUsers();
     }
 }

@@ -37,7 +37,7 @@ internal static class RoleEndpoints
             return NameConflict(request.Name);
         }
 
-        Delegation.EnsureCanGrant(await access.GetAsync(ct), request.Permissions);
+        Delegation.EnsureCanGrant(await access.GetAsync(ct), UserKind.Internal, request.Permissions);
 
         var role = Role.Create(current.CompanyId, request.Name, request.Kind, request.DataScope, request.Permissions);
         db.Roles.Add(role);
@@ -60,7 +60,7 @@ internal static class RoleEndpoints
             return NameConflict(request.Name);
         }
 
-        Delegation.EnsureCanGrant(await access.GetAsync(ct), request.Permissions.Except(role.Permissions));
+        Delegation.EnsureCanGrant(await access.GetAsync(ct), UserKind.Internal, request.Permissions.Except(role.Permissions));
         role.Change(request.Name, request.DataScope, request.Permissions);
         await db.SaveChangesAsync(ct);
         return TypedResults.NoContent();

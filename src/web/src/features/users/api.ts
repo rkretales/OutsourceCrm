@@ -4,7 +4,7 @@ import type { components } from '@/api/schema'
 
 export type User = components['schemas']['UserResponse']
 export type Role = components['schemas']['RoleResponse']
-export type InvitedUser = components['schemas']['InviteUserResponse']
+export type InvitedUser = components['schemas']['InvitedUser']
 
 export const usersQuery = queryOptions({
   queryKey: ['users'],

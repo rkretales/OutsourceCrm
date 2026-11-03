@@ -7,6 +7,7 @@ import { useCan } from '@/features/auth/permissions'
 import { AccountTeamDialog } from './AccountTeamDialog'
 import { clientQuery, statusTone } from './api'
 import { ContactsSection } from './ContactsSection'
+import { PortalUsersSection } from './PortalUsersSection'
 
 export function ClientPage({ clientId }: { clientId: string }) {
   const { data: client } = useSuspenseQuery(clientQuery(clientId))
@@ -78,6 +79,7 @@ export function ClientPage({ clientId }: { clientId: string }) {
         <div className="lg:col-span-2">
           <ContactsSection clientId={client.id} />
         </div>
+        <PortalUsersSection clientId={client.id} />
       </div>
       {editingTeam && <AccountTeamDialog client={client} onClose={() => setEditingTeam(false)} />}
     </>

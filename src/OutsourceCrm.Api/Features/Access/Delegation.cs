@@ -8,14 +8,15 @@ namespace OutsourceCrm.Api.Features.Access;
 /// <summary>
 /// A user can hand out only access they already hold. Without this, anyone with <c>admin.roles</c>
 /// and <c>admin.users</c> could build a role with any permission and give it to themselves.
-/// Portal permissions are exempt: internal users never hold them, yet grant them to client users.
+/// An internal user is checked on internal permissions only: they never hold portal permissions, yet
+/// grant them to client users. A portal user (a Client Admin inviting colleagues) is checked on all.
 /// </summary>
 internal static class Delegation
 {
-    public static void EnsureCanGrant(EffectiveAccess actor, IEnumerable<string> permissions)
+    public static void EnsureCanGrant(EffectiveAccess actor, UserKind actorKind, IEnumerable<string> permissions)
     {
         var notHeld = permissions
-            .Where(p => Permissions.Find(p)?.Kind == UserKind.Internal && !actor.Has(p))
+            .Where(p => (actorKind == UserKind.Portal || Permissions.Find(p)?.Kind == UserKind.Internal) && !actor.Has(p))
             .Distinct()
             .Order(StringComparer.Ordinal)
             .ToList();

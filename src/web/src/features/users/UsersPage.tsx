@@ -109,7 +109,7 @@ export function UsersPage() {
         </tbody>
       </Table>
 
-      <InviteUserDialog isOpen={inviting} onOpenChange={setInviting} />
+      {inviting && <InviteUserDialog onClose={() => setInviting(false)} />}
       {editingRoles && <UserRolesDialog key={editingRoles.id} user={editingRoles} onClose={() => setEditingRoles(null)} />}
       <Dialog title="Invitation link" isOpen={reissued !== null} onOpenChange={(open) => !open && setReissued(null)}>
         {reissued && <InvitationLink invitation={reissued} onDone={() => setReissued(null)} />}

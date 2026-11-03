@@ -27,8 +27,11 @@ internal static class AuthEndpoints
 
     public sealed record MeCompany(Guid Id, string Name, string Currency, string TimeZoneId);
 
+    public sealed record MeClient(Guid Id, string Name);
+
+    /// <summary>The signed-in user. <c>Client</c> is set for portal users only.</summary>
     public sealed record Me(
-        Guid Id, string Email, string DisplayName, UserKind Kind, Guid? ClientId, MeCompany Company,
+        Guid Id, string Email, string DisplayName, UserKind Kind, Guid? ClientId, MeCompany Company, MeClient? Client,
         IReadOnlyList<string> Permissions, DataScope DataScope);
 
     private static AntiforgeryToken IssueAntiforgeryToken(HttpContext context, IAntiforgery antiforgery) =>
@@ -75,8 +78,11 @@ internal static class AuthEndpoints
 
         var access = await userAccess.GetAsync(ct);
         var (u, c) = (user.User, user.Company);
+        var client = u.ClientId is { } clientId
+            ? await db.Clients.Where(x => x.Id == clientId).Select(x => new MeClient(x.Id, x.Name)).SingleOrDefaultAsync(ct)
+            : null;
         return TypedResults.Ok(new Me(
-            u.Id, u.Email!, u.DisplayName, u.Kind, u.ClientId, new MeCompany(c.Id, c.Name, c.Currency, c.TimeZoneId),
+            u.Id, u.Email!, u.DisplayName, u.Kind, u.ClientId, new MeCompany(c.Id, c.Name, c.Currency, c.TimeZoneId), client,
             [.. access.Permissions.Order(StringComparer.Ordinal)], access.DataScope));
     }
 

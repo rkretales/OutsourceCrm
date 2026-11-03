@@ -20,6 +20,7 @@ export const signedInAs = (me: Partial<Me> = {}): Me => ({
   displayName: 'Dana Reyes',
   kind: 'Internal',
   clientId: null,
+  client: null,
   company: { id: '0190a000-0000-7000-8000-0000000000c1', name: 'Harbor & Pine Outsourcing', currency: 'USD', timeZoneId: 'Asia/Manila' },
   permissions: [],
   dataScope: 'All',

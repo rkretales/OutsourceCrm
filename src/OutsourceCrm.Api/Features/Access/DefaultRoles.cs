@@ -25,7 +25,7 @@ public static class DefaultRoles
         ]),
         Role.Create(companyId, "Support Agent", UserKind.Internal, DataScope.Assigned, [RequestsView, RequestsManage, ClientsView]),
 
-        Role.Create(companyId, "Client Admin", UserKind.Portal, DataScope.Assigned, Portal.Select(p => p.Name)),
+        Role.Create(companyId, "Client Admin", UserKind.Portal, DataScope.Assigned, Permissions.Portal.Select(p => p.Name)),
         Role.Create(companyId, "Client Manager", UserKind.Portal, DataScope.Assigned,
             [PortalTeamView, PortalTimesheetsApprove, PortalRequestsManage, PortalHeadcountRequest]),
         Role.Create(companyId, "Client Finance", UserKind.Portal, DataScope.Assigned, [PortalInvoicesView, PortalTeamView]),

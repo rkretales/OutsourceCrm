@@ -31,7 +31,9 @@ export function AppShell({ navLabel, sections, children }: { navLabel: string; s
       <aside className="flex w-60 shrink-0 flex-col border-r border-line bg-surface">
         <div className="border-b border-line px-5 py-4">
           <p className="text-xs font-semibold tracking-wide text-muted uppercase">Outsource Company CRM</p>
-          <p className="mt-1 truncate text-sm font-semibold">{me.company.name}</p>
+          {/* Portal users see their own company first; the outsourcing company is who runs the portal. */}
+          <p className="mt-1 truncate text-sm font-semibold">{me.client?.name ?? me.company.name}</p>
+          {me.client && <p className="truncate text-xs text-muted">with {me.company.name}</p>}
         </div>
         <nav aria-label={navLabel} className="flex-1 overflow-y-auto px-3 py-4">
           {visible.map((section, index) => (

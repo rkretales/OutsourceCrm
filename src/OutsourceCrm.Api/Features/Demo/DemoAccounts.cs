@@ -10,7 +10,8 @@ public sealed class DemoOptions
 
 public sealed record DemoCompany(Guid Id, string Name, string TimeZoneId, string Currency);
 
-public sealed record DemoAccount(DemoCompany Company, string Email, string DisplayName, string Role);
+/// <summary>A demo person. <paramref name="Client"/> is set for client portal users and names their client.</summary>
+public sealed record DemoAccount(DemoCompany Company, string Email, string DisplayName, string Role, string? Client = null);
 
 /// <summary>The fictional companies and people the demo seed creates. Demo sign-in accepts only these emails.</summary>
 public static class DemoAccounts
@@ -38,7 +39,13 @@ public static class DemoAccounts
         new(Meridian, "owner@meridiantalent.demo", "Samuel Brandt", "Owner"),
     ];
 
-    public static IReadOnlyList<DemoAccount> All => Internal;
+    public static IReadOnlyList<DemoAccount> Portal { get; } =
+    [
+        new(HarborPine, "rosa.field@brightwater.demo", "Rosa Field", "Client Admin", DemoClients.Brightwater),
+        new(HarborPine, "ken.ito@brightwater.demo", "Ken Ito", "Client Finance", DemoClients.Brightwater),
+    ];
+
+    public static IReadOnlyList<DemoAccount> All { get; } = [.. Internal, .. Portal];
 
     public static DemoAccount? Find(string email) =>
         All.FirstOrDefault(a => string.Equals(a.Email, email, StringComparison.OrdinalIgnoreCase));

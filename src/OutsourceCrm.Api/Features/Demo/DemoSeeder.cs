@@ -1,15 +1,17 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using OutsourceCrm.Api.Features.Access;
+using OutsourceCrm.Api.Features.Clients;
 using OutsourceCrm.Api.Infrastructure.Persistence;
 
 namespace OutsourceCrm.Api.Features.Demo;
 
 /// <summary>
-/// Creates the demo companies and their people. Safe to run repeatedly: anything that already exists
-/// is left alone, so it runs on every <c>migrate</c> when demo mode is on.
+/// Creates the demo companies, their people and their clients. Safe to run repeatedly: each step
+/// checks what already exists and adds only what is missing, so it runs on every <c>migrate</c> in demo mode.
 /// </summary>
-public sealed partial class DemoSeeder(CrmDbContext db, CompanyProvisioning provisioning, UserManager<AppUser> users, ILogger<DemoSeeder> logger)
+public sealed partial class DemoSeeder(
+    CrmDbContext db, CompanyProvisioning provisioning, UserManager<AppUser> users, TimeProvider clock, ILogger<DemoSeeder> logger)
 {
     public async Task SeedAsync(CancellationToken ct)
     {
@@ -18,23 +20,70 @@ public sealed partial class DemoSeeder(CrmDbContext db, CompanyProvisioning prov
             if (!await db.Companies.AnyAsync(c => c.Id == company.Id, ct))
             {
                 await provisioning.CreateAsync(company.Name, company.TimeZoneId, company.Currency, company.Id, ct);
-                LogSeededCompany(logger, company.Name);
+                LogSeeded(logger, company.Name);
             }
         }
 
         foreach (var account in DemoAccounts.Internal)
         {
-            await EnsureUserAsync(account, AppUser.CreateInternal(account.Company.Id, account.Email, account.DisplayName), ct);
+            await EnsureUserAsync(account, () => AppUser.CreateInternal(account.Company.Id, account.Email, account.DisplayName), ct);
+        }
+
+        foreach (var company in DemoAccounts.Companies)
+        {
+            await SeedClientsAsync(company, ct);
+        }
+
+        foreach (var account in DemoAccounts.Portal)
+        {
+            var clientId = await ClientIdAsync(account.Company, account.Client!, ct);
+            await EnsureUserAsync(account, () => AppUser.CreatePortal(account.Company.Id, clientId, account.Email, account.DisplayName), ct);
         }
     }
 
-    private async Task EnsureUserAsync(DemoAccount account, AppUser user, CancellationToken ct)
+    private async Task SeedClientsAsync(DemoCompany company, CancellationToken ct)
+    {
+        using var _ = db.CompanyScope.Enter(company.Id);
+        if (await db.Clients.AnyAsync(ct))
+        {
+            return;
+        }
+
+        var people = await db.CompanyUsers.ToDictionaryAsync(u => u.Email!, u => u.Id, StringComparer.OrdinalIgnoreCase, ct);
+        foreach (var demo in DemoClients.All.Where(c => c.Company == company))
+        {
+            var client = Client.Create(demo.Name, demo.Status, people[demo.AccountManager], clock.GetUtcNow());
+            client.Describe(demo.Industry, demo.Country, website: null);
+            client.ReplaceTeam(demo.Team.Select(email => people[email]));
+            db.Clients.Add(client);
+
+            foreach (var person in demo.Contacts)
+            {
+                var contact = Contact.Create(client.Id, person.Name);
+                contact.Change(person.Name, person.Email, phone: null, person.JobTitle);
+                contact.MarkPrimary(person.IsPrimary);
+                db.Add(contact);
+            }
+        }
+
+        await db.SaveChangesAsync(ct);
+        LogSeededClients(logger, company.Name);
+    }
+
+    private async Task<Guid> ClientIdAsync(DemoCompany company, string clientName, CancellationToken ct)
+    {
+        using var _ = db.CompanyScope.Enter(company.Id);
+        return await db.Clients.Where(c => c.Name == clientName).Select(c => c.Id).SingleAsync(ct);
+    }
+
+    private async Task EnsureUserAsync(DemoAccount account, Func<AppUser> create, CancellationToken ct)
     {
         if (await users.FindByEmailAsync(account.Email) is not null)
         {
             return;
         }
 
+        var user = create();
         var created = await users.CreateAsync(user, DemoAccounts.Password);
         if (!created.Succeeded)
         {
@@ -49,6 +98,9 @@ public sealed partial class DemoSeeder(CrmDbContext db, CompanyProvisioning prov
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Seeded demo company {Company}")]
-    private static partial void LogSeededCompany(ILogger logger, string company);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Seeded demo data: {What}")]
+    private static partial void LogSeeded(ILogger logger, string what);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Seeded demo clients for {Company}")]
+    private static partial void LogSeededClients(ILogger logger, string company);
 }

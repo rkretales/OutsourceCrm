@@ -66,4 +66,26 @@ export function useAddContact(clientId: string) {
   })
 }
 
+export type PortalUser = components['schemas']['PortalUser']
+
+export const portalUsersQuery = (clientId: string) =>
+  queryOptions({
+    queryKey: ['clients', clientId, 'portal-users'],
+    queryFn: async () => (await api.GET('/api/clients/{clientId}/portal-users', { params: { path: { clientId } } })).data ?? [],
+  })
+
+export const portalRolesQuery = queryOptions({
+  queryKey: ['clients', 'portal-roles'],
+  queryFn: async () => (await api.GET('/api/clients/portal-roles')).data ?? [],
+})
+
+export function useInvitePortalUser(clientId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (body: components['schemas']['InvitePortalUserRequest']) =>
+      (await api.POST('/api/clients/{clientId}/portal-users', { params: { path: { clientId } }, body })).data!,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: portalUsersQuery(clientId).queryKey }),
+  })
+}
+
 export const statusTone = { Prospect: 'accent', Active: 'ok', Former: 'neutral' } as const

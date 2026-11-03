@@ -54,7 +54,7 @@ internal static class ChangeUser
 
             // Only roles being added need checking: keeping a role the admin could not grant is fine.
             var added = roles.Where(r => currentRoles.All(ur => ur.RoleId != r.Id));
-            Delegation.EnsureCanGrant(await access.GetAsync(ct), added.SelectMany(r => r.Permissions));
+            Delegation.EnsureCanGrant(await access.GetAsync(ct), UserKind.Internal, added.SelectMany(r => r.Permissions));
 
             db.UserRoles.RemoveRange(currentRoles);
             db.UserRoles.AddRange(roles.Select(r => UserRole.Assign(user.Id, r)));

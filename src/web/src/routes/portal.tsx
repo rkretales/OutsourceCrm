@@ -2,7 +2,10 @@ import { Outlet, createFileRoute, redirect } from '@tanstack/react-router'
 import { meQuery } from '@/features/auth/session'
 import { AppShell, type NavSection } from '@/features/shell/AppShell'
 
-const sections: NavSection[] = [{ items: [{ label: 'Home', to: '/portal' }] }]
+const sections: NavSection[] = [
+  { items: [{ label: 'Home', to: '/portal' }] },
+  { title: 'Your company', items: [{ label: 'Colleagues', to: '/portal/colleagues', permission: 'portal.users.manage' }] },
+]
 
 /** The client portal. Internal users are sent to the internal app. */
 export const Route = createFileRoute('/portal')({

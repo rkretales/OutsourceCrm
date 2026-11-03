@@ -47,27 +47,11 @@ internal static class UserEndpoints
     }
 
     /// <summary>Replaces a pending invitation (for example, an expired one) with a new link; earlier links stop working.</summary>
-    private static async Task<Results<Ok<InviteUser.Response>, NotFound>> ReissueInvitation(
-        Guid id, HttpContext http, CrmDbContext db, TimeProvider clock, IOptions<AppOptions> app, CancellationToken ct)
+    private static async Task<Results<Ok<InvitedUser>, NotFound>> ReissueInvitation(
+        Guid id, CrmDbContext db, UserInvitations invitations, CancellationToken ct)
     {
         var user = await db.CompanyUsers.SingleOrDefaultAsync(u => u.Id == id, ct);
-        if (user is null)
-        {
-            return TypedResults.NotFound();
-        }
-
-        if (StatusOf(user) != UserStatus.Invited)
-        {
-            throw new DomainException("Only a user who has not yet accepted their invitation can be sent a new one.");
-        }
-
-        db.RemoveRange(await db.Set<Invitation>().Where(i => i.UserId == id).ToListAsync(ct));
-        var (invitation, token) = Invitation.Issue(user, clock.GetUtcNow());
-        db.Add(invitation);
-        await db.SaveChangesAsync(ct);
-
-        var link = $"{app.Value.PublicOrigin(http.Request)}/accept-invitation/{token}";
-        return TypedResults.Ok(new InviteUser.Response(user.Id, user.Email!, link, invitation.ExpiresAt));
+        return user is null ? TypedResults.NotFound() : TypedResults.Ok(await invitations.ReissueAsync(user, ct));
     }
 
     internal static UserStatus StatusOf(AppUser user) =>

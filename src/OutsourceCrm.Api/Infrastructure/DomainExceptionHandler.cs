@@ -5,8 +5,8 @@ namespace OutsourceCrm.Api.Infrastructure;
 
 /// <summary>
 /// Maps rule failures to ProblemDetails: a <see cref="DomainException"/> is a 400 with its message as
-/// <c>detail</c>, a <see cref="FieldValidationException"/> a 400 ValidationProblem keyed by field, and an
-/// <see cref="AccessDeniedException"/> a 403.
+/// <c>detail</c>, a <see cref="FieldValidationException"/> a 400 ValidationProblem keyed by field, a
+/// <see cref="ConflictException"/> a 409, and an <see cref="AccessDeniedException"/> a 403.
 /// </summary>
 internal sealed class DomainExceptionHandler(IProblemDetailsService problemDetails) : IExceptionHandler
 {
@@ -19,6 +19,10 @@ internal sealed class DomainExceptionHandler(IProblemDetailsService problemDetai
             DomainException => new ProblemDetails
             {
                 Status = StatusCodes.Status400BadRequest, Title = "Business rule violated", Detail = exception.Message,
+            },
+            ConflictException conflict => new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict, Title = conflict.Title, Detail = exception.Message,
             },
             AccessDeniedException => new ProblemDetails
             {

@@ -20,7 +20,7 @@ public sealed class DemoSignInTests(ApiFactory api)
     }
 
     [Fact]
-    public async Task Demo_mode_lists_one_account_per_internal_role_and_the_other_companys_owner()
+    public async Task Demo_mode_lists_one_account_per_internal_role_the_other_companys_owner_and_two_portal_users()
     {
         await using var demo = await DemoApiAsync();
         using var session = await ApiSession.StartAsync(demo);
@@ -37,7 +37,36 @@ public sealed class DemoSignInTests(ApiFactory api)
             "Harbor & Pine Outsourcing: Finance",
             "Harbor & Pine Outsourcing: Support Agent",
             "Meridian Talent Partners: Owner",
+            "Brightwater Logistics (client portal): Client Admin",
+            "Brightwater Logistics (client portal): Client Finance",
         ]);
+    }
+
+    [Fact]
+    public async Task The_demo_portal_user_signs_in_to_their_client_and_sees_its_seeded_data()
+    {
+        await using var demo = await DemoApiAsync();
+        using var session = await ApiSession.StartAsync(demo);
+
+        await session.PostAsync("/api/auth/demo-sign-in", new { email = "rosa.field@brightwater.demo" });
+        var me = await (await session.GetAsync("/api/me")).ShouldBeJsonAsync();
+
+        me.GetProperty("kind").GetString().ShouldBe("Portal");
+        me.GetProperty("client").GetProperty("name").GetString().ShouldBe("Brightwater Logistics");
+        (await (await session.GetAsync("/api/portal/users")).ShouldBeJsonAsync()).GetArrayLength().ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task The_demo_account_manager_sees_only_the_clients_on_their_team()
+    {
+        await using var demo = await DemoApiAsync();
+        using var session = await ApiSession.StartAsync(demo);
+
+        await session.PostAsync("/api/auth/demo-sign-in", new { email = "accounts@harborpine.demo" });
+        var clients = await (await session.GetAsync("/api/clients")).ShouldBeJsonAsync();
+
+        clients.GetProperty("items").EnumerateArray().Select(c => c.GetProperty("name").GetString()).ShouldBe(
+            ["Brightwater Logistics", "Kestrel Retail Group", "Northgate Health", "Tallis Education"]);
     }
 
     [Fact]

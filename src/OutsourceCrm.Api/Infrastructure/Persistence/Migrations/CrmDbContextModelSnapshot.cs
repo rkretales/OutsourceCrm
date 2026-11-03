@@ -200,6 +200,9 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_users");
 
+                    b.HasIndex("ClientId")
+                        .HasDatabaseName("ix_users_client_id");
+
                     b.HasIndex("CompanyId")
                         .HasDatabaseName("ix_users_company_id");
 
@@ -510,6 +513,12 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("OutsourceCrm.Api.Features.Access.AppUser", b =>
                 {
+                    b.HasOne("OutsourceCrm.Api.Features.Clients.Client", null)
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_users_clients_client_id");
+
                     b.HasOne("OutsourceCrm.Api.Features.Access.Company", null)
                         .WithMany()
                         .HasForeignKey("CompanyId")
