@@ -396,6 +396,25 @@
         }
       }
     },
+    "/api/portal/home": {
+      "get": {
+        "tags": [
+          "Portal"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalHome"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/portal/timesheets": {
       "get": {
         "tags": [
@@ -1599,6 +1618,42 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ReplaceAccountTeamRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/clients/{id}/health-override": {
+      "post": {
+        "tags": [
+          "Clients"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OverrideHealthRequest"
               }
             }
           },
@@ -3585,6 +3640,82 @@
           }
         }
       }
+    },
+    "/api/dashboards/workforce": {
+      "get": {
+        "tags": [
+          "Dashboards"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkforceDashboard"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dashboards/accounts": {
+      "get": {
+        "tags": [
+          "Dashboards"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountsDashboard"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dashboards/financial": {
+      "get": {
+        "tags": [
+          "Dashboards"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialDashboard"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dashboards/sales": {
+      "get": {
+        "tags": [
+          "Dashboards"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesDashboard"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3598,6 +3729,40 @@
           "password": {
             "minLength": 12,
             "type": "string"
+          }
+        }
+      },
+      "AccountsDashboard": {
+        "required": [
+          "clients",
+          "renewalsDue90Days",
+          "openRequests",
+          "requestsAtRiskOrBreached",
+          "breaches30Days"
+        ],
+        "type": "object",
+        "properties": {
+          "clients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientHealthRow"
+            }
+          },
+          "renewalsDue90Days": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "openRequests": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "requestsAtRiskOrBreached": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "breaches30Days": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -4313,7 +4478,8 @@
           "website",
           "createdAt",
           "accountManager",
-          "accountTeam"
+          "accountTeam",
+          "health"
         ],
         "type": "object",
         "properties": {
@@ -4356,6 +4522,36 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PersonSummary"
+            }
+          },
+          "health": {
+            "$ref": "#/components/schemas/HealthAssessment"
+          }
+        }
+      },
+      "ClientHealthRow": {
+        "required": [
+          "clientId",
+          "name",
+          "colour",
+          "reasons"
+        ],
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "colour": {
+            "$ref": "#/components/schemas/HealthColour"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           }
         }
@@ -5147,6 +5343,34 @@
           null
         ]
       },
+      "FinancialDashboard": {
+        "required": [
+          "revenueByMonth",
+          "outstanding",
+          "overdue",
+          "lastMonth"
+        ],
+        "type": "object",
+        "properties": {
+          "revenueByMonth": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthAmount"
+            }
+          },
+          "outstanding": {
+            "type": "number",
+            "format": "double"
+          },
+          "overdue": {
+            "type": "number",
+            "format": "double"
+          },
+          "lastMonth": {
+            "$ref": "#/components/schemas/MonthFinancials"
+          }
+        }
+      },
       "Forecast": {
         "required": [
           "stages",
@@ -5245,6 +5469,35 @@
           "Open",
           "Filled",
           "Cancelled"
+        ]
+      },
+      "HealthAssessment": {
+        "required": [
+          "colour",
+          "reasons",
+          "isOverridden"
+        ],
+        "type": "object",
+        "properties": {
+          "colour": {
+            "$ref": "#/components/schemas/HealthColour"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isOverridden": {
+            "type": "boolean"
+          }
+        }
+      },
+      "HealthColour": {
+        "enum": [
+          "Green",
+          "Amber",
+          "Red"
         ]
       },
       "HireApplicationRequest": {
@@ -5770,6 +6023,78 @@
           }
         }
       },
+      "MonthAmount": {
+        "required": [
+          "month",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "MonthCount": {
+        "required": [
+          "month",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "MonthFinancials": {
+        "required": [
+          "month",
+          "billable",
+          "staffCost",
+          "margin",
+          "marginPercent"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "billable": {
+            "type": "number",
+            "format": "double"
+          },
+          "staffCost": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "margin": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "marginPercent": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
       "MoveApplicationStageRequest": {
         "required": [
           "stage"
@@ -5849,6 +6174,22 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          }
+        }
+      },
+      "OverrideHealthRequest": {
+        "required": [
+          "colour",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "colour": {
+            "$ref": "#/components/schemas/HealthColour"
+          },
+          "note": {
+            "maxLength": 500,
+            "type": "string"
           }
         }
       },
@@ -6292,6 +6633,77 @@
           "stageChangedAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "PortalHome": {
+        "required": [
+          "team",
+          "startingSoon",
+          "timesheetsToApprove",
+          "openRequests",
+          "waitingOnYou",
+          "candidatesToReview",
+          "invoicesDue",
+          "invoicesOverdue"
+        ],
+        "type": "object",
+        "properties": {
+          "team": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "startingSoon": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "timesheetsToApprove": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "openRequests": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "waitingOnYou": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "candidatesToReview": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "invoicesDue": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "invoicesOverdue": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },
@@ -6851,6 +7263,55 @@
           }
         }
       },
+      "SalesDashboard": {
+        "required": [
+          "weightedForecast",
+          "openDeals",
+          "openMonthlyValue",
+          "won90Days",
+          "wonMonthlyValue90Days",
+          "lost90Days",
+          "winRatePercent",
+          "stages"
+        ],
+        "type": "object",
+        "properties": {
+          "weightedForecast": {
+            "type": "number",
+            "format": "double"
+          },
+          "openDeals": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "openMonthlyValue": {
+            "type": "number",
+            "format": "double"
+          },
+          "won90Days": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "wonMonthlyValue90Days": {
+            "type": "number",
+            "format": "double"
+          },
+          "lost90Days": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "winRatePercent": {
+            "type": "number",
+            "format": "double"
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StageForecast"
+            }
+          }
+        }
+      },
       "SignInRequest": {
         "required": [
           "email",
@@ -7277,6 +7738,50 @@
             ]
           }
         }
+      },
+      "WorkforceDashboard": {
+        "required": [
+          "placed",
+          "startingSoon",
+          "onBench",
+          "averageDaysOnBench",
+          "utilisationPercent",
+          "attrition90DaysPercent",
+          "headcountByMonth"
+        ],
+        "type": "object",
+        "properties": {
+          "placed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "startingSoon": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "onBench": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "averageDaysOnBench": {
+            "type": "number",
+            "format": "double"
+          },
+          "utilisationPercent": {
+            "type": "number",
+            "format": "double"
+          },
+          "attrition90DaysPercent": {
+            "type": "number",
+            "format": "double"
+          },
+          "headcountByMonth": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthCount"
+            }
+          }
+        }
       }
     }
   },
@@ -7322,6 +7827,9 @@
     },
     {
       "name": "Requests"
+    },
+    {
+      "name": "Dashboards"
     }
   ]
 }

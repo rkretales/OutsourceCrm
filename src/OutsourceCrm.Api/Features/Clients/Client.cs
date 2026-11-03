@@ -33,6 +33,15 @@ public sealed class Client : ICompanyOwned
     public Guid AccountManagerId { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
 
+    /// <summary>A colour someone set by hand, with why, for thirty days.</summary>
+    public HealthColour? HealthOverrideColour { get; private set; }
+
+    public string? HealthOverrideNote { get; private set; }
+    public DateTimeOffset? HealthOverrideSetAt { get; private set; }
+
+    public HealthOverride? HealthOverride =>
+        HealthOverrideColour is { } colour && HealthOverrideSetAt is { } at ? new HealthOverride(colour, HealthOverrideNote ?? "", at) : null;
+
     public IReadOnlyCollection<AccountTeamMember> AccountTeam => _accountTeam;
 
     private Client() { }
@@ -81,6 +90,14 @@ public sealed class Client : ICompanyOwned
         {
             _accountTeam.Add(new AccountTeamMember(Id, userId));
         }
+    }
+
+    /// <summary>Sets the client's health by hand for thirty days. The note says why, for whoever looks next.</summary>
+    public void OverrideHealth(HealthColour colour, string note, DateTimeOffset now)
+    {
+        HealthOverrideColour = colour;
+        HealthOverrideNote = OutsourceCrm.Api.Infrastructure.Text.Required(note, "note");
+        HealthOverrideSetAt = now;
     }
 }
 

@@ -19,6 +19,7 @@ internal static class ClientEndpoints
         clients.MapPost("/", CreateClient.Handle).RequirePermission(Permissions.ClientsManage);
         clients.MapPatch("/{id:guid}", ChangeClient.Handle).RequirePermission(Permissions.ClientsManage);
         clients.MapPut("/{id:guid}/account-team", ReplaceAccountTeam.Handle).RequirePermission(Permissions.ClientsManage);
+        clients.MapPost("/{id:guid}/health-override", OverrideHealth.Handle).RequirePermission(Permissions.ClientsManage);
     }
 
     public sealed record ClientListItem(
@@ -26,7 +27,7 @@ internal static class ClientEndpoints
 
     public sealed record ClientDetail(
         Guid Id, string Name, ClientStatus Status, string? Industry, string? Country, string? Website, DateTimeOffset CreatedAt,
-        PersonSummary AccountManager, IReadOnlyList<PersonSummary> AccountTeam);
+        PersonSummary AccountManager, IReadOnlyList<PersonSummary> AccountTeam, HealthAssessment Health);
 
     private static async Task<Paged<ClientListItem>> ListClients(
         [AsParameters] PageRequest page, string? search, ClientStatus? status, CrmDbContext db, CancellationToken ct)
@@ -50,7 +51,8 @@ internal static class ClientEndpoints
             .ToPagedAsync(page, ct);
     }
 
-    private static async Task<Results<Ok<ClientDetail>, NotFound>> GetClient(Guid id, CrmDbContext db, CancellationToken ct)
+    private static async Task<Results<Ok<ClientDetail>, NotFound>> GetClient(
+        Guid id, CrmDbContext db, CompanyCalendar calendar, TimeProvider clock, CancellationToken ct)
     {
         var client = await db.Clients.AsNoTracking().SingleOrDefaultAsync(c => c.Id == id, ct);
         if (client is null)
@@ -64,9 +66,10 @@ internal static class ClientEndpoints
             .Select(u => new PersonSummary(u.Id, u.DisplayName, u.Email!))
             .ToDictionaryAsync(p => p.Id, ct);
 
+        var health = await HealthSignalsReader.AssessAsync(db, [client.Id], await calendar.TodayAsync(ct), clock.GetUtcNow(), ct);
         return TypedResults.Ok(new ClientDetail(
             client.Id, client.Name, client.Status, client.Industry, client.Country, client.Website, client.CreatedAt,
-            people[client.AccountManagerId], [.. teamIds.Select(userId => people[userId]).OrderBy(p => p.DisplayName)]));
+            people[client.AccountManagerId], [.. teamIds.Select(userId => people[userId]).OrderBy(p => p.DisplayName)], health[client.Id]));
     }
 
     /// <summary>Who can be an account manager or on an account team. Needs only clients.manage, unlike the users admin list.</summary>

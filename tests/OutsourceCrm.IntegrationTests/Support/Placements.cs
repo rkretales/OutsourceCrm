@@ -86,4 +86,14 @@ public sealed class Placements(WebApplicationFactory<Program> api, Company compa
             .Where(d => d.Id == deployment)
             .ExecuteUpdateAsync(set => set.SetProperty(d => d.StartDate, start).SetProperty(d => d.Status, DeploymentStatus.Active));
     }
+
+    /// <summary>Moves an issued invoice's due date into the past, as if the client had not paid in time.</summary>
+    public async Task MakeOverdueAsync(Guid invoice, int daysOverdue)
+    {
+        await using var scope = api.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<CrmDbContext>();
+        await db.Invoices.IgnoreQueryFilters()
+            .Where(i => i.Id == invoice)
+            .ExecuteUpdateAsync(set => set.SetProperty(i => i.DueOn, Today.AddDays(-daysOverdue)));
+    }
 }

@@ -14,6 +14,9 @@ internal sealed class ClientConfiguration : IEntityTypeConfiguration<Client>
         builder.Property(c => c.Industry).HasMaxLength(100);
         builder.Property(c => c.Country).HasMaxLength(2).IsFixedLength();
         builder.Property(c => c.Website).HasMaxLength(300);
+        builder.Property(c => c.HealthOverrideColour).HasConversion<string>().HasMaxLength(8);
+        builder.Property(c => c.HealthOverrideNote).HasMaxLength(500);
+        builder.Ignore(c => c.HealthOverride);
         builder.HasOne<Company>().WithMany().HasForeignKey(c => c.CompanyId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<AppUser>().WithMany().HasForeignKey(c => c.AccountManagerId).OnDelete(DeleteBehavior.Restrict);
 

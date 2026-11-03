@@ -543,6 +543,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/portal/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PortalHome"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/portal/timesheets": {
         parameters: {
             query?: never;
@@ -1916,6 +1951,52 @@ export interface paths {
             };
         };
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/clients/{id}/health-override": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["OverrideHealthRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -3946,12 +4027,163 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/dashboards/workforce": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkforceDashboard"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboards/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AccountsDashboard"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboards/financial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FinancialDashboard"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboards/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SalesDashboard"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         AcceptInvitationRequest: {
             password: string;
+        };
+        AccountsDashboard: {
+            clients: components["schemas"]["ClientHealthRow"][];
+            /** Format: int32 */
+            renewalsDue90Days: number;
+            /** Format: int32 */
+            openRequests: number;
+            /** Format: int32 */
+            requestsAtRiskOrBreached: number;
+            /** Format: int32 */
+            breaches30Days: number;
         };
         AddCandidateRequest: {
             fullName: string;
@@ -4140,6 +4372,14 @@ export interface components {
             createdAt: string;
             accountManager: components["schemas"]["PersonSummary"];
             accountTeam: components["schemas"]["PersonSummary"][];
+            health: components["schemas"]["HealthAssessment"];
+        };
+        ClientHealthRow: {
+            /** Format: uuid */
+            clientId: string;
+            name: string;
+            colour: components["schemas"]["HealthColour"];
+            reasons: string[];
         };
         ClientListItem: {
             /** Format: uuid */
@@ -4358,6 +4598,14 @@ export interface components {
         };
         /** @enum {unknown} */
         EndReason: "Resigned" | "Terminated" | "ClientEnded" | "ContractEnded" | "Redeployed" | null;
+        FinancialDashboard: {
+            revenueByMonth: components["schemas"]["MonthAmount"][];
+            /** Format: double */
+            outstanding: number;
+            /** Format: double */
+            overdue: number;
+            lastMonth: components["schemas"]["MonthFinancials"];
+        };
         Forecast: {
             stages: components["schemas"]["StageForecast"][];
             /** Format: double */
@@ -4388,6 +4636,13 @@ export interface components {
         };
         /** @enum {unknown} */
         HeadcountRequestStatus: "AwaitingContract" | "Open" | "Filled" | "Cancelled";
+        HealthAssessment: {
+            colour: components["schemas"]["HealthColour"];
+            reasons: string[];
+            isOverridden: boolean;
+        };
+        /** @enum {unknown} */
+        HealthColour: "Green" | "Amber" | "Red";
         HireApplicationRequest: {
             /** Format: date */
             startDate: string;
@@ -4537,6 +4792,27 @@ export interface components {
             /** Format: date-time */
             at: string;
         };
+        MonthAmount: {
+            month: string;
+            /** Format: double */
+            amount: number;
+        };
+        MonthCount: {
+            month: string;
+            /** Format: int32 */
+            count: number;
+        };
+        MonthFinancials: {
+            month: string;
+            /** Format: double */
+            billable: number;
+            /** Format: double */
+            staffCost: null | number;
+            /** Format: double */
+            margin: null | number;
+            /** Format: double */
+            marginPercent: null | number;
+        };
         MoveApplicationStageRequest: {
             stage: components["schemas"]["ApplicationStage"];
         };
@@ -4561,6 +4837,10 @@ export interface components {
         OpenDealResponse: {
             /** Format: uuid */
             id: string;
+        };
+        OverrideHealthRequest: {
+            colour: components["schemas"]["HealthColour"];
+            note: string;
         };
         PagedOfBenchEntry: {
             items: components["schemas"]["BenchEntry"][];
@@ -4695,6 +4975,24 @@ export interface components {
             reason: null | string;
             /** Format: date-time */
             stageChangedAt: string;
+        };
+        PortalHome: {
+            /** Format: int32 */
+            team: null | number;
+            /** Format: int32 */
+            startingSoon: null | number;
+            /** Format: int32 */
+            timesheetsToApprove: null | number;
+            /** Format: int32 */
+            openRequests: null | number;
+            /** Format: int32 */
+            waitingOnYou: null | number;
+            /** Format: int32 */
+            candidatesToReview: null | number;
+            /** Format: double */
+            invoicesDue: null | number;
+            /** Format: double */
+            invoicesOverdue: null | number;
         };
         PortalUser: {
             /** Format: uuid */
@@ -4846,6 +5144,23 @@ export interface components {
         RunInvoicesRequest: {
             month: string;
         };
+        SalesDashboard: {
+            /** Format: double */
+            weightedForecast: number;
+            /** Format: int32 */
+            openDeals: number;
+            /** Format: double */
+            openMonthlyValue: number;
+            /** Format: int32 */
+            won90Days: number;
+            /** Format: double */
+            wonMonthlyValue90Days: number;
+            /** Format: int32 */
+            lost90Days: number;
+            /** Format: double */
+            winRatePercent: number;
+            stages: components["schemas"]["StageForecast"][];
+        };
         SignInRequest: {
             email: string;
             password: string;
@@ -4965,6 +5280,21 @@ export interface components {
         };
         WinDealResponse: {
             headcountRequest: null | components["schemas"]["WinDealHeadcountRequestSummary"];
+        };
+        WorkforceDashboard: {
+            /** Format: int32 */
+            placed: number;
+            /** Format: int32 */
+            startingSoon: number;
+            /** Format: int32 */
+            onBench: number;
+            /** Format: double */
+            averageDaysOnBench: number;
+            /** Format: double */
+            utilisationPercent: number;
+            /** Format: double */
+            attrition90DaysPercent: number;
+            headcountByMonth: components["schemas"]["MonthCount"][];
         };
     };
     responses: never;

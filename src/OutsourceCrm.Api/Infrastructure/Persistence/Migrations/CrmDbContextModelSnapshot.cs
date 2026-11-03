@@ -395,6 +395,20 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<string>("HealthOverrideColour")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("health_override_colour");
+
+                    b.Property<string>("HealthOverrideNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("health_override_note");
+
+                    b.Property<DateTimeOffset?>("HealthOverrideSetAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("health_override_set_at");
+
                     b.Property<string>("Industry")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
