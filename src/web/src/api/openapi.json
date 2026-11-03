@@ -58,6 +58,49 @@
         }
       }
     },
+    "/api/auth/providers": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Providers"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/sso/authentik": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/auth/sso/authentik/complete": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/me": {
       "get": {
         "tags": [
@@ -6775,6 +6818,17 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          }
+        }
+      },
+      "Providers": {
+        "required": [
+          "authentik"
+        ],
+        "type": "object",
+        "properties": {
+          "authentik": {
+            "type": "boolean"
           }
         }
       },

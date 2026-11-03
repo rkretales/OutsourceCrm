@@ -17,6 +17,7 @@ internal static class AuthEndpoints
         auth.MapGet("/antiforgery", IssueAntiforgeryToken).AllowAnonymous();
         auth.MapPost("/sign-in", SignIn).AllowAnonymous();
         auth.MapPost("/sign-out", SignOut);
+        auth.MapSso();
 
         api.MapGet("/me", GetMe).WithTags("Auth");
     }

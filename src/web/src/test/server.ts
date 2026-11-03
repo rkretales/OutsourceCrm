@@ -10,6 +10,8 @@ export const baseHandlers = [
   http.get('/api/auth/antiforgery', () => HttpResponse.json({ token: 'test-xsrf' })),
   // Demo mode is off unless a test turns it on.
   http.get('/api/auth/demo-users', () => problem(404, 'Not Found')),
+  // Company SSO is off unless a test turns it on.
+  http.get('/api/auth/providers', () => HttpResponse.json({ authentik: false })),
 ]
 
 export const server = setupServer(...baseHandlers)

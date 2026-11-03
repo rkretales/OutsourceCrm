@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Form } from 'react-aria-components'
@@ -9,9 +10,10 @@ import { applyServerErrors } from '@/components/form/serverErrors'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { DemoAccounts } from '@/features/auth/DemoAccounts'
-import { meQuery, useSignIn } from '@/features/auth/session'
+import { meQuery, providersQuery, useSignIn } from '@/features/auth/session'
 
 export const Route = createFileRoute('/sign-in')({
+  validateSearch: z.object({ sso: z.literal('failed').optional().catch(undefined) }),
   beforeLoad: async ({ context }) => {
     if (await context.queryClient.ensureQueryData(meQuery)) throw redirect({ to: '/' })
   },
@@ -24,6 +26,8 @@ const schema = z.object({
 })
 
 function SignInPage() {
+  const { sso } = Route.useSearch()
+  const { data: providers } = useQuery(providersQuery)
   const navigate = useNavigate()
   const signIn = useSignIn()
   const [failure, setFailure] = useState<string | null>(null)
@@ -50,6 +54,9 @@ function SignInPage() {
         <div className="rounded-lg border border-line bg-surface p-6">
           <h1 className="mb-5 text-lg font-semibold">Sign in</h1>
           <Form onSubmit={submit} validationBehavior="aria" className="flex flex-col gap-4">
+            {sso === 'failed' && (
+              <Alert>Company SSO did not sign you in. Your SSO email must be verified and match an active account here.</Alert>
+            )}
             {failure && <Alert>{failure}</Alert>}
             <FormTextField control={control} name="email" label="Email" type="email" autoComplete="username" isRequired />
             <FormTextField control={control} name="password" label="Password" type="password" autoComplete="current-password" isRequired />
@@ -57,6 +64,17 @@ function SignInPage() {
               Sign in
             </Button>
           </Form>
+          {providers?.authentik && (
+            <div className="mt-4 border-t border-line pt-4">
+              {/* A full page load: the browser goes to the identity provider and back. */}
+              <a
+                href="/api/auth/sso/authentik"
+                className="flex h-9 items-center justify-center rounded-md border border-line-strong text-sm font-medium hover:bg-subtle"
+              >
+                Sign in with company SSO
+              </a>
+            </div>
+          )}
         </div>
         <DemoAccounts />
       </div>

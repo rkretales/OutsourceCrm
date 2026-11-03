@@ -55,6 +55,13 @@ export function useSignOut() {
 export type DemoUser = components['schemas']['DemoUser']
 
 /** The seeded demo accounts, or an empty list when the API is not in demo mode. */
+/** Which external sign-ins this deployment offers. Company SSO (Authentik) is optional (ADR 0003). */
+export const providersQuery = queryOptions({
+  queryKey: ['auth-providers'],
+  staleTime: Infinity,
+  queryFn: async () => (await api.GET('/api/auth/providers')).data ?? { authentik: false },
+})
+
 export const demoUsersQuery = queryOptions({
   queryKey: ['demo-users'],
   staleTime: Infinity,

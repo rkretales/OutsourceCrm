@@ -93,3 +93,15 @@ test('without demo mode the sign-in page shows only the form', async () => {
   expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Demo accounts' })).not.toBeInTheDocument()
 })
+
+test('company SSO is offered when it is set up, and a failed SSO sign-in says why', async () => {
+  server.use(
+    http.get('/api/me', () => problem(401, 'Unauthorized')),
+    http.get('/api/auth/providers', () => HttpResponse.json({ authentik: true })),
+  )
+
+  render(<App initialPath="/sign-in?sso=failed" />)
+
+  expect(await screen.findByRole('link', { name: 'Sign in with company SSO' })).toHaveAttribute('href', '/api/auth/sso/authentik')
+  expect(screen.getByText(/Company SSO did not sign you in/)).toBeInTheDocument()
+})
