@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using OutsourceCrm.Api.Features.Access;
 using OutsourceCrm.Api.Features.Clients;
 using OutsourceCrm.Api.Features.Contracts;
+using OutsourceCrm.Api.Features.Invoicing;
 using OutsourceCrm.Api.Features.Pipeline;
 using OutsourceCrm.Api.Features.Recruitment;
 using OutsourceCrm.Api.Features.Staff;
@@ -46,6 +47,7 @@ public sealed class CrmDbContext(DbContextOptions<CrmDbContext> options, Company
     public DbSet<StaffMember> StaffMembers => Set<StaffMember>();
     public DbSet<Deployment> Deployments => Set<Deployment>();
     public DbSet<Timesheet> Timesheets => Set<Timesheet>();
+    public DbSet<Invoice> Invoices => Set<Invoice>();
 
     /// <summary>
     /// Users of the current company. Identity's own lookups (sign-in by email, security stamp checks)

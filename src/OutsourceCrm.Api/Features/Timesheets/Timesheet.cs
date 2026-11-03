@@ -37,9 +37,40 @@ public sealed class Timesheet : ICompanyOwned, IClientOwned
     /// <summary>Approved by the company's rules because the client did not act in time, not by the client.</summary>
     public bool DeemedApproved { get; private set; }
 
+    /// <summary>For each day, the invoice that billed its hours, if one has. Voiding an invoice clears its days.</summary>
+    public Guid?[] InvoicedBy { get; private set; } = new Guid?[7];
+
     public int Version { get; private set; }
 
     public decimal TotalHours => Hours.Sum();
+
+    /// <summary>Approved days with hours that no invoice has billed yet, up to <paramref name="lastDay"/>.</summary>
+    public IEnumerable<(DateOnly Day, decimal Hours)> UnbilledDaysUpTo(DateOnly lastDay) =>
+        Status != TimesheetStatus.Approved
+            ? []
+            : Enumerable.Range(0, 7)
+                .Where(d => Hours[d] > 0 && InvoicedBy[d] is null && WeekStart.AddDays(d) <= lastDay)
+                .Select(d => (WeekStart.AddDays(d), Hours[d]));
+
+    /// <summary>Records that <paramref name="invoiceId"/> bills the given days.</summary>
+    public void MarkInvoiced(Guid invoiceId, IEnumerable<DateOnly> days)
+    {
+        var billed = InvoicedBy.ToArray();
+        foreach (var day in days)
+        {
+            billed[day.DayNumber - WeekStart.DayNumber] = invoiceId;
+        }
+
+        InvoicedBy = billed;
+        Version++;
+    }
+
+    /// <summary>Frees the days an invoice billed, when that invoice is rebuilt or voided.</summary>
+    public void ReleaseInvoice(Guid invoiceId)
+    {
+        InvoicedBy = [.. InvoicedBy.Select(id => id == invoiceId ? null : id)];
+        Version++;
+    }
 
     /// <summary>What the client sees: anything sent to them. Drafts are the company's own business.</summary>
     public static readonly Expression<Func<Timesheet, bool>> VisibleToClient = t => t.Status != TimesheetStatus.Draft;

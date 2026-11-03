@@ -2,6 +2,7 @@ using OutsourceCrm.Api.Features.Access;
 using OutsourceCrm.Api.Features.Clients;
 using OutsourceCrm.Api.Features.Contracts;
 using OutsourceCrm.Api.Features.Demo;
+using OutsourceCrm.Api.Features.Invoicing;
 using OutsourceCrm.Api.Features.Pipeline;
 using OutsourceCrm.Api.Features.Recruitment;
 using OutsourceCrm.Api.Features.Staff;
@@ -52,6 +53,7 @@ internal static class FeatureRegistration
         portal.MapPortalCandidates();
         portal.MapPortalTeam();
         portal.MapPortalTimesheets();
+        portal.MapPortalInvoices();
 
         var internalApi = api.MapGroup("").RequireAuthorization(UserKindPolicies.Internal);
         internalApi.MapRoles();
@@ -67,5 +69,6 @@ internal static class FeatureRegistration
         internalApi.MapDeployments();
         internalApi.MapStaff();
         internalApi.MapTimesheets();
+        internalApi.MapInvoices();
     }
 }

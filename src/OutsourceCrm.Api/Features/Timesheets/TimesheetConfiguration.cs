@@ -10,6 +10,9 @@ internal sealed class TimesheetConfiguration : IEntityTypeConfiguration<Timeshee
     public void Configure(EntityTypeBuilder<Timesheet> builder)
     {
         builder.Property(t => t.Hours).HasColumnType("numeric(4,2)[]");
+        builder.Property(t => t.InvoicedBy).HasColumnType("uuid[]");
+        // Rebuilding or voiding an invoice finds the timesheets whose days it billed.
+        builder.HasIndex(t => t.InvoicedBy).HasMethod("gin");
         builder.Property(t => t.Status).HasConversion<string>().HasMaxLength(16);
         builder.Property(t => t.RejectionComment).HasMaxLength(500);
         builder.Property(t => t.Version).IsConcurrencyToken();
