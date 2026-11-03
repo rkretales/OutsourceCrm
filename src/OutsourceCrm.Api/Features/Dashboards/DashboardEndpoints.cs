@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using OutsourceCrm.Api.Features.Access;
 using OutsourceCrm.Api.Features.Clients;
@@ -44,9 +45,9 @@ internal static class DashboardEndpoints
     /// <summary><see cref="StaffCost"/>, <see cref="Margin"/> and <see cref="MarginPercent"/> are left out without rates.view.</summary>
     public sealed record MonthFinancials(
         string Month, decimal Billable,
-        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] decimal? StaffCost,
-        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] decimal? Margin,
-        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] decimal? MarginPercent);
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] decimal? StaffCost,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] decimal? Margin,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] decimal? MarginPercent);
 
     public sealed record FinancialDashboard(IReadOnlyList<MonthAmount> RevenueByMonth, decimal Outstanding, decimal Overdue, MonthFinancials LastMonth);
 
@@ -63,9 +64,11 @@ internal static class DashboardEndpoints
         var placed = deployments.Count(d => d.Status == DeploymentStatus.Active);
         var starting = deployments.Count(d => d.Status == DeploymentStatus.Pending);
 
-        // The bench is company-wide: someone placed with any client is not on it.
-        var current = await db.Deployments.IgnoreQueryFilters([CrmDbContext.ClientFilter]).Where(Deployment.Current).Select(d => d.StaffMemberId).ToListAsync(ct);
+        // The bench is company-wide: someone placed with any client is not on it. Utilisation compares it with everyone
+        // placed company-wide, so an account manager's figure is not their own clients against the whole bench.
         var allDeployments = db.Deployments.IgnoreQueryFilters([CrmDbContext.ClientFilter]);
+        var current = await allDeployments.Where(Deployment.Current).Select(d => d.StaffMemberId).ToListAsync(ct);
+        var placedCompanyWide = await allDeployments.CountAsync(d => d.Status == DeploymentStatus.Active, ct);
         var bench = await db.StaffMembers.Where(s => !current.Contains(s.Id))
             .Select(s => new
             {
@@ -78,13 +81,18 @@ internal static class DashboardEndpoints
         var exits = deployments.Count(d => d.Status == DeploymentStatus.Ended && d.EndDate >= today.AddDays(-90)
             && d.EndReason is EndReason.Resigned or EndReason.Terminated);
         var months = LastMonths(today, 12);
-        var headcount = months.Select(m => new MonthCount(m.ToString(), deployments.Count(d => d.StartDate <= m.Last && (d.EndDate is null || d.EndDate >= m.Last)
-            && d.Status != DeploymentStatus.Pending))).ToList();
+        // Each month's headcount at its last day; the current month's as of today, not a month end still to come.
+        var headcount = months.Select(m =>
+        {
+            var asOf = m.Last < today ? m.Last : today;
+            return new MonthCount(m.ToString(), deployments.Count(d => d.StartDate <= asOf && (d.EndDate is null || d.EndDate >= asOf)
+                && d.Status != DeploymentStatus.Pending));
+        }).ToList();
         var averageHeadcount = headcount.TakeLast(3).Average(h => h.Count);
 
         return new WorkforceDashboard(
             placed, starting, bench.Count, averageBench,
-            Percent(placed, placed + bench.Count),
+            Percent(placedCompanyWide, placedCompanyWide + bench.Count),
             averageHeadcount == 0 ? 0 : Math.Round(exits / averageHeadcount * 100, 1),
             headcount);
     }
@@ -105,7 +113,9 @@ internal static class DashboardEndpoints
             return first.State is SlaState.AtRisk or SlaState.Breached || resolution.State is SlaState.AtRisk or SlaState.Breached;
         });
         var since30 = now.AddDays(-30);
-        var breaches = await db.Requests.CountAsync(r => r.FirstResponseBreachedAt >= since30 || r.ResolutionBreachedAt >= since30, ct);
+        // Each target missed is a breach, as in client health.
+        var breaches = await db.Requests.CountAsync(r => r.FirstResponseBreachedAt >= since30, ct)
+            + await db.Requests.CountAsync(r => r.ResolutionBreachedAt >= since30, ct);
 
         return new AccountsDashboard(
             // Worst first, so the accounts needing attention lead.
@@ -135,25 +145,34 @@ internal static class DashboardEndpoints
     }
 
     /// <summary>
-    /// What a month's per-seat work was worth and cost: each deployment's share of its rate and of its person's monthly
-    /// cost, by calendar day. Hourly work is billed from timesheets and is not in this figure.
+    /// What a month's per-seat work was worth and cost: each deployment's share of its role's rates (split at rate
+    /// changes, as the invoice run does) and of its person's monthly cost, by calendar day. Hourly work is billed from
+    /// timesheets and is not in this figure.
     /// </summary>
     private static async Task<MonthFinancials> MonthFinancialsAsync(CrmDbContext db, BillingMonth month, bool seesCost, CancellationToken ct)
     {
         var rows = await db.Deployments
             .Where(d => d.Status != DeploymentStatus.Cancelled && d.StartDate <= month.Last && (d.EndDate == null || d.EndDate >= month.First))
-            .Join(db.Set<RateLine>(), d => d.RateLineId, l => l.Id, (d, l) => new { d.StaffMemberId, d.StartDate, d.EndDate, l.BillingModel, l.Rate, l.EffectiveFrom, l.EffectiveTo })
-            .Where(x => x.BillingModel == BillingModel.PerSeatMonthly)
-            .Join(db.StaffMembers, x => x.StaffMemberId, s => s.Id, (x, s) => new { x.StartDate, x.EndDate, x.Rate, x.EffectiveFrom, x.EffectiveTo, s.MonthlyCost })
+            .Join(db.StaffMembers, d => d.StaffMemberId, s => s.Id, (d, s) => new { d.RateLineId, d.StartDate, d.EndDate, s.MonthlyCost })
             .ToListAsync(ct);
+        var lineIds = rows.Select(r => r.RateLineId).Distinct().ToList();
+        var contracts = await db.Contracts.AsNoTracking().Include(c => c.RateLines)
+            .Where(c => c.RateLines.Any(l => lineIds.Contains(l.Id)))
+            .ToListAsync(ct);
+        var lines = contracts.SelectMany(c => c.RateLines.Select(l => (Contract: c, Line: l))).ToDictionary(x => x.Line.Id);
+        var perSeat = rows.Where(r => lines[r.RateLineId].Line.BillingModel == BillingModel.PerSeatMonthly).ToList();
 
-        var billable = rows.Sum(r => Proration.PerSeat(month, r.StartDate, r.EndDate, [new RatePeriod(r.EffectiveFrom, r.EffectiveTo, r.Rate)]).Sum(c => c.Amount));
+        var billable = perSeat.Sum(r =>
+        {
+            var (contract, line) = lines[r.RateLineId];
+            return Proration.PerSeat(month, r.StartDate, r.EndDate, SeatRates.For(contract, line.RoleTitle)).Sum(c => c.Amount);
+        });
         if (!seesCost)
         {
             return new MonthFinancials(month.ToString(), billable, null, null, null);
         }
 
-        var cost = rows.Where(r => r.MonthlyCost is not null)
+        var cost = perSeat.Where(r => r.MonthlyCost is not null)
             .Sum(r => Proration.PerSeat(month, r.StartDate, r.EndDate, [new RatePeriod(month.First, null, r.MonthlyCost!.Value)]).Sum(c => c.Amount));
         var margin = billable - cost;
         return new MonthFinancials(month.ToString(), billable, cost, margin, billable == 0 ? 0 : Math.Round(margin / billable * 100, 1));
@@ -171,7 +190,7 @@ internal static class DashboardEndpoints
         {
             var inStage = open.Where(d => d.Stage == stage).ToList();
             var value = inStage.Sum(d => d.Seats * d.MonthlyRate);
-            return new DealEndpoints.StageForecast(stage, (int)(Deal.Probability(stage) * 100), inStage.Count, value, decimal.Round(value * Deal.Probability(stage), 2));
+            return new DealEndpoints.StageForecast(stage, (int)(Deal.Probability(stage) * 100), inStage.Count, value, Proration.Round(value * Deal.Probability(stage)));
         }).ToList();
 
         return new SalesDashboard(

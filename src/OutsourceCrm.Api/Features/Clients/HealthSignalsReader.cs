@@ -14,9 +14,11 @@ public static class HealthSignalsReader
         CrmDbContext db, IReadOnlyCollection<Guid> clientIds, DateOnly today, DateTimeOffset now, CancellationToken ct)
     {
         var since30 = now.AddDays(-30);
+        // Each target missed is a breach, so a request that missed both its first response and its resolution counts twice.
         var breaches = await db.Requests
             .Where(r => clientIds.Contains(r.ClientId) && (r.FirstResponseBreachedAt >= since30 || r.ResolutionBreachedAt >= since30))
-            .GroupBy(r => r.ClientId).Select(g => new { g.Key, Count = g.Count() })
+            .GroupBy(r => r.ClientId)
+            .Select(g => new { g.Key, Count = g.Count(r => r.FirstResponseBreachedAt >= since30) + g.Count(r => r.ResolutionBreachedAt >= since30) })
             .ToDictionaryAsync(g => g.Key, g => g.Count, ct);
 
         var overdue = await db.Invoices

@@ -79,7 +79,7 @@ Portal permissions: `portal.team.view`, `portal.timesheets.approve`, `portal.inv
 - Every client has exactly one account manager, who is always on its account team.
 - Client names are unique within a company, ignoring case, including clients outside the user's data scope.
 - A user whose data scope is *Assigned* joins the account team of any client they create, so it stays visible to them.
-- **Health** is Red if any of these hold: an SLA breach in the last 30 days; an invoice more than 30 days overdue; two or more attrition exits in the last 90 days. Otherwise it is Amber if any of these hold: one SLA breach or one attrition exit in those windows; any overdue invoice; the contract ends within 60 days with no open renewal deal. Otherwise it is Green. The reasons are returned with the colour. A manual override needs a note and expires after 30 days.
+- **Health** is Red if any of these hold: an SLA breach in the last 30 days; an invoice more than 30 days overdue; two or more attrition exits in the last 90 days. Otherwise it is Amber if any of these hold: one SLA breach or one attrition exit in those windows; any overdue invoice; a contract that does not auto-renew ends within 60 days with no open renewal deal. Each SLA target missed counts as a breach. Otherwise it is Green. The reasons are returned with the colour. A manual override needs a note and expires after 30 days.
 
 ### Contracts and rate lines
 - A contract has a start date, an optional end date, payment terms in days, an auto-renew flag, a renewal term in months and optional SLA overrides.
@@ -146,11 +146,11 @@ Portal permissions: `portal.team.view`, `portal.timesheets.approve`, `portal.inv
 - SLA state for each target is `OnTrack`, `AtRisk` (80% or more elapsed) or `Breached` (more than 100%), or `Met` or `Missed` once stopped. A breach is recorded when it is first observed: by the hourly watch while the request is being worked, and at every status change, so a resolved request's results are final.
 
 ### Dashboards
-- **Workforce** (reports.operational): people placed, starting soon and on the bench (with average days); utilisation (placed ÷ placed + bench); attrition over 90 days against average headcount; headcount at each month end for 12 months.
+- **Workforce** (reports.operational): people placed, starting soon and on the bench (with average days); utilisation (placed ÷ placed + bench, both company-wide, since the bench belongs to no client); attrition over 90 days against average headcount; headcount at each month end for 12 months (the current month as of today). The other figures cover the clients the caller can see.
 - **Accounts** (reports.operational): every active client's health, worst first, with reasons; open requests and those at risk or breached; SLA breaches in 30 days; renewals due in 90 days.
 - **Financial** (reports.financial): invoiced revenue (subtotal) per month for 12 months; outstanding and overdue totals; last month's per-seat billing, and, with `rates.view`, staff cost and gross margin.
 - **Sales** (pipeline.view): weighted forecast, open deals and value, deals won and lost in 90 days, win rate.
-- **Portal home**: counts for the areas the portal user can open (team, timesheets to approve, requests waiting on them, candidates to review, invoices due and overdue); the rest are null.
+- **Portal home**: counts for the areas the portal user can open (team, people starting soon, timesheets to approve, open requests and those waiting on them, candidates to review), and the amounts of invoices due and overdue; the rest are null.
 
 ## 5. API contract
 

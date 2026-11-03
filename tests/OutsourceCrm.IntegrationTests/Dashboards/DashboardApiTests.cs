@@ -71,6 +71,30 @@ public sealed class DashboardApiTests(ApiFactory api)
     }
 
     [Fact]
+    public async Task Last_months_seat_billing_follows_a_rate_change_within_the_month()
+    {
+        var placements = await Placements.StartAsync(api);
+        var (_, deployment) = await placements.PlaceAsync("Maya Lindqvist", Placements.Today);
+        await placements.BackdateAsync(deployment, Placements.Today.AddMonths(-3));
+        var contract = (await (await placements.Admin.GetAsync($"/api/contracts?clientId={placements.Client}")).ShouldBeJsonAsync())
+            .GetProperty("items")[0].GetProperty("id").GetGuid();
+        var line = (await (await placements.Admin.GetAsync($"/api/contracts/{contract}")).ShouldBeJsonAsync()).GetProperty("rateLines")[0].GetProperty("id").GetGuid();
+        var lastMonth = new DateOnly(Placements.Today.Year, Placements.Today.Month, 1).AddMonths(-1);
+        var days = DateTime.DaysInMonth(lastMonth.Year, lastMonth.Month);
+        (await placements.Admin.PatchAsync($"/api/rate-lines/{line}", new { effectiveTo = Iso(lastMonth.AddDays(14)) })).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        (await placements.Admin.PostAsync($"/api/contracts/{contract}/rate-lines", new
+        {
+            roleTitle = "Support Agent", billingModel = "PerSeatMonthly", rate = 2900m, effectiveFrom = Iso(lastMonth.AddDays(15)),
+        })).StatusCode.ShouldBe(HttpStatusCode.Created);
+
+        var financial = await (await placements.Admin.GetAsync("/api/dashboards/financial")).ShouldBeJsonAsync();
+
+        // 15 days at 1,900 a month and the rest at 2,900, each prorated by calendar day.
+        var expected = Math.Round(1900m * 15 / days, 2, MidpointRounding.AwayFromZero) + Math.Round(2900m * (days - 15) / days, 2, MidpointRounding.AwayFromZero);
+        financial.GetProperty("lastMonth").GetProperty("billable").GetDecimal().ShouldBe(expected);
+    }
+
+    [Fact]
     public async Task The_sales_dashboard_shows_the_forecast_and_the_win_rate()
     {
         var placements = await Placements.StartAsync(api);

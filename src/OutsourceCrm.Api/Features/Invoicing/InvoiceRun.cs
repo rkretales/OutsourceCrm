@@ -70,8 +70,9 @@ public static class InvoiceRun
             .Join(db.StaffMembers, d => d.StaffMemberId, s => s.Id, (d, s) => new { Deployment = d, s.FullName })
             .ToListAsync(ct);
 
-        var seats = await SeatsAsync(db, contract, month, deployments.Select(x => (x.Deployment, x.FullName)).ToList(), ct);
-        var (hours, hourDays, warnings) = await HoursAsync(db, contract, month, deployments.Select(x => (x.Deployment, x.FullName)).ToList(), ct);
+        var named = deployments.Select(x => (x.Deployment, x.FullName)).ToList();
+        var seats = await SeatsAsync(db, contract, month, named, ct);
+        var (hours, hourDays, warnings) = await HoursAsync(db, contract, month, named, ct);
         var lines = InvoiceLines.Build(month, seats, hours);
         if (lines.Count == 0 && draft is not { HasManualLines: true })
         {
@@ -117,13 +118,7 @@ public static class InvoiceRun
             .Select(x =>
             {
                 var role = Line(contract, x.Deployment).RoleTitle;
-                // Every per-seat rate the role has had, so a mid-month rate change splits the month.
-                var rates = contract.RateLines
-                    .Where(l => l.BillingModel == BillingModel.PerSeatMonthly && string.Equals(l.RoleTitle, role, StringComparison.OrdinalIgnoreCase))
-                    // A rate with no last day runs with the contract, so it stops when the contract ends.
-                    .Select(l => new RatePeriod(l.EffectiveFrom, l.EffectiveTo ?? contract.EndDate, l.Rate))
-                    .ToList();
-                return new SeatInput(x.Deployment.Id, x.Name, role, x.Deployment.StartDate, x.Deployment.EndDate, rates);
+                return new SeatInput(x.Deployment.Id, x.Name, role, x.Deployment.StartDate, x.Deployment.EndDate, SeatRates.For(contract, role));
             })];
     }
 

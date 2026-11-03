@@ -9,6 +9,7 @@ internal sealed class ClientConfiguration : IEntityTypeConfiguration<Client>
     public void Configure(EntityTypeBuilder<Client> builder)
     {
         builder.Property(c => c.Name).HasMaxLength(200).HasColumnType("citext");
+        builder.Property(c => c.Version).IsConcurrencyToken();
         builder.HasIndex(c => new { c.CompanyId, c.Name }).IsUnique();
         builder.Property(c => c.Status).HasConversion<string>().HasMaxLength(16);
         builder.Property(c => c.Industry).HasMaxLength(100);

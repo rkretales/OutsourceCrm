@@ -33,6 +33,9 @@ public sealed class Client : ICompanyOwned
     public Guid AccountManagerId { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
 
+    /// <summary>Concurrency token: every change moves it on, so of two racing edits the second is a conflict.</summary>
+    public int Version { get; private set; }
+
     /// <summary>A colour someone set by hand, with why, for thirty days.</summary>
     public HealthColour? HealthOverrideColour { get; private set; }
 
@@ -58,11 +61,20 @@ public sealed class Client : ICompanyOwned
         Industry = Text.OrNull(industry);
         Country = Text.OrNull(country)?.ToUpperInvariant();
         Website = Text.OrNull(website);
+        Version++;
     }
 
-    public void Rename(string name) => Name = Text.Required(name, "name");
+    public void Rename(string name)
+    {
+        Name = Text.Required(name, "name");
+        Version++;
+    }
 
-    public void ChangeStatus(ClientStatus status) => Status = status;
+    public void ChangeStatus(ClientStatus status)
+    {
+        Status = status;
+        Version++;
+    }
 
     /// <summary>The account manager is always on the account team; a previous one stays until removed.</summary>
     public void AssignAccountManager(Guid userId)
@@ -76,6 +88,7 @@ public sealed class Client : ICompanyOwned
     {
         var wanted = userIds.Append(AccountManagerId).ToHashSet();
         _accountTeam.RemoveAll(m => !wanted.Contains(m.UserId));
+        Version++;
         foreach (var userId in wanted)
         {
             AddToTeam(userId);
@@ -90,6 +103,8 @@ public sealed class Client : ICompanyOwned
         {
             _accountTeam.Add(new AccountTeamMember(Id, userId));
         }
+
+        Version++;
     }
 
     /// <summary>Sets the client's health by hand for thirty days. The note says why, for whoever looks next.</summary>
@@ -98,6 +113,7 @@ public sealed class Client : ICompanyOwned
         HealthOverrideColour = colour;
         HealthOverrideNote = OutsourceCrm.Api.Infrastructure.Text.Required(note, "note");
         HealthOverrideSetAt = now;
+        Version++;
     }
 }
 

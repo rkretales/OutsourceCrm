@@ -14,6 +14,7 @@ namespace OutsourceCrm.Api.Features.Dashboards;
 /// <summary>GET /api/portal/home: what needs the client's attention. Figures for areas the user cannot open are null.</summary>
 internal static class PortalHomeEndpoints
 {
+    // Open to every portal user: each figure is checked against its own permission, and left null without it.
     public static void MapPortalHome(this RouteGroupBuilder portal) => portal.MapGet("/home", Home).WithTags("Portal");
 
     public sealed record PortalHome(
