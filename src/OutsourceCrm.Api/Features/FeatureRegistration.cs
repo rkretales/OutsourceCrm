@@ -33,5 +33,6 @@ internal static class FeatureRegistration
         internalApi.MapRoles();
         internalApi.MapUsers();
         internalApi.MapClients();
+        internalApi.MapContacts();
     }
 }

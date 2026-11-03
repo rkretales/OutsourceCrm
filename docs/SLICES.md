@@ -18,7 +18,7 @@ Each slice is a thin vertical cut (API + UI + tests), committed when green. A mo
 | **2** | **Clients** | |
 | 2.1 | Clients list, create, detail; account manager | ✓ |
 | 2.2 | Account team and the *Assigned* data scope filter | ✓ |
-| 2.3 | Contacts | |
+| 2.3 | Contacts | ✓ |
 | 2.4 | Portal users: invite by internal user and by Client Admin | |
 | **3** | **Contracts** | |
 | 3.1 | Contracts with rate lines and effective dates; `rates.view` redaction | |

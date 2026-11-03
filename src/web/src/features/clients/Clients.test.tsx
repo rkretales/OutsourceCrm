@@ -26,6 +26,7 @@ function clientsApi(permissions = ['clients.view', 'clients.manage']) {
       return HttpResponse.json({ items, page: 1, pageSize: 25, total: items.length })
     }),
     http.get('/api/clients/team-options', () => HttpResponse.json([priya, tom])),
+    http.get('/api/clients/:id/contacts', () => HttpResponse.json([])),
     http.get('/api/clients/:id', ({ params }) => {
       const client = allClients.find((c) => c.id === params.id) ?? { ...allClients[0]!, id: params.id, name: 'Harbourview Hotels' }
       return HttpResponse.json({ ...client, website: null, createdAt: '2026-01-05T00:00:00Z', accountTeam: [client.accountManager, tom] })

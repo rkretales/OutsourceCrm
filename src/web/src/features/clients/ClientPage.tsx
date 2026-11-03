@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { useCan } from '@/features/auth/permissions'
 import { AccountTeamDialog } from './AccountTeamDialog'
 import { clientQuery, statusTone } from './api'
+import { ContactsSection } from './ContactsSection'
 
 export function ClientPage({ clientId }: { clientId: string }) {
   const { data: client } = useSuspenseQuery(clientQuery(clientId))
@@ -72,6 +73,11 @@ export function ClientPage({ clientId }: { clientId: string }) {
             ))}
           </ul>
         </section>
+      </div>
+      <div className="mt-6 grid gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <ContactsSection clientId={client.id} />
+        </div>
       </div>
       {editingTeam && <AccountTeamDialog client={client} onClose={() => setEditingTeam(false)} />}
     </>

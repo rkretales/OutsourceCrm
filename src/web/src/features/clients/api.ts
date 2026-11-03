@@ -49,4 +49,21 @@ export function useReplaceAccountTeam(clientId: string) {
   })
 }
 
+export type Contact = components['schemas']['ContactResponse']
+
+export const contactsQuery = (clientId: string) =>
+  queryOptions({
+    queryKey: ['clients', clientId, 'contacts'],
+    queryFn: async () => (await api.GET('/api/clients/{clientId}/contacts', { params: { path: { clientId } } })).data ?? [],
+  })
+
+export function useAddContact(clientId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (body: components['schemas']['AddContactRequest']) =>
+      (await api.POST('/api/clients/{clientId}/contacts', { params: { path: { clientId } }, body })).data!,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: contactsQuery(clientId).queryKey }),
+  })
+}
+
 export const statusTone = { Prospect: 'accent', Active: 'ok', Former: 'neutral' } as const
