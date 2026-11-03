@@ -127,7 +127,7 @@ Portal permissions: `portal.team.view`, `portal.timesheets.approve`, `portal.inv
 
 ### Invoicing
 - The **invoice run** for a month creates or rebuilds one Draft invoice per contract that has something to bill. It never touches Issued, Paid or Void invoices. Manual lines on a draft survive rebuilds. An invoice that would total zero is not created.
-- **Per-seat lines:** for each deployment active during the month, rate × (days active in the month ÷ days in the month). Start and end days are both included. A rate change mid-month splits the month into segments at each rate line's effective dates.
+- **Per-seat lines:** for each deployment active during the month, rate × (days active in the month ÷ days in the month). Start and end days are both included. A rate change mid-month splits the month into segments at each rate line's effective dates. Days after a contract that does not renew has ended are not billed, and the draft warns about them.
 - **Hourly lines:** approved hours on days that are not yet invoiced, up to the end of the month. Late-approved hours from earlier months are billed on the next run, with a line labelled with their month. Each daily entry records the invoice that billed it.
 - Each line is rounded to 2 decimal places, half away from zero. Tax is the company's tax rate applied to the subtotal, then rounded.
 - The draft warns about unapproved hours in the month.

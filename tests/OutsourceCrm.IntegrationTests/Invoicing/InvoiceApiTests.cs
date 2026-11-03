@@ -32,6 +32,26 @@ public sealed class InvoiceApiTests(ApiFactory api)
     }
 
     [Fact]
+    public async Task Seat_days_after_the_contract_ends_are_not_billed_and_the_draft_says_so()
+    {
+        var placements = await Placements.StartAsync(api);
+        await PlaceSinceAsync(placements, "Maya Lindqvist", LastMonth.AddMonths(-2));
+        var contract = (await (await placements.Admin.GetAsync($"/api/contracts?clientId={placements.Client}")).ShouldBeJsonAsync())
+            .GetProperty("items")[0].GetProperty("id").GetGuid();
+        var terms = await (await placements.Admin.GetAsync($"/api/contracts/{contract}")).ShouldBeJsonAsync();
+        (await placements.Admin.PatchAsync($"/api/contracts/{contract}", new
+        {
+            startDate = terms.GetProperty("startDate").GetString(), endDate = Iso(LastMonth.AddDays(9)), paymentTermsDays = 30,
+            autoRenew = false, renewalTermMonths = 12,
+        })).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+
+        var invoice = await RunAndGetDraftAsync(placements);
+
+        invoice.GetProperty("subtotal").GetDecimal().ShouldBe(Math.Round(1900m * 10 / DaysInLastMonth, 2, MidpointRounding.AwayFromZero));
+        invoice.GetProperty("warnings").EnumerateArray().ShouldHaveSingleItem().GetString()!.ShouldContain("after the contract ended");
+    }
+
+    [Fact]
     public async Task The_run_bills_approved_hours_and_warns_about_hours_still_waiting()
     {
         var placements = await Placements.StartHourlyAsync(api);

@@ -73,6 +73,7 @@ public static class InvoiceRun
         var named = deployments.Select(x => (x.Deployment, x.FullName)).ToList();
         var seats = await SeatsAsync(db, contract, month, named, ct);
         var (hours, hourDays, warnings) = await HoursAsync(db, contract, month, named, ct);
+        warnings.AddRange(SeatWarnings(contract, month, named));
         var lines = InvoiceLines.Build(month, seats, hours);
         if (lines.Count == 0 && draft is not { HasManualLines: true })
         {
@@ -178,6 +179,26 @@ public static class InvoiceRun
         }
 
         return (hours, claims, warnings);
+    }
+
+    /// <summary>Per-seat deployments still running after the contract ended this month: those days have no rate, so they are not billed.</summary>
+    private static IEnumerable<string> SeatWarnings(Contract contract, BillingMonth month, List<(Deployment Deployment, string Name)> deployments)
+    {
+        if (contract.AutoRenew || contract.EndDate is not { } end || end >= month.Last || end < month.First.AddDays(-1))
+        {
+            yield break;
+        }
+
+        var past = deployments
+            .Where(x => Line(contract, x.Deployment).BillingModel == BillingModel.PerSeatMonthly && (x.Deployment.EndDate is null || x.Deployment.EndDate > end))
+            .Select(x => x.Name)
+            .Order(StringComparer.Ordinal)
+            .ToList();
+        if (past.Count > 0)
+        {
+            yield return string.Create(CultureInfo.InvariantCulture,
+                $"{string.Join(", ", past)} kept working after the contract ended on {end:d MMM yyyy}. Those days are not billed: extend the contract or end the deployments.");
+        }
     }
 
     private static async Task<bool> RemoveEmptyDraftAsync(CrmDbContext db, Guid contractId, BillingMonth month, CancellationToken ct)
