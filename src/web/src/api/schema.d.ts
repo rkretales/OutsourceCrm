@@ -508,6 +508,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/portal/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TeamMember"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/permissions": {
         parameters: {
             query?: never;
@@ -2414,6 +2449,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/deployments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    pageSize?: number;
+                    status?: components["schemas"]["DeploymentStatus"];
+                    clientId?: string;
+                    staffMemberId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PagedOfDeploymentResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deployments/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EndDeploymentRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EndDeploymentResponse"];
+                    };
+                };
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/deployments/{id}/cancel": {
         parameters: {
             query?: never;
@@ -2456,6 +2587,180 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    pageSize?: number;
+                    search?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PagedOfStaffMemberResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AddStaffMemberRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AddStaffMemberResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/bench": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PagedOfBenchEntry"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StaffMemberResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChangeStaffMemberRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2495,6 +2800,19 @@ export interface components {
             /** Format: uuid */
             id: string;
         };
+        AddStaffMemberRequest: {
+            fullName: string;
+            email: string;
+            /** Format: date */
+            hiredOn: string;
+            phone?: null | string;
+            /** Format: double */
+            monthlyCost?: null | number;
+        };
+        AddStaffMemberResponse: {
+            /** Format: uuid */
+            id: string;
+        };
         AntiforgeryToken: {
             token: string;
         };
@@ -2523,6 +2841,18 @@ export interface components {
         ApplyToRequestResponse: {
             /** Format: uuid */
             id: string;
+        };
+        BenchEntry: {
+            /** Format: uuid */
+            staffMemberId: string;
+            fullName: string;
+            email: string;
+            /** Format: date */
+            hiredOn: string;
+            /** Format: date */
+            lastDeploymentEnded: null | string;
+            /** Format: int32 */
+            daysOnBench: number;
         };
         /** @enum {unknown} */
         BillingModel: "PerSeatMonthly" | "Hourly";
@@ -2585,6 +2915,13 @@ export interface components {
             name: string;
             dataScope: components["schemas"]["DataScope"];
             permissions: string[];
+        };
+        ChangeStaffMemberRequest: {
+            fullName?: null | string;
+            email?: null | string;
+            phone?: null | string;
+            /** Format: double */
+            monthlyCost?: null | number;
         };
         ChangeUserRequest: {
             roleIds?: null | string[];
@@ -2703,6 +3040,15 @@ export interface components {
             dataScope: components["schemas"]["DataScope"];
             permissions: string[];
         };
+        CurrentPlacement: {
+            /** Format: uuid */
+            deploymentId: string;
+            /** Format: uuid */
+            clientId: string;
+            clientName: string;
+            roleTitle: string;
+            status: components["schemas"]["DeploymentStatus"];
+        };
         /** @enum {unknown} */
         DataScope: "Assigned" | "All";
         /** @enum {unknown} */
@@ -2747,8 +3093,38 @@ export interface components {
             role: string;
             company: string;
         };
+        DeploymentResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            staffMemberId: string;
+            staffName: string;
+            /** Format: uuid */
+            clientId: string;
+            clientName: string;
+            roleTitle: string;
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: null | string;
+            status: components["schemas"]["DeploymentStatus"];
+            endReason: null | components["schemas"]["EndReason"];
+        };
         /** @enum {unknown} */
         DeploymentStatus: "Pending" | "Active" | "Ended" | "Cancelled";
+        EndDeploymentRequest: {
+            /** Format: date */
+            endDate: string;
+            reason: null | components["schemas"]["EndReason"];
+            /** @default false */
+            requestReplacement: boolean;
+        };
+        EndDeploymentResponse: {
+            /** Format: uuid */
+            replacementRequestId: string;
+        };
+        /** @enum {unknown} */
+        EndReason: "Resigned" | "Terminated" | "ClientEnded" | "ContractEnded" | "Redeployed" | null;
         Forecast: {
             stages: components["schemas"]["StageForecast"][];
             /** Format: double */
@@ -2772,6 +3148,8 @@ export interface components {
             rateLineId: null | string;
             /** Format: uuid */
             dealId: null | string;
+            /** Format: uuid */
+            replacesDeploymentId: null | string;
             /** Format: date-time */
             createdAt: string;
         };
@@ -2856,6 +3234,15 @@ export interface components {
             /** Format: uuid */
             id: string;
         };
+        PagedOfBenchEntry: {
+            items: components["schemas"]["BenchEntry"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            total: number;
+        };
         PagedOfCandidateResponse: {
             items: components["schemas"]["CandidateResponse"][];
             /** Format: int32 */
@@ -2892,6 +3279,15 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PagedOfDeploymentResponse: {
+            items: components["schemas"]["DeploymentResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            total: number;
+        };
         PagedOfHeadcountRequestResponse: {
             items: components["schemas"]["HeadcountRequestResponse"][];
             /** Format: int32 */
@@ -2903,6 +3299,15 @@ export interface components {
         };
         PagedOfPortalCandidate: {
             items: components["schemas"]["PortalCandidate"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            total: number;
+        };
+        PagedOfStaffMemberResponse: {
+            items: components["schemas"]["StaffMemberResponse"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -3010,6 +3415,18 @@ export interface components {
             email: string;
             password: string;
         };
+        StaffMemberResponse: {
+            /** Format: uuid */
+            id: string;
+            fullName: string;
+            email: string;
+            phone: null | string;
+            /** Format: date */
+            hiredOn: string;
+            /** Format: double */
+            monthlyCost: null | number;
+            placement: null | components["schemas"]["CurrentPlacement"];
+        };
         StageForecast: {
             stage: components["schemas"]["DealStage"];
             /** Format: int32 */
@@ -3020,6 +3437,17 @@ export interface components {
             monthlyValue: number;
             /** Format: double */
             weightedValue: number;
+        };
+        TeamMember: {
+            /** Format: uuid */
+            deploymentId: string;
+            fullName: string;
+            roleTitle: string;
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: null | string;
+            status: components["schemas"]["DeploymentStatus"];
         };
         /** @enum {unknown} */
         UserKind: "Internal" | "Portal";

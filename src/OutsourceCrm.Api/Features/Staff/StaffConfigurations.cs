@@ -14,6 +14,7 @@ internal sealed class StaffMemberConfiguration : IEntityTypeConfiguration<StaffM
         builder.Property(s => s.FullName).HasMaxLength(200);
         builder.Property(s => s.Email).HasMaxLength(254);
         builder.Property(s => s.Phone).HasMaxLength(50);
+        builder.Property(s => s.MonthlyCost).HasPrecision(18, 2);
         builder.Property(s => s.Version).IsConcurrencyToken();
         builder.HasOne<Candidate>().WithMany().HasForeignKey(s => s.CandidateId).OnDelete(DeleteBehavior.Restrict);
         // A candidate is hired once; later placements reuse the same staff member.
@@ -26,6 +27,9 @@ internal sealed class DeploymentConfiguration : IEntityTypeConfiguration<Deploym
     public void Configure(EntityTypeBuilder<Deployment> builder)
     {
         builder.Property(d => d.Status).HasConversion<string>().HasMaxLength(16);
+        builder.Property(d => d.EndReason).HasConversion<string>().HasMaxLength(16);
+        // The calendar job looks for deployments due to start or end.
+        builder.HasIndex(d => new { d.CompanyId, d.Status, d.StartDate });
         builder.Property(d => d.Version).IsConcurrencyToken();
         builder.Ignore(d => d.IsCurrent);
         builder.HasOne<StaffMember>().WithMany().HasForeignKey(d => d.StaffMemberId).OnDelete(DeleteBehavior.Restrict);

@@ -24,6 +24,9 @@ public sealed class HeadcountRequest : ICompanyOwned, IClientOwned
     /// <summary>The won deal that asked for these people, if one did.</summary>
     public Guid? DealId { get; private set; }
 
+    /// <summary>For a replacement: the ending deployment whose seat this request fills again, adding no seats.</summary>
+    public Guid? ReplacesDeploymentId { get; private set; }
+
     public string RoleTitle { get; private set; } = "";
     public int Positions { get; private set; }
 
@@ -67,6 +70,14 @@ public sealed class HeadcountRequest : ICompanyOwned, IClientOwned
     /// <summary>The request a won new-client or expansion deal creates.</summary>
     public static HeadcountRequest ForWonDeal(Deal deal, RateLine? rateLine, DateTimeOffset now) =>
         Raise(deal.ClientId, deal.RoleTitle, deal.Seats, rateLine?.Id, deal.Id, now);
+
+    /// <summary>One person to take over an ending deployment's seat, on the client's current rate for the role.</summary>
+    public static HeadcountRequest ForReplacement(Guid clientId, string roleTitle, Guid deploymentId, Guid? rateLineId, DateTimeOffset now)
+    {
+        var request = Raise(clientId, roleTitle, positions: 1, rateLineId, dealId: null, now);
+        request.ReplacesDeploymentId = deploymentId;
+        return request;
+    }
 
     /// <summary>Gives a request awaiting a contract the rate its hires will be billed at, which opens it.</summary>
     public void AttachRate(Guid rateLineId)

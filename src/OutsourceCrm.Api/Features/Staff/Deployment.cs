@@ -12,6 +12,16 @@ public enum DeploymentStatus
     Cancelled,
 }
 
+/// <summary>Why a deployment ended. Resigned and Terminated count towards attrition.</summary>
+public enum EndReason
+{
+    Resigned,
+    Terminated,
+    ClientEnded,
+    ContractEnded,
+    Redeployed,
+}
+
 /// <summary>A staff member working for a client under a rate line, from a start date to an optional end date.</summary>
 public sealed class Deployment : ICompanyOwned, IClientOwned
 {
@@ -28,6 +38,10 @@ public sealed class Deployment : ICompanyOwned, IClientOwned
     public DateOnly StartDate { get; private set; }
     public DateOnly? EndDate { get; private set; }
     public DeploymentStatus Status { get; private set; }
+
+    /// <summary>Set when the end is decided; the deployment stays Active until the day after <see cref="EndDate"/>.</summary>
+    public EndReason? EndReason { get; private set; }
+
     public int Version { get; private set; }
 
     /// <summary>Pending or Active: the staff member is committed to this client.</summary>
@@ -58,6 +72,53 @@ public sealed class Deployment : ICompanyOwned, IClientOwned
             StartDate = startDate,
             Status = DeploymentStatus.Pending,
         };
+    }
+
+    /// <summary>
+    /// Brings the status up to date with the calendar: Pending becomes Active on the start date, and Active becomes
+    /// Ended the day after a decided end date. Returns whether anything changed.
+    /// </summary>
+    public bool CatchUp(DateOnly today)
+    {
+        var before = Status;
+        if (Status == DeploymentStatus.Pending && today >= StartDate)
+        {
+            Status = DeploymentStatus.Active;
+        }
+
+        if (Status == DeploymentStatus.Active && EndDate is { } end && today > end)
+        {
+            Status = DeploymentStatus.Ended;
+        }
+
+        if (Status == before)
+        {
+            return false;
+        }
+
+        Version++;
+        return true;
+    }
+
+    /// <summary>Decides the last day of an active deployment and why it ends. A last day already past ends it at once.</summary>
+    public void End(DateOnly lastDay, EndReason reason, DateOnly today)
+    {
+        if (Status != DeploymentStatus.Active)
+        {
+            throw new DomainException(Status == DeploymentStatus.Pending
+                ? "This deployment has not started. Cancel it instead."
+                : $"This deployment is already {Status.ToString().ToLowerInvariant()}.");
+        }
+
+        if (lastDay < StartDate)
+        {
+            throw new FieldValidationException("endDate", ["The last day cannot be before the deployment started."]);
+        }
+
+        EndDate = lastDay;
+        EndReason = reason;
+        Version++;
+        CatchUp(today);
     }
 
     /// <summary>Calls off a deployment that has not started, such as a hire who never turned up on their first day.</summary>

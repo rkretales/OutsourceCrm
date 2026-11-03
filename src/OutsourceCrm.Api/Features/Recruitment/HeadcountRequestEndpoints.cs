@@ -29,7 +29,7 @@ internal static class HeadcountRequestEndpoints
 
     public sealed record HeadcountRequestResponse(
         Guid Id, Guid ClientId, string ClientName, string RoleTitle, int Positions, int Hires, HeadcountRequestStatus Status,
-        Guid? RateLineId, Guid? DealId, DateTimeOffset CreatedAt);
+        Guid? RateLineId, Guid? DealId, Guid? ReplacesDeploymentId, DateTimeOffset CreatedAt);
 
     /// <summary>Open requests first, then those awaiting a contract, then the rest; newest first within each.</summary>
     private static async Task<Paged<HeadcountRequestResponse>> ListRequests(
@@ -60,5 +60,5 @@ internal static class HeadcountRequestEndpoints
 
     private static IQueryable<HeadcountRequestResponse> Project(IQueryable<HeadcountRequest> requests, CrmDbContext db) =>
         requests.Join(db.Clients, r => r.ClientId, c => c.Id, (r, c) => new HeadcountRequestResponse(
-            r.Id, r.ClientId, c.Name, r.RoleTitle, r.Positions, r.Hires, r.Status, r.RateLineId, r.DealId, r.CreatedAt));
+            r.Id, r.ClientId, c.Name, r.RoleTitle, r.Positions, r.Hires, r.Status, r.RateLineId, r.DealId, r.ReplacesDeploymentId, r.CreatedAt));
 }

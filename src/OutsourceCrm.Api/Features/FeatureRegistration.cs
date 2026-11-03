@@ -26,6 +26,7 @@ internal static class FeatureRegistration
         builder.Services.AddScoped<IHourlyJob, ContractRenewals>();
         builder.Services.AddScoped<IHourlyJob, RenewalDeals>();
         builder.Services.AddScoped<IHourlyJob, OpenAwaitingRequests>();
+        builder.Services.AddScoped<IHourlyJob, DeploymentCalendar>();
         builder.Services.AddHostedService<HourlyJobs>();
 
         builder.Services.Configure<DemoOptions>(builder.Configuration.GetSection(DemoOptions.Section));
@@ -47,6 +48,7 @@ internal static class FeatureRegistration
         portal.MapPortalColleagues();
         portal.MapPortalHeadcountRequests();
         portal.MapPortalCandidates();
+        portal.MapPortalTeam();
 
         var internalApi = api.MapGroup("").RequireAuthorization(UserKindPolicies.Internal);
         internalApi.MapRoles();
@@ -60,5 +62,6 @@ internal static class FeatureRegistration
         internalApi.MapCandidates();
         internalApi.MapApplications();
         internalApi.MapDeployments();
+        internalApi.MapStaff();
     }
 }

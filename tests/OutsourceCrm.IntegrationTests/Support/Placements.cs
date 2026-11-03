@@ -1,0 +1,61 @@
+using System.Net;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
+using OutsourceCrm.Api.Features.Access;
+using OutsourceCrm.Api.Features.Staff;
+
+namespace OutsourceCrm.IntegrationTests.Support;
+
+/// <summary>A client with a contract, and the means to place staff with it through the real hiring flow.</summary>
+public sealed class Placements(WebApplicationFactory<Program> api, Company company, ApiSession admin, Guid client, ApiSession portal)
+{
+    public static readonly DateOnly Today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+    public Company Company { get; } = company;
+    public ApiSession Admin { get; } = admin;
+    public Guid Client { get; } = client;
+
+    /// <summary>A Client Manager of <see cref="Client"/>, signed in to the portal.</summary>
+    public ApiSession Portal { get; } = portal;
+
+    /// <summary>Sets up a company, an admin, a client with a year's contract for <paramref name="roles"/>, and a portal user.</summary>
+    public static async Task<Placements> StartAsync(WebApplicationFactory<Program> api, params string[] roles)
+    {
+        var company = await api.CreateCompanyAsync();
+        var admin = await api.SignInAsync(company, "Admin");
+        var manager = await api.CreateInternalUserAsync(company, roles: ["Account Manager"]);
+        var client = await admin.CreateClientAsync("Brightwater Logistics", manager.Id);
+        (await admin.PostAsync("/api/contracts", new
+        {
+            clientId = client, startDate = Today.AddYears(-1), endDate = Today.AddYears(1), paymentTermsDays = 30, autoRenew = false,
+            rateLines = (roles.Length == 0 ? ["Support Agent"] : roles)
+                .Select(r => new { roleTitle = r, billingModel = "PerSeatMonthly", rate = 1900m, effectiveFrom = Today.AddYears(-1) }),
+        })).StatusCode.ShouldBe(HttpStatusCode.Created);
+        return new Placements(api, company, admin, client, await api.SignInPortalUserAsync(admin, client, "Client Manager"));
+    }
+
+    /// <summary>Hires a new candidate into <paramref name="role"/> from <paramref name="start"/>. Returns the staff member and deployment.</summary>
+    public async Task<(Guid StaffMember, Guid Deployment)> PlaceAsync(string name, DateOnly start, string role = "Support Agent")
+    {
+        var request = (await (await Admin.PostAsync("/api/headcount-requests", new { clientId = Client, roleTitle = role, positions = 1 }))
+            .ShouldBeJsonAsync(HttpStatusCode.Created)).GetProperty("id").GetGuid();
+        var candidate = (await (await Admin.PostAsync("/api/candidates", new { fullName = name, email = $"{Guid.NewGuid():N}@people.example" }))
+            .ShouldBeJsonAsync(HttpStatusCode.Created)).GetProperty("id").GetGuid();
+        var application = (await (await Admin.PostAsync($"/api/headcount-requests/{request}/applications", new { candidateId = candidate }))
+            .ShouldBeJsonAsync(HttpStatusCode.Created)).GetProperty("id").GetGuid();
+        await Admin.PostAsync($"/api/applications/{application}/stage", new { stage = "SubmittedToClient" });
+        await Portal.PostAsync($"/api/portal/applications/{application}/approve", new { });
+        await Admin.PostAsync($"/api/applications/{application}/stage", new { stage = "Offer" });
+        var hired = await (await Admin.PostAsync($"/api/applications/{application}/hire", new { startDate = start })).ShouldBeJsonAsync();
+        return (hired.GetProperty("staffMemberId").GetGuid(), hired.GetProperty("deploymentId").GetGuid());
+    }
+
+    /// <summary>Runs the deployment calendar job as if it were <paramref name="day"/>.</summary>
+    public async Task CatchUpDeploymentsAsync(DateOnly day)
+    {
+        await using var scope = api.Services.CreateAsyncScope();
+        var clock = new FakeTimeProvider(new DateTimeOffset(day.ToDateTime(new TimeOnly(12, 0)), TimeSpan.Zero));
+        await ActivatorUtilities.CreateInstance<DeploymentCalendar>(scope.ServiceProvider, clock).RunAsync(CancellationToken.None);
+    }
+}

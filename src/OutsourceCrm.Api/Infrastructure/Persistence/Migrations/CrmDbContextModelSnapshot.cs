@@ -849,6 +849,10 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("rate_line_id");
 
+                    b.Property<Guid?>("ReplacesDeploymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("replaces_deployment_id");
+
                     b.Property<string>("RoleTitle")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -879,6 +883,9 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                     b.HasIndex("RateLineId")
                         .HasDatabaseName("ix_headcount_requests_rate_line_id");
 
+                    b.HasIndex("ReplacesDeploymentId")
+                        .HasDatabaseName("ix_headcount_requests_replaces_deployment_id");
+
                     b.ToTable("headcount_requests", (string)null);
                 });
 
@@ -904,6 +911,11 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                     b.Property<DateOnly?>("EndDate")
                         .HasColumnType("date")
                         .HasColumnName("end_date");
+
+                    b.Property<string>("EndReason")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("end_reason");
 
                     b.Property<Guid?>("HeadcountRequestId")
                         .HasColumnType("uuid")
@@ -952,6 +964,9 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_deployments_one_current_per_staff_member")
                         .HasFilter("status IN ('Pending', 'Active')");
 
+                    b.HasIndex("CompanyId", "Status", "StartDate")
+                        .HasDatabaseName("ix_deployments_company_id_status_start_date");
+
                     b.ToTable("deployments", (string)null);
                 });
 
@@ -985,6 +1000,11 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                     b.Property<DateOnly>("HiredOn")
                         .HasColumnType("date")
                         .HasColumnName("hired_on");
+
+                    b.Property<decimal?>("MonthlyCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("monthly_cost");
 
                     b.Property<string>("Phone")
                         .HasMaxLength(50)
@@ -1242,6 +1262,12 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                         .HasForeignKey("RateLineId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_headcount_requests_rate_line_rate_line_id");
+
+                    b.HasOne("OutsourceCrm.Api.Features.Staff.Deployment", null)
+                        .WithMany()
+                        .HasForeignKey("ReplacesDeploymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_headcount_requests_deployments_replaces_deployment_id");
                 });
 
             modelBuilder.Entity("OutsourceCrm.Api.Features.Staff.Deployment", b =>

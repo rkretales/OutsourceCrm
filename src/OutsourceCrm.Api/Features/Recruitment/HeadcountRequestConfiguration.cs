@@ -18,5 +18,6 @@ internal sealed class HeadcountRequestConfiguration : IEntityTypeConfiguration<H
         builder.HasOne<RateLine>().WithMany().HasForeignKey(r => r.RateLineId).OnDelete(DeleteBehavior.Restrict);
         // A deal is won once, so it asks for staff once.
         builder.HasIndex(r => r.DealId).IsUnique();
+        builder.HasOne<OutsourceCrm.Api.Features.Staff.Deployment>().WithMany().HasForeignKey(r => r.ReplacesDeploymentId).OnDelete(DeleteBehavior.Restrict);
     }
 }
