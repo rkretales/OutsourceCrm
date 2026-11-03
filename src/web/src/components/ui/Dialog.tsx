@@ -36,19 +36,30 @@ interface ConfirmDialogProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   confirmLabel: string
+  /** Danger by default; `primary` for a confirmation that is significant but not destructive. */
+  confirmVariant?: 'danger' | 'primary'
   onConfirm: () => void
   isPending?: boolean
   children: ReactNode
 }
 
 /** Asks before an action that is hard to undo. */
-export function ConfirmDialog({ title, isOpen, onOpenChange, confirmLabel, onConfirm, isPending, children }: ConfirmDialogProps) {
+export function ConfirmDialog({
+  title,
+  isOpen,
+  onOpenChange,
+  confirmLabel,
+  confirmVariant = 'danger',
+  onConfirm,
+  isPending,
+  children,
+}: ConfirmDialogProps) {
   return (
     <Dialog title={title} isOpen={isOpen} onOpenChange={onOpenChange} role="alertdialog">
       <div className="text-sm text-ink">{children}</div>
       <div className="mt-6 flex justify-end gap-2">
         <Button onPress={() => onOpenChange(false)}>Cancel</Button>
-        <Button variant="danger" onPress={onConfirm} isDisabled={isPending}>
+        <Button variant={confirmVariant} onPress={onConfirm} isDisabled={isPending}>
           {confirmLabel}
         </Button>
       </div>

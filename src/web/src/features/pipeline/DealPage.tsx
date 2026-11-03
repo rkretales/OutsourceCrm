@@ -6,13 +6,15 @@ import { Select } from '@/components/ui/Select'
 import { useCan } from '@/features/auth/permissions'
 import { useMe } from '@/features/auth/session'
 import { formatDate, formatMoney } from '@/lib/format'
-import { dealQuery, kindLabel, openStages, stageProbability, stageTone, useMoveDealStage } from './api'
+import { dealQuery, kindLabel, openStages, stageProbability, stageTone, useMoveDealStage, useWinDeal } from './api'
+import { DealOutcomes, WinOutcomeMessage } from './DealOutcomes'
 
 export function DealPage({ dealId }: { dealId: string }) {
   const { data: deal } = useSuspenseQuery(dealQuery(dealId))
   const { company } = useMe()
   const canManage = useCan('pipeline.manage')
   const move = useMoveDealStage(deal.id)
+  const win = useWinDeal(deal.id)
   const isOpen = deal.stage !== 'Won' && deal.stage !== 'Lost'
 
   return (
@@ -27,6 +29,7 @@ export function DealPage({ dealId }: { dealId: string }) {
         <Badge tone={stageTone[deal.stage]}>{deal.stage}</Badge>
       </div>
 
+      {win.data && <WinOutcomeMessage outcome={win.data} />}
       <div className="grid gap-6 lg:grid-cols-3">
         <section aria-labelledby="deal-heading" className="rounded-lg border border-line bg-surface p-5 lg:col-span-2">
           <h2 id="deal-heading" className="mb-3 text-sm font-semibold">
@@ -86,6 +89,7 @@ export function DealPage({ dealId }: { dealId: string }) {
               Counts {stageProbability[deal.stage as (typeof openStages)[number]]}% of its value towards the forecast:{' '}
               {formatMoney(deal.weightedValue, company.currency)} a month.
             </p>
+            {canManage && <DealOutcomes deal={deal} win={win} />}
           </section>
         )}
       </div>

@@ -59,6 +59,28 @@ export function useOpenDeal() {
   })
 }
 
+export type WinOutcome = components['schemas']['WinDealResponse']
+
+export function useWinDeal(id: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async () => (await api.POST('/api/deals/{id}/win', { params: { path: { id } } })).data!,
+    // A won new-client deal also changes the client's status.
+    onSuccess: () =>
+      Promise.all([queryClient.invalidateQueries({ queryKey: ['deals'] }), queryClient.invalidateQueries({ queryKey: ['clients'] })]),
+  })
+}
+
+export function useLoseDeal(id: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (reason: string) => {
+      await api.POST('/api/deals/{id}/lose', { params: { path: { id } }, body: { reason } })
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['deals'] }),
+  })
+}
+
 export function useMoveDealStage(id: string) {
   const queryClient = useQueryClient()
   return useMutation({

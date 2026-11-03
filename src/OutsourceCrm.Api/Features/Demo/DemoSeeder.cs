@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using OutsourceCrm.Api.Features.Access;
 using OutsourceCrm.Api.Features.Clients;
 using OutsourceCrm.Api.Features.Contracts;
+using OutsourceCrm.Api.Features.Pipeline;
 using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Persistence;
 
@@ -35,6 +36,7 @@ public sealed partial class DemoSeeder(
         {
             await SeedClientsAsync(company, ct);
             await SeedContractsAsync(company, ct);
+            await SeedDealsAsync(company, ct);
         }
 
         foreach (var account in DemoAccounts.Portal)
@@ -100,6 +102,41 @@ public sealed partial class DemoSeeder(
         LogSeededContracts(logger, company.Name);
     }
 
+    private async Task SeedDealsAsync(DemoCompany company, CancellationToken ct)
+    {
+        using var _ = db.CompanyScope.Enter(company.Id);
+        if (await db.Deals.AnyAsync(d => d.Kind != DealKind.Renewal, ct))
+        {
+            return;
+        }
+
+        var today = CompanyCalendar.Today(company.TimeZoneId, clock);
+        var clients = await db.Clients.ToDictionaryAsync(c => c.Name, c => c.Id, ct);
+        var people = await db.CompanyUsers.ToDictionaryAsync(u => u.Email!, u => u.Id, StringComparer.OrdinalIgnoreCase, ct);
+        foreach (var demo in DemoDeals.All.Where(d => d.Company == company))
+        {
+            var day = today.AddDays(demo.DaysFromToday);
+            var deal = Deal.Open(clients[demo.Client], demo.Kind, demo.Title, people[demo.Owner], demo.Seats, demo.RoleTitle, demo.MonthlyRate, day);
+            switch (demo.Stage)
+            {
+                case DealStage.Won:
+                    deal.Win(day);
+                    break;
+                case DealStage.Lost:
+                    deal.Lose(demo.LostReason!, day);
+                    break;
+                default:
+                    deal.MoveTo(demo.Stage);
+                    break;
+            }
+
+            db.Deals.Add(deal);
+        }
+
+        await db.SaveChangesAsync(ct);
+        LogSeededDeals(logger, company.Name);
+    }
+
     private async Task<Guid> ClientIdAsync(DemoCompany company, string clientName, CancellationToken ct)
     {
         using var _ = db.CompanyScope.Enter(company.Id);
@@ -133,6 +170,9 @@ public sealed partial class DemoSeeder(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Seeded demo clients for {Company}")]
     private static partial void LogSeededClients(ILogger logger, string company);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Seeded demo deals for {Company}")]
+    private static partial void LogSeededDeals(ILogger logger, string company);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Seeded demo contracts for {Company}")]
     private static partial void LogSeededContracts(ILogger logger, string company);

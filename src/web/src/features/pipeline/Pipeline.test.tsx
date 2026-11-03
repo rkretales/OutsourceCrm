@@ -165,3 +165,50 @@ test('people who can only view the pipeline cannot open or move deals', async ()
   expect(await screen.findByRole('heading', { name: 'Claims team expansion' })).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /Stage/ })).not.toBeInTheDocument()
 })
+
+test('winning a deal confirms first, then says what recruitment will get', async () => {
+  const { sent } = pipelineApi()
+  server.use(
+    http.post('/api/deals/:id/win', ({ request }) => {
+      sent.push({ url: request.url, body: null })
+      return HttpResponse.json({
+        headcountRequest: { id: 'h1', status: 'AwaitingContract', roleTitle: 'Customer Support Agent', positions: 5, rateLineId: null },
+      })
+    }),
+  )
+  const user = userEvent.setup()
+  render(<App initialPath="/deals/d1" />)
+
+  await user.click(await screen.findByRole('button', { name: 'Mark as won' }))
+  const confirm = await screen.findByRole('alertdialog', { name: 'Mark as won' })
+  expect(within(confirm).getByText(/Tallis Education becomes a client/)).toBeInTheDocument()
+  await user.click(within(confirm).getByRole('button', { name: 'Mark as won' }))
+
+  const outcome = await screen.findByRole('status')
+  expect(outcome).toHaveTextContent(/headcount request for 5 Customer Support Agent positions/)
+  expect(outcome).toHaveTextContent(/waits for a contract with a rate for this role/)
+  expect(sent.some((s) => s.url.endsWith('/api/deals/d1/win'))).toBe(true)
+})
+
+test('losing a deal asks for the reason', async () => {
+  pipelineApi()
+  let body: unknown
+  server.use(
+    http.post('/api/deals/:id/lose', async ({ request }) => {
+      body = await request.json()
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+  const user = userEvent.setup()
+  render(<App initialPath="/deals/d1" />)
+
+  await user.click(await screen.findByRole('button', { name: 'Mark as lost' }))
+  const dialog = await screen.findByRole('dialog', { name: 'Mark as lost' })
+  await user.click(within(dialog).getByRole('button', { name: 'Mark as lost' }))
+  expect(await within(dialog).findByText('Say why the deal was lost.')).toBeInTheDocument()
+
+  await user.type(within(dialog).getByLabelText('Reason'), 'Chose an in-house team')
+  await user.click(within(dialog).getByRole('button', { name: 'Mark as lost' }))
+
+  await waitFor(() => expect(body).toEqual({ reason: 'Chose an in-house team' }))
+})
