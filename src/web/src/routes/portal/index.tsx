@@ -1,9 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { PortalHomePage } from '@/features/portal/PortalHomePage'
 
 export const Route = createFileRoute('/portal/')({
-  component: PortalHome,
+  component: PortalHomePage,
 })
-
-function PortalHome() {
-  return <h1 className="text-xl font-semibold">Home</h1>
-}

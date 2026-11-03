@@ -10,6 +10,7 @@ import { AccountTeamDialog } from './AccountTeamDialog'
 import { clientQuery, statusTone } from './api'
 import { ClientDialog } from './ClientDialog'
 import { ContactsSection } from './ContactsSection'
+import { HealthSection } from './HealthSection'
 import { PortalUsersSection } from './PortalUsersSection'
 
 export function ClientPage({ clientId }: { clientId: string }) {
@@ -65,29 +66,32 @@ export function ClientPage({ clientId }: { clientId: string }) {
           </dl>
         </section>
 
-        <section aria-labelledby="team-heading" className="rounded-lg border border-line bg-surface p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 id="team-heading" className="text-sm font-semibold">
-              Account team
-            </h2>
-            {canManage && (
-              <Button size="sm" variant="quiet" aria-label="Edit account team" onPress={() => setEditingTeam(true)}>
-                Edit
-              </Button>
-            )}
-          </div>
-          <ul aria-label="Account team" className="flex flex-col gap-2 text-sm">
-            {client.accountTeam.map((person) => (
-              <li key={person.id} className="flex items-center justify-between gap-2">
-                <span>
-                  <span className="block font-medium">{person.displayName}</span>
-                  <span className="block text-xs text-muted">{person.email}</span>
-                </span>
-                {person.id === client.accountManager.id && <Badge tone="accent">Account manager</Badge>}
-              </li>
-            ))}
-          </ul>
-        </section>
+        <div className="flex flex-col gap-6">
+          <HealthSection client={client} />
+          <section aria-labelledby="team-heading" className="rounded-lg border border-line bg-surface p-5">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 id="team-heading" className="text-sm font-semibold">
+                Account team
+              </h2>
+              {canManage && (
+                <Button size="sm" variant="quiet" aria-label="Edit account team" onPress={() => setEditingTeam(true)}>
+                  Edit
+                </Button>
+              )}
+            </div>
+            <ul aria-label="Account team" className="flex flex-col gap-2 text-sm">
+              {client.accountTeam.map((person) => (
+                <li key={person.id} className="flex items-center justify-between gap-2">
+                  <span>
+                    <span className="block font-medium">{person.displayName}</span>
+                    <span className="block text-xs text-muted">{person.email}</span>
+                  </span>
+                  {person.id === client.accountManager.id && <Badge tone="accent">Account manager</Badge>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">

@@ -144,6 +144,13 @@ Portal permissions: `portal.team.view`, `portal.timesheets.approve`, `portal.inv
 - The clock runs 24/7 from creation and pauses during WaitingOnClient. The first-response clock stops at the first public reply by an internal user. The resolution clock stops at Resolved and resumes on reopen.
 - SLA state for each target is `OnTrack`, `AtRisk` (80% or more elapsed) or `Breached` (more than 100%), or `Met` or `Missed` once stopped. A breach is recorded when it is first observed.
 
+### Dashboards
+- **Workforce** (reports.operational): people placed, starting soon and on the bench (with average days); utilisation (placed ÷ placed + bench); attrition over 90 days against average headcount; headcount at each month end for 12 months.
+- **Accounts** (reports.operational): every active client's health, worst first, with reasons; open requests and those at risk or breached; SLA breaches in 30 days; renewals due in 90 days.
+- **Financial** (reports.financial): invoiced revenue (subtotal) per month for 12 months; outstanding and overdue totals; last month's per-seat billing, and, with `rates.view`, staff cost and gross margin.
+- **Sales** (pipeline.view): weighted forecast, open deals and value, deals won and lost in 90 days, win rate.
+- **Portal home**: counts for the areas the portal user can open (team, timesheets to approve, requests waiting on them, candidates to review, invoices due and overdue); the rest are null.
+
 ## 5. API contract
 
 All routes are under `/api`. Permissions are shown in brackets.

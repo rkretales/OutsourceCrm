@@ -48,9 +48,9 @@ Each slice is a thin vertical cut (API + UI + tests), committed when green. A mo
 | 9.2 | SLA clock, targets and contract overrides, at risk and breached | ✓ |
 | 9.3 | Portal requests | ✓ |
 | **10** | **Dashboards** | |
-| 10.1 | Client health with reasons and override | |
-| 10.2 | Financial, workforce, account health and sales dashboards | |
-| 10.3 | Portal home | |
+| 10.1 | Client health with reasons and override | ✓ |
+| 10.2 | Financial, workforce, account health and sales dashboards | ✓ |
+| 10.3 | Portal home | ✓ |
 | 10.4 | Full 12-month demo history so dashboards look real | |
 | **11** | **Authentik SSO** (optional Aspire resource, blueprint, OIDC sign-in linked by email) | |
 | **12** | **Hardening**: accessibility pass, README, CLAUDE.md, final review | |

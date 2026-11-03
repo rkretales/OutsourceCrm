@@ -9,7 +9,12 @@ const portalRoles = [
   { id: 'r-ca', name: 'Client Admin', permissions: ['portal.users.manage', 'portal.team.view'] },
   { id: 'r-cf', name: 'Client Finance', permissions: ['portal.invoices.view', 'portal.team.view'] },
 ]
-const invitation = { id: 'p9', email: 'mei@brightwater.example', invitationLink: 'http://localhost:5173/accept-invitation/xyz', expiresAt: '2026-11-10T00:00:00Z' }
+const invitation = {
+  id: 'p9',
+  email: 'mei@brightwater.example',
+  invitationLink: 'http://localhost:5173/accept-invitation/xyz',
+  expiresAt: '2026-11-10T00:00:00Z',
+}
 
 test("a client's page shows its portal users and invites new ones", async () => {
   const sent: unknown[] = []
@@ -18,12 +23,22 @@ test("a client's page shows its portal users and invites new ones", async () => 
     http.get('/api/clients/portal-roles', () => HttpResponse.json(portalRoles)),
     http.get('/api/clients/c2/contacts', () => HttpResponse.json([])),
     http.get('/api/clients/c2/portal-users', () =>
-      HttpResponse.json([{ id: 'p1', email: 'rosa@brightwater.example', displayName: 'Rosa Field', status: 'Active', roles: ['Client Admin'] }]),
+      HttpResponse.json([
+        { id: 'p1', email: 'rosa@brightwater.example', displayName: 'Rosa Field', status: 'Active', roles: ['Client Admin'] },
+      ]),
     ),
     http.get('/api/clients/c2', () =>
       HttpResponse.json({
-        id: 'c2', name: 'Brightwater Logistics', status: 'Active', industry: null, country: 'AU', website: null,
-        createdAt: '2026-01-05T00:00:00Z', accountManager: priya, accountTeam: [priya],
+        id: 'c2',
+        name: 'Brightwater Logistics',
+        status: 'Active',
+        industry: null,
+        country: 'AU',
+        website: null,
+        createdAt: '2026-01-05T00:00:00Z',
+        health: { colour: 'Green', reasons: [], isOverridden: false },
+        accountManager: priya,
+        accountTeam: [priya],
       }),
     ),
     http.post('/api/clients/c2/portal-users', async ({ request }) => {
@@ -52,14 +67,20 @@ test('a client admin manages their portal users from the portal, under their cli
     http.get('/api/me', () =>
       HttpResponse.json(
         signedInAs({
-          kind: 'Portal', displayName: 'Rosa Field', clientId: 'c2', client: { id: 'c2', name: 'Brightwater Logistics' },
-          permissions: ['portal.users.manage', 'portal.team.view'], dataScope: 'Assigned',
+          kind: 'Portal',
+          displayName: 'Rosa Field',
+          clientId: 'c2',
+          client: { id: 'c2', name: 'Brightwater Logistics' },
+          permissions: ['portal.users.manage', 'portal.team.view'],
+          dataScope: 'Assigned',
         }),
       ),
     ),
     http.get('/api/portal/roles', () => HttpResponse.json(portalRoles)),
     http.get('/api/portal/users', () =>
-      HttpResponse.json([{ id: 'p1', email: 'rosa@brightwater.example', displayName: 'Rosa Field', status: 'Active', roles: ['Client Admin'] }]),
+      HttpResponse.json([
+        { id: 'p1', email: 'rosa@brightwater.example', displayName: 'Rosa Field', status: 'Active', roles: ['Client Admin'] },
+      ]),
     ),
     http.post('/api/portal/users', () => HttpResponse.json(invitation, { status: 201 })),
   )

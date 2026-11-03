@@ -17,8 +17,16 @@ function clientWithContacts() {
     http.get('/api/me', () => HttpResponse.json(signedInAs({ permissions: ['clients.view', 'clients.manage'] }))),
     http.get('/api/clients/c2', () =>
       HttpResponse.json({
-        id: 'c2', name: 'Brightwater Logistics', status: 'Active', industry: null, country: 'AU', website: null,
-        createdAt: '2026-01-05T00:00:00Z', accountManager: priya, accountTeam: [priya],
+        id: 'c2',
+        name: 'Brightwater Logistics',
+        status: 'Active',
+        industry: null,
+        country: 'AU',
+        website: null,
+        createdAt: '2026-01-05T00:00:00Z',
+        health: { colour: 'Green', reasons: [], isOverridden: false },
+        accountManager: priya,
+        accountTeam: [priya],
       }),
     ),
     http.get('/api/clients/c2/contacts', () => HttpResponse.json(contacts)),
