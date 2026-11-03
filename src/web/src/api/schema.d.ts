@@ -3506,6 +3506,7 @@ export interface components {
             clientId: string;
             clientName: string;
             roleTitle: string;
+            billingModel: components["schemas"]["BillingModel"];
             /** Format: date */
             startDate: string;
             /** Format: date */

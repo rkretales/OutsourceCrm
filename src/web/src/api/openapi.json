@@ -4205,6 +4205,7 @@
           "clientId",
           "clientName",
           "roleTitle",
+          "billingModel",
           "startDate",
           "endDate",
           "status",
@@ -4232,6 +4233,9 @@
           },
           "roleTitle": {
             "type": "string"
+          },
+          "billingModel": {
+            "$ref": "#/components/schemas/BillingModel"
           },
           "startDate": {
             "type": "string",

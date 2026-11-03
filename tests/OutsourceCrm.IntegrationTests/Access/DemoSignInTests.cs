@@ -91,7 +91,22 @@ public sealed class DemoSignInTests(ApiFactory api)
         await session.PostAsync("/api/auth/demo-sign-in", new { email = "rosa.field@brightwater.demo" });
         var team = await (await session.GetAsync("/api/portal/team")).ShouldBeJsonAsync();
 
-        team.GetArrayLength().ShouldBe(5);
+        team.GetArrayLength().ShouldBe(6);
+    }
+
+    [Fact]
+    public async Task The_demo_client_admin_sees_weeks_of_timesheets_but_no_drafts()
+    {
+        await using var demo = await DemoApiAsync();
+        using var session = await ApiSession.StartAsync(demo);
+
+        await session.PostAsync("/api/auth/demo-sign-in", new { email = "rosa.field@brightwater.demo" });
+        var timesheets = await (await session.GetAsync("/api/portal/timesheets")).ShouldBeJsonAsync();
+
+        // Statuses are not asserted: other tests run the deemed-approval job across every company with a fake clock.
+        var statuses = timesheets.GetProperty("items").EnumerateArray().Select(t => t.GetProperty("status").GetString()).ToList();
+        statuses.Count.ShouldBe(8);
+        statuses.ShouldNotContain("Draft");
     }
 
     [Fact]

@@ -6,6 +6,7 @@ using OutsourceCrm.Api.Features.Contracts;
 using OutsourceCrm.Api.Features.Pipeline;
 using OutsourceCrm.Api.Features.Recruitment;
 using OutsourceCrm.Api.Features.Staff;
+using OutsourceCrm.Api.Features.Timesheets;
 using OutsourceCrm.Api.Infrastructure;
 using OutsourceCrm.Api.Infrastructure.Persistence;
 
@@ -45,6 +46,7 @@ public sealed partial class DemoSeeder(
         foreach (var company in DemoAccounts.Companies)
         {
             await SeedStaffAsync(company, ct);
+            await SeedTimesheetsAsync(company, ct);
         }
 
         foreach (var account in DemoAccounts.Portal)
@@ -224,6 +226,71 @@ public sealed partial class DemoSeeder(
         LogSeededStaff(logger, company.Name);
     }
 
+    /// <summary>
+    /// Eight weeks of timesheets for each hourly deployment: older weeks approved (every third one deemed approved),
+    /// last week waiting for the client, and this week a draft. One week was rejected and corrected.
+    /// </summary>
+    private async Task SeedTimesheetsAsync(DemoCompany company, CancellationToken ct)
+    {
+        using var _ = db.CompanyScope.Enter(company.Id);
+        if (await db.Timesheets.AnyAsync(ct))
+        {
+            return;
+        }
+
+        var today = CompanyCalendar.Today(company.TimeZoneId, clock);
+        var thisMonday = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
+        var hourly = await db.Deployments
+            .Where(Deployment.Current)
+            .Join(db.Set<RateLine>(), d => d.RateLineId, l => l.Id, (d, l) => new { Deployment = d, l.BillingModel })
+            .Where(x => x.BillingModel == BillingModel.Hourly)
+            .Select(x => x.Deployment)
+            .ToListAsync(ct);
+
+        var week = 0;
+        foreach (var deployment in hourly)
+        {
+            var period = new WorkPeriod(deployment.StartDate, deployment.EndDate);
+            for (var monday = thisMonday.AddDays(-7 * 8); monday <= thisMonday; monday = monday.AddDays(7), week++)
+            {
+                if (!Enumerable.Range(0, 7).Any(d => period.Covers(monday.AddDays(d))))
+                {
+                    continue;
+                }
+
+                var timesheet = Timesheet.Start(deployment.Id, deployment.ClientId, monday, period);
+                var weekday = week % 3 == 0 ? 7.5m : 8m;
+                timesheet.SetHours(
+                    [.. Enumerable.Range(0, 7).Select(d => d < 5 && period.Covers(monday.AddDays(d)) && monday.AddDays(d) <= today ? weekday : 0m)],
+                    period);
+                db.Timesheets.Add(timesheet);
+                if (monday == thisMonday)
+                {
+                    continue;
+                }
+
+                var submitted = new DateTimeOffset(monday.AddDays(7).ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero);
+                timesheet.Submit(submitted);
+                if (monday == thisMonday.AddDays(-7))
+                {
+                    continue;
+                }
+
+                if (week % 3 == 0)
+                {
+                    timesheet.DeemApproveIfDue(submitted.AddDays(7), deemedApprovalDays: 7);
+                }
+                else
+                {
+                    timesheet.Approve(submitted.AddDays(1));
+                }
+            }
+        }
+
+        await db.SaveChangesAsync(ct);
+        LogSeededTimesheets(logger, company.Name);
+    }
+
     private StaffMember PlaceDemoStaff(string name, DemoCompany company, DateOnly hiredOn, decimal billedRate)
     {
         var domain = company == DemoAccounts.HarborPine ? "harborpine.demo" : "meridiantalent.demo";
@@ -303,6 +370,9 @@ public sealed partial class DemoSeeder(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Seeded demo clients for {Company}")]
     private static partial void LogSeededClients(ILogger logger, string company);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Seeded demo timesheets for {Company}")]
+    private static partial void LogSeededTimesheets(ILogger logger, string company);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Seeded demo staff for {Company}")]
     private static partial void LogSeededStaff(ILogger logger, string company);

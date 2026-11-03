@@ -13,11 +13,13 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppTimesheetsRouteImport } from './routes/_app/timesheets'
 import { Route as AcceptInvitationTokenRouteImport } from './routes/accept-invitation.$token'
 import { Route as PortalIndexRouteImport } from './routes/portal/index'
 import { Route as PortalCandidatesRouteImport } from './routes/portal/candidates'
 import { Route as PortalHeadcountRouteImport } from './routes/portal/headcount'
 import { Route as PortalTeamRouteImport } from './routes/portal/team'
+import { Route as PortalTimesheetsRouteImport } from './routes/portal/timesheets'
 import { Route as PortalUsersRouteImport } from './routes/portal/users'
 import { Route as AppClientsIndexRouteImport } from './routes/_app/clients/index'
 import { Route as AppClientsClientIdRouteImport } from './routes/_app/clients/$clientId'
@@ -53,6 +55,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppTimesheetsRoute = AppTimesheetsRouteImport.update({
+  id: '/timesheets',
+  path: '/timesheets',
+  getParentRoute: () => AppRoute,
+} as any)
 const AcceptInvitationTokenRoute = AcceptInvitationTokenRouteImport.update({
   id: '/accept-invitation/$token',
   path: '/accept-invitation/$token',
@@ -76,6 +83,11 @@ const PortalHeadcountRoute = PortalHeadcountRouteImport.update({
 const PortalTeamRoute = PortalTeamRouteImport.update({
   id: '/team',
   path: '/team',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalTimesheetsRoute = PortalTimesheetsRouteImport.update({
+  id: '/timesheets',
+  path: '/timesheets',
   getParentRoute: () => PortalRoute,
 } as any)
 const PortalUsersRoute = PortalUsersRouteImport.update({
@@ -160,10 +172,12 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/portal': typeof PortalRouteWithChildren
   '/sign-in': typeof SignInRoute
+  '/timesheets': typeof AppTimesheetsRoute
   '/accept-invitation/$token': typeof AcceptInvitationTokenRoute
   '/portal/candidates': typeof PortalCandidatesRoute
   '/portal/headcount': typeof PortalHeadcountRoute
   '/portal/team': typeof PortalTeamRoute
+  '/portal/timesheets': typeof PortalTimesheetsRoute
   '/portal/users': typeof PortalUsersRoute
   '/portal/': typeof PortalIndexRoute
   '/clients/$clientId': typeof AppClientsClientIdRoute
@@ -183,10 +197,12 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
+  '/timesheets': typeof AppTimesheetsRoute
   '/accept-invitation/$token': typeof AcceptInvitationTokenRoute
   '/portal/candidates': typeof PortalCandidatesRoute
   '/portal/headcount': typeof PortalHeadcountRoute
   '/portal/team': typeof PortalTeamRoute
+  '/portal/timesheets': typeof PortalTimesheetsRoute
   '/portal/users': typeof PortalUsersRoute
   '/': typeof AppIndexRoute
   '/portal': typeof PortalIndexRoute
@@ -210,10 +226,12 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/portal': typeof PortalRouteWithChildren
   '/sign-in': typeof SignInRoute
+  '/_app/timesheets': typeof AppTimesheetsRoute
   '/accept-invitation/$token': typeof AcceptInvitationTokenRoute
   '/portal/candidates': typeof PortalCandidatesRoute
   '/portal/headcount': typeof PortalHeadcountRoute
   '/portal/team': typeof PortalTeamRoute
+  '/portal/timesheets': typeof PortalTimesheetsRoute
   '/portal/users': typeof PortalUsersRoute
   '/_app/': typeof AppIndexRoute
   '/portal/': typeof PortalIndexRoute
@@ -238,10 +256,12 @@ export interface FileRouteTypes {
     | '/'
     | '/portal'
     | '/sign-in'
+    | '/timesheets'
     | '/accept-invitation/$token'
     | '/portal/candidates'
     | '/portal/headcount'
     | '/portal/team'
+    | '/portal/timesheets'
     | '/portal/users'
     | '/portal/'
     | '/clients/$clientId'
@@ -261,10 +281,12 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/sign-in'
+    | '/timesheets'
     | '/accept-invitation/$token'
     | '/portal/candidates'
     | '/portal/headcount'
     | '/portal/team'
+    | '/portal/timesheets'
     | '/portal/users'
     | '/'
     | '/portal'
@@ -287,10 +309,12 @@ export interface FileRouteTypes {
     | '/_app'
     | '/portal'
     | '/sign-in'
+    | '/_app/timesheets'
     | '/accept-invitation/$token'
     | '/portal/candidates'
     | '/portal/headcount'
     | '/portal/team'
+    | '/portal/timesheets'
     | '/portal/users'
     | '/_app/'
     | '/portal/'
@@ -347,6 +371,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/timesheets': {
+      id: '/_app/timesheets'
+      path: '/timesheets'
+      fullPath: '/timesheets'
+      preLoaderRoute: typeof AppTimesheetsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/accept-invitation/$token': {
       id: '/accept-invitation/$token'
       path: '/accept-invitation/$token'
@@ -380,6 +411,13 @@ declare module '@tanstack/react-router' {
       path: '/team'
       fullPath: '/portal/team'
       preLoaderRoute: typeof PortalTeamRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/portal/timesheets': {
+      id: '/portal/timesheets'
+      path: '/timesheets'
+      fullPath: '/portal/timesheets'
+      preLoaderRoute: typeof PortalTimesheetsRouteImport
       parentRoute: typeof PortalRoute
     }
     '/portal/users': {
@@ -491,6 +529,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppTimesheetsRoute: typeof AppTimesheetsRoute
   AppIndexRoute: typeof AppIndexRoute
   AppClientsClientIdRoute: typeof AppClientsClientIdRoute
   AppContractsContractIdRoute: typeof AppContractsContractIdRoute
@@ -509,6 +548,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppTimesheetsRoute: AppTimesheetsRoute,
   AppIndexRoute: AppIndexRoute,
   AppClientsClientIdRoute: AppClientsClientIdRoute,
   AppContractsContractIdRoute: AppContractsContractIdRoute,
@@ -532,6 +572,7 @@ interface PortalRouteChildren {
   PortalCandidatesRoute: typeof PortalCandidatesRoute
   PortalHeadcountRoute: typeof PortalHeadcountRoute
   PortalTeamRoute: typeof PortalTeamRoute
+  PortalTimesheetsRoute: typeof PortalTimesheetsRoute
   PortalUsersRoute: typeof PortalUsersRoute
   PortalIndexRoute: typeof PortalIndexRoute
 }
@@ -540,6 +581,7 @@ const PortalRouteChildren: PortalRouteChildren = {
   PortalCandidatesRoute: PortalCandidatesRoute,
   PortalHeadcountRoute: PortalHeadcountRoute,
   PortalTeamRoute: PortalTeamRoute,
+  PortalTimesheetsRoute: PortalTimesheetsRoute,
   PortalUsersRoute: PortalUsersRoute,
   PortalIndexRoute: PortalIndexRoute,
 }

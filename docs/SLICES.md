@@ -36,8 +36,8 @@ Each slice is a thin vertical cut (API + UI + tests), committed when green. A mo
 | 6.2 | Deployments: activation, ending with reason, cancellation; bench | ✓ |
 | 6.3 | Portal: my team | ✓ |
 | **7** | **Timesheets** | |
-| 7.1 | Weekly timesheets: entry, validation, submit | |
-| 7.2 | Portal approve and reject; deemed approval job | |
+| 7.1 | Weekly timesheets: entry, validation, submit | ✓ |
+| 7.2 | Portal approve and reject; deemed approval job | ✓ |
 | **8** | **Invoicing** | |
 | 8.1 | Proration and line calculation (domain, unit tested) | |
 | 8.2 | Invoice run, drafts, manual lines, warnings | |

@@ -20,6 +20,7 @@ const sections: NavSection[] = [
     items: [
       { label: 'Staff', to: '/staff', permission: 'staff.view' },
       { label: 'Bench', to: '/staff/bench', permission: 'staff.view' },
+      { label: 'Timesheets', to: '/timesheets', permission: 'timesheets.view' },
     ],
   },
   {

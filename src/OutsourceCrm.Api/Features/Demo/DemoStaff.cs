@@ -24,6 +24,10 @@ public static class DemoStaff
         new(DemoAccounts.HarborPine, "Copperline Telecom", "Technical Support Agent", 3),
         new(DemoAccounts.HarborPine, "Copperline Telecom", "Team Lead", 1),
         new(DemoAccounts.HarborPine, "Fairway Property Management", "Virtual Assistant", 2),
+        // Billed by the hour, so they keep timesheets.
+        new(DemoAccounts.HarborPine, DemoClients.Brightwater, "QA Analyst", 1),
+        new(DemoAccounts.HarborPine, "Kestrel Retail Group", "Chat Support Agent", 2),
+        new(DemoAccounts.HarborPine, "Fairway Property Management", "Bookkeeper", 1),
         new(DemoAccounts.Meridian, "Bramble & Co Accounting", "Paralegal", 2),
         new(DemoAccounts.Meridian, "Seaview Hotels Group", "Reservations Agent", 3),
     ];
