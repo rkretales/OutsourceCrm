@@ -95,3 +95,24 @@ test('people who can only view clients do not see the create button', async () =
   await screen.findByRole('row', { name: /Acme Retail/ })
   expect(screen.queryByRole('button', { name: 'New client' })).not.toBeInTheDocument()
 })
+
+test('the account team can be changed from the client page', async () => {
+  clientsApi()
+  let sent: unknown
+  server.use(
+    http.put('/api/clients/:id/account-team', async ({ request }) => {
+      sent = await request.json()
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+  const user = userEvent.setup()
+  render(<App initialPath="/clients/c2" />)
+
+  await user.click(await screen.findByRole('button', { name: 'Edit account team' }))
+  const dialog = await screen.findByRole('dialog', { name: 'Account team' })
+  expect(within(dialog).getByRole('checkbox', { name: /Priya Natarajan/ })).toBeDisabled()
+  await user.click(within(dialog).getByRole('checkbox', { name: /Tom Whitaker/ }))
+  await user.click(within(dialog).getByRole('button', { name: 'Save team' }))
+
+  await waitFor(() => expect(sent).toEqual({ userIds: ['u-priya'] }))
+})

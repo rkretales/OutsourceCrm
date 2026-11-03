@@ -1,10 +1,16 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
+import { useState } from 'react'
 import { Badge } from '@/components/ui/Badge'
+import { Button } from '@/components/ui/Button'
+import { useCan } from '@/features/auth/permissions'
+import { AccountTeamDialog } from './AccountTeamDialog'
 import { clientQuery, statusTone } from './api'
 
 export function ClientPage({ clientId }: { clientId: string }) {
   const { data: client } = useSuspenseQuery(clientQuery(clientId))
+  const canManage = useCan('clients.manage')
+  const [editingTeam, setEditingTeam] = useState(false)
 
   return (
     <>
@@ -44,9 +50,16 @@ export function ClientPage({ clientId }: { clientId: string }) {
         </section>
 
         <section aria-labelledby="team-heading" className="rounded-lg border border-line bg-surface p-5">
-          <h2 id="team-heading" className="mb-3 text-sm font-semibold">
-            Account team
-          </h2>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 id="team-heading" className="text-sm font-semibold">
+              Account team
+            </h2>
+            {canManage && (
+              <Button size="sm" variant="quiet" aria-label="Edit account team" onPress={() => setEditingTeam(true)}>
+                Edit
+              </Button>
+            )}
+          </div>
           <ul aria-label="Account team" className="flex flex-col gap-2 text-sm">
             {client.accountTeam.map((person) => (
               <li key={person.id} className="flex items-center justify-between gap-2">
@@ -60,6 +73,7 @@ export function ClientPage({ clientId }: { clientId: string }) {
           </ul>
         </section>
       </div>
+      {editingTeam && <AccountTeamDialog client={client} onClose={() => setEditingTeam(false)} />}
     </>
   )
 }

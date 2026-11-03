@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using OutsourceCrm.Api.Features.Access;
@@ -17,6 +18,7 @@ internal static class ClientEndpoints
         clients.MapGet("/team-options", ListTeamOptions).RequirePermission(Permissions.ClientsManage);
         clients.MapPost("/", CreateClient.Handle).RequirePermission(Permissions.ClientsManage);
         clients.MapPatch("/{id:guid}", ChangeClient.Handle).RequirePermission(Permissions.ClientsManage);
+        clients.MapPut("/{id:guid}/account-team", ReplaceAccountTeam).RequirePermission(Permissions.ClientsManage);
     }
 
     public sealed record PersonSummary(Guid Id, string DisplayName, string Email);
@@ -67,6 +69,24 @@ internal static class ClientEndpoints
         return TypedResults.Ok(new ClientDetail(
             client.Id, client.Name, client.Status, client.Industry, client.Country, client.Website, client.CreatedAt,
             people[client.AccountManagerId], [.. teamIds.Select(userId => people[userId]).OrderBy(p => p.DisplayName)]));
+    }
+
+    public sealed record AccountTeamRequest([property: Required] IReadOnlyList<Guid> UserIds);
+
+    /// <summary>Sets who is on the account team. The account manager is always kept, whether listed or not.</summary>
+    private static async Task<Results<NoContent, NotFound>> ReplaceAccountTeam(
+        Guid id, AccountTeamRequest request, CrmDbContext db, CancellationToken ct)
+    {
+        var client = await db.Clients.SingleOrDefaultAsync(c => c.Id == id, ct);
+        if (client is null)
+        {
+            return TypedResults.NotFound();
+        }
+
+        await EnsureInternalUsersAsync(db, request.UserIds, "userIds", ct);
+        client.ReplaceTeam(request.UserIds);
+        await db.SaveChangesAsync(ct);
+        return TypedResults.NoContent();
     }
 
     /// <summary>Who can be an account manager or on an account team. Needs only clients.manage, unlike the users admin list.</summary>

@@ -10,6 +10,7 @@ interface Option {
   value: string
   label: string
   description?: string
+  isDisabled?: boolean
 }
 
 interface CheckboxGroupProps extends Omit<AriaCheckboxGroupProps, 'children'> {
@@ -23,7 +24,7 @@ export function CheckboxGroup({ label, options, ...props }: CheckboxGroupProps) 
       <Label className="text-sm font-medium">{label}</Label>
       <div className="flex flex-col gap-1">
         {options.map((option) => (
-          <Checkbox key={option.value} value={option.value} description={option.description}>
+          <Checkbox key={option.value} value={option.value} description={option.description} isDisabled={option.isDisabled}>
             {option.label}
           </Checkbox>
         ))}
@@ -32,9 +33,19 @@ export function CheckboxGroup({ label, options, ...props }: CheckboxGroupProps) 
   )
 }
 
-export function Checkbox({ value, description, children }: { value: string; description?: string; children: string }) {
+export function Checkbox({
+  value,
+  description,
+  isDisabled,
+  children,
+}: {
+  value: string
+  description?: string
+  isDisabled?: boolean
+  children: string
+}) {
   return (
-    <AriaCheckbox value={value} className="group flex cursor-default items-start gap-2 py-0.5 text-sm">
+    <AriaCheckbox value={value} isDisabled={isDisabled} className="group flex cursor-default items-start gap-2 py-0.5 text-sm data-[disabled]:opacity-60">
       <span
         aria-hidden
         className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border border-line-strong bg-surface group-data-[focus-visible]:outline-2 group-data-[focus-visible]:outline-offset-2 group-data-[focus-visible]:outline-accent group-data-[selected]:border-accent group-data-[selected]:bg-accent"

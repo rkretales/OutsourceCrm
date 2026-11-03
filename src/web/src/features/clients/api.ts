@@ -39,4 +39,14 @@ export function useCreateClient() {
   })
 }
 
+export function useReplaceAccountTeam(clientId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (userIds: string[]) => {
+      await api.PUT('/api/clients/{id}/account-team', { params: { path: { id: clientId } }, body: { userIds } })
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['clients', clientId] }),
+  })
+}
+
 export const statusTone = { Prospect: 'accent', Active: 'ok', Former: 'neutral' } as const
