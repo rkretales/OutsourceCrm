@@ -687,7 +687,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["EndRateLineRequest"];
+                    "application/json": components["schemas"]["ChangeRateLineRequest"];
                 };
             };
             responses: {
@@ -1517,6 +1517,10 @@ export interface components {
             renewalTermMonths: number;
             reference?: null | string;
         };
+        ChangeRateLineRequest: {
+            /** Format: date */
+            effectiveTo: null | string;
+        };
         ChangeRoleRequest: {
             name: string;
             dataScope: components["schemas"]["DataScope"];
@@ -1646,10 +1650,6 @@ export interface components {
             displayName: string;
             role: string;
             company: string;
-        };
-        EndRateLineRequest: {
-            /** Format: date */
-            effectiveTo: string;
         };
         InvitedUser: {
             /** Format: uuid */

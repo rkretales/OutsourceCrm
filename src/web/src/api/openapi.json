@@ -511,7 +511,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/EndRateLineRequest"
+                "$ref": "#/components/schemas/ChangeRateLineRequest"
               }
             }
           },
@@ -1459,6 +1459,21 @@
           }
         }
       },
+      "ChangeRateLineRequest": {
+        "required": [
+          "effectiveTo"
+        ],
+        "type": "object",
+        "properties": {
+          "effectiveTo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          }
+        }
+      },
       "ChangeRoleRequest": {
         "required": [
           "name",
@@ -1958,18 +1973,6 @@
           },
           "company": {
             "type": "string"
-          }
-        }
-      },
-      "EndRateLineRequest": {
-        "required": [
-          "effectiveTo"
-        ],
-        "type": "object",
-        "properties": {
-          "effectiveTo": {
-            "type": "string",
-            "format": "date"
           }
         }
       },

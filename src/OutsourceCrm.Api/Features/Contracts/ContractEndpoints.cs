@@ -20,7 +20,7 @@ internal static class ContractEndpoints
         contracts.MapPost("/", CreateContract.Handle).RequirePermission(Permissions.ContractsManage);
         contracts.MapPatch("/{id:guid}", ChangeContract.Handle).RequirePermission(Permissions.ContractsManage);
         contracts.MapPost("/{id:guid}/rate-lines", AddRateLine.Handle).RequirePermission(Permissions.ContractsManage);
-        api.MapPatch("/rate-lines/{id:guid}", EndRateLine.Handle).WithTags("Contracts").RequirePermission(Permissions.ContractsManage);
+        api.MapPatch("/rate-lines/{id:guid}", ChangeRateLine.Handle).WithTags("Contracts").RequirePermission(Permissions.ContractsManage);
     }
 
     public sealed record ContractListItem(

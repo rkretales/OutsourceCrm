@@ -20,7 +20,7 @@ Internal software for staff-augmentation companies, with a client portal. There 
 | Contract | Built-in OpenAPI document; TypeScript types generated with `openapi-typescript` and checked in CI |
 
 Conventions:
-- Every error response is RFC 9457 ProblemDetails. Input validation failures return 400 with `errors` keyed by field. A broken business rule returns 400 with the rule's message in `detail`. A clash with something that already exists (a taken name or email, a role still in use), including when two requests race for the same unique value, returns 409. Trying to grant access you do not hold returns 403.
+- Every error response is RFC 9457 ProblemDetails. Input validation failures return 400 with `errors` keyed by field. A broken business rule returns 400: keyed under `errors` when one input is at fault (so a form can show it on that field, using `rateLines[0].rate` style keys for nested items), otherwise with the rule's message in `detail`. A clash with something that already exists (a taken name or email, a role still in use), including when two requests race for the same unique value, returns 409. So does an edit that loses a race with another edit of the same record. Trying to grant access you do not hold returns 403.
 - A record that belongs to another company, or is outside the user's data scope, returns **404**, never 403, so its existence is not leaked. A missing permission returns **403**.
 - IDs are UUID v7. Money is `numeric(18,2)` in the company's currency. Timestamps are stored in UTC, and calendar periods use the company's time zone.
 - Time comes from `TimeProvider` everywhere, so tests control the clock.
@@ -83,9 +83,10 @@ Portal permissions: `portal.team.view`, `portal.timesheets.approve`, `portal.inv
 
 ### Contracts and rate lines
 - A contract has a start date, an optional end date, payment terms in days, an auto-renew flag, a renewal term in months and optional SLA overrides.
-- A rate line has a role title, a billing model (`PerSeatMonthly` or `Hourly`), a rate, and `EffectiveFrom`/`EffectiveTo` dates. Lines for the same role on the same contract cannot overlap.
+- A rate line has a role title, a billing model (`PerSeatMonthly` or `Hourly`), a rate, and `EffectiveFrom`/`EffectiveTo` dates. Lines for the same role on the same contract cannot overlap. Rates are positive with at most two decimals. A line's role, billing model and rate never change once added (invoices may use them); `PATCH rate-lines/{id}` only sets or clears its last day, and a new rate is a new line. The rate card of an ended contract does not change.
 - **Renewal:** when an auto-renew contract reaches its end date, the end date moves forward by the renewal term. A **renewal deal** is created 90 days before the end date of any contract without one. Contracts ending within 30, 60 or 90 days are listed as renewals due.
-- A contract is *Active* between its start and end dates, *Upcoming* before its start, and *Ended* after its end.
+- A contract is *Active* between its start and end dates, *Upcoming* before its start, and *Ended* after its end, unless it renews automatically (then it stays Active until the hourly renewal job extends it). Renewals count whole terms from the day after the end date the terms set, so a contract keeps its day of the month; when a month is too short for that day, the term ends on the month's last day.
+- `PATCH contracts/{id}` takes the full terms (dates, payment terms, renewal), since an end date can be cleared to make a contract open-ended.
 
 ### Pipeline
 - Deal stages: `Lead → Qualified → Proposal → Negotiation → Won | Lost`. Stages may move backwards until the deal is Won or Lost. Won and Lost are final, and Lost needs a reason.

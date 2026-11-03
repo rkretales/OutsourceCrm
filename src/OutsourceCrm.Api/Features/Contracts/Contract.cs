@@ -40,6 +40,15 @@ public sealed class Contract : ICompanyOwned, IClientOwned
     public bool AutoRenew { get; private set; }
     public int RenewalTermMonths { get; private set; } = 12;
 
+    /// <summary>
+    /// The day after the end date the terms set. Renewals count whole terms from here, so a contract keeps
+    /// to its original day of the month instead of drifting each time a short month caps it.
+    /// </summary>
+    public DateOnly? RenewalAnchor { get; private set; }
+
+    /// <summary>Goes up with every change, including to the rate card, so concurrent edits (and the renewal job) cannot overwrite each other.</summary>
+    public int Version { get; private set; }
+
     public IReadOnlyCollection<RateLine> RateLines => _rateLines;
 
     private Contract() { }
@@ -58,15 +67,22 @@ public sealed class Contract : ICompanyOwned, IClientOwned
             throw new FieldValidationException("endDate", ["The end date cannot be before the start date."]);
         }
 
-        if (_rateLines.Any(l => l.EffectiveFrom < startDate || (endDate is { } end && (l.EffectiveTo > end || l.EffectiveFrom > end))))
+        if (_rateLines.Any(l => l.EffectiveFrom < startDate))
         {
-            throw new FieldValidationException("endDate", ["Some rate lines fall outside these dates. Change them first."]);
+            throw new FieldValidationException("startDate", ["Some rates start before this date. Change them first."]);
+        }
+
+        if (endDate is { } end && _rateLines.Any(l => l.EffectiveTo > end || l.EffectiveFrom > end))
+        {
+            throw new FieldValidationException("endDate", ["Some rates run past this date. Change them first."]);
         }
 
         StartDate = startDate;
         EndDate = endDate;
+        RenewalAnchor = endDate?.AddDays(1);
         PaymentTermsDays = paymentTermsDays;
-        Reference = string.IsNullOrWhiteSpace(reference) ? null : reference.Trim();
+        Reference = Text.OrNull(reference);
+        Version++;
     }
 
     public void SetRenewal(bool autoRenew, int termMonths)
@@ -78,12 +94,23 @@ public sealed class Contract : ICompanyOwned, IClientOwned
 
         AutoRenew = autoRenew;
         RenewalTermMonths = termMonths;
+        Version++;
     }
 
+    /// <summary>An auto-renewing contract past its end date is still active: the renewal job has yet to extend it.</summary>
     public ContractStatus StatusOn(DateOnly today) =>
         today < StartDate ? ContractStatus.Upcoming
-        : EndDate is { } end && today > end ? ContractStatus.Ended
+        : EndDate is { } end && today > end && !AutoRenew ? ContractStatus.Ended
         : ContractStatus.Active;
+
+    /// <summary>An ended contract's rates have been billed, so its rate card no longer changes.</summary>
+    public void EnsureRateCardOpenOn(DateOnly today)
+    {
+        if (StatusOn(today) == ContractStatus.Ended)
+        {
+            throw new DomainException("This contract has ended, so its rate card is kept as it was.");
+        }
+    }
 
     /// <summary>Adds a rate line. A role can have only one rate on any given day, and every line falls within the contract.</summary>
     public RateLine AddRateLine(string roleTitle, BillingModel model, decimal rate, DateOnly effectiveFrom, DateOnly? effectiveTo)
@@ -91,16 +118,21 @@ public sealed class Contract : ICompanyOwned, IClientOwned
         var line = new RateLine(Id, ClientId, roleTitle, model, rate, effectiveFrom, effectiveTo);
         EnsureFits(line, ignoring: null);
         _rateLines.Add(line);
+        Version++;
         return line;
     }
 
-    /// <summary>Sets the last day of a rate line, typically before adding the role's new rate from the next day.</summary>
-    public void EndRateLine(Guid rateLineId, DateOnly lastDay)
+    /// <summary>
+    /// Sets the last day of a rate line, typically before adding the role's new rate from the next day.
+    /// Null removes the last day, so the rate runs with the contract again.
+    /// </summary>
+    public void SetRateLineLastDay(Guid rateLineId, DateOnly? lastDay)
     {
         var line = _rateLines.Single(l => l.Id == rateLineId);
-        var ended = new RateLine(Id, ClientId, line.RoleTitle, line.BillingModel, line.Rate, line.EffectiveFrom, lastDay);
-        EnsureFits(ended, ignoring: line);
+        var changed = new RateLine(Id, ClientId, line.RoleTitle, line.BillingModel, line.Rate, line.EffectiveFrom, lastDay);
+        EnsureFits(changed, ignoring: line);
         line.EndOn(lastDay);
+        Version++;
     }
 
     /// <summary>
@@ -109,44 +141,36 @@ public sealed class Contract : ICompanyOwned, IClientOwned
     /// </summary>
     public bool RenewIfDue(DateOnly today)
     {
-        if (!AutoRenew || EndDate is not { } end || today <= end)
+        if (!AutoRenew || EndDate is not { } end || today <= end || RenewalAnchor is not { } anchor)
         {
             return false;
         }
 
+        var months = 0;
         while (end < today)
         {
-            end = end.AddDays(1).AddMonths(RenewalTermMonths).AddDays(-1);
+            months += RenewalTermMonths;
+            end = LastDayOfTerm(anchor, months);
         }
 
         EndDate = end;
+        Version++;
         return true;
     }
 
-    /// <summary>The renewal window (30, 60 or 90 days) the contract's end date falls into, or null when it ends later or has ended.</summary>
-    public int? RenewalWindowOn(DateOnly today)
+    /// <summary>
+    /// The day before the anchor moved on by whole months. When that month is too short for the anchor's day
+    /// (a 30th in February), the term ends on the month's last day instead.
+    /// </summary>
+    private static DateOnly LastDayOfTerm(DateOnly anchor, int months)
     {
-        if (EndDate is not { } end || today > end)
-        {
-            return null;
-        }
-
-        var daysLeft = end.DayNumber - today.DayNumber;
-        return daysLeft switch
-        {
-            <= 30 => 30,
-            <= 60 => 60,
-            <= 90 => 90,
-            _ => null,
-        };
+        var next = anchor.AddMonths(months);
+        return next.Day < anchor.Day ? next : next.AddDays(-1);
     }
 
     private void EnsureFits(RateLine line, RateLine? ignoring)
     {
-        if (line.Rate <= 0)
-        {
-            throw new FieldValidationException("rate", ["The rate must be more than zero."]);
-        }
+        Money.Positive(line.Rate, "rate");
 
         if (line.EffectiveTo < line.EffectiveFrom)
         {
@@ -193,7 +217,7 @@ public sealed class RateLine : ICompanyOwned, IClientOwned
         Id = Guid.CreateVersion7();
         ContractId = contractId;
         ClientId = clientId;
-        RoleTitle = roleTitle.Trim();
+        RoleTitle = Text.Required(roleTitle, "roleTitle");
         BillingModel = model;
         Rate = rate;
         EffectiveFrom = from;
@@ -205,5 +229,5 @@ public sealed class RateLine : ICompanyOwned, IClientOwned
     internal bool Overlaps(RateLine other) =>
         EffectiveFrom <= (other.EffectiveTo ?? DateOnly.MaxValue) && other.EffectiveFrom <= (EffectiveTo ?? DateOnly.MaxValue);
 
-    internal void EndOn(DateOnly lastDay) => EffectiveTo = lastDay;
+    internal void EndOn(DateOnly? lastDay) => EffectiveTo = lastDay;
 }

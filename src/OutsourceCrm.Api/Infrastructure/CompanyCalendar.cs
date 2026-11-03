@@ -18,7 +18,10 @@ public sealed class CompanyCalendar(CrmDbContext db, TimeProvider clock)
         return Today(_zone, clock);
     }
 
-    /// <summary>Today's date in <paramref name="zone"/>, for code that works across companies.</summary>
+    /// <summary>Today's date in a company's time zone, for code that works across companies.</summary>
+    public static DateOnly Today(string timeZoneId, TimeProvider clock) => Today(TimeZoneInfo.FindSystemTimeZoneById(timeZoneId), clock);
+
+    /// <summary>Today's date in <paramref name="zone"/>.</summary>
     public static DateOnly Today(TimeZoneInfo zone, TimeProvider clock) =>
         DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), zone).DateTime);
 }

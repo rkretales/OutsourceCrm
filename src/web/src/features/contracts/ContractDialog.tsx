@@ -10,9 +10,9 @@ import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { CheckboxField } from '@/components/ui/CheckboxField'
 import { Dialog } from '@/components/ui/Dialog'
+import { isoDatePattern } from '@/lib/format'
 import { useChangeContract, useCreateContract, type ContractDetail } from './api'
 
-const isoDate = /^\d{4}-\d{2}-\d{2}$/
 const wholeNumber = (min: number, max: number, message: string) =>
   z
     .string()
@@ -22,8 +22,8 @@ const wholeNumber = (min: number, max: number, message: string) =>
 const schema = z
   .object({
     reference: z.string().trim().max(100),
-    startDate: z.string().regex(isoDate, 'Enter the first day the contract covers.'),
-    endDate: z.union([z.literal(''), z.string().regex(isoDate, 'Enter a date, or leave it empty for an open-ended contract.')]),
+    startDate: z.string().regex(isoDatePattern, 'Enter the first day the contract covers.'),
+    endDate: z.union([z.literal(''), z.string().regex(isoDatePattern, 'Enter a date, or leave it empty for an open-ended contract.')]),
     paymentTermsDays: wholeNumber(0, 365, 'Enter a number of days from 0 to 365.'),
     autoRenew: z.boolean(),
     renewalTermMonths: wholeNumber(1, 60, 'Enter a number of months from 1 to 60.'),

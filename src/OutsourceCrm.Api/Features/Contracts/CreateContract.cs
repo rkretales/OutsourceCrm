@@ -31,9 +31,17 @@ internal static class CreateContract
 
         var contract = Contract.Create(request.ClientId, request.StartDate, request.EndDate, request.PaymentTermsDays, request.Reference);
         contract.SetRenewal(request.AutoRenew, request.RenewalTermMonths);
-        foreach (var line in request.RateLines ?? [])
+        foreach (var (line, index) in (request.RateLines ?? []).Select((line, index) => (line, index)))
         {
-            contract.AddRateLine(line.RoleTitle, line.BillingModel, line.Rate, line.EffectiveFrom, line.EffectiveTo);
+            try
+            {
+                contract.AddRateLine(line.RoleTitle, line.BillingModel, line.Rate, line.EffectiveFrom, line.EffectiveTo);
+            }
+            catch (FieldValidationException error)
+            {
+                // Point at the line in the request, as the built-in validation does for nested fields.
+                throw new FieldValidationException($"rateLines[{index}].{error.Field}", error.Messages);
+            }
         }
 
         db.Contracts.Add(contract);

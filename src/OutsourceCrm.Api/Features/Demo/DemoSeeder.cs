@@ -80,7 +80,7 @@ public sealed partial class DemoSeeder(
             return;
         }
 
-        var today = CompanyCalendar.Today(TimeZoneInfo.FindSystemTimeZoneById(company.TimeZoneId), clock);
+        var today = CompanyCalendar.Today(company.TimeZoneId, clock);
         var clients = await db.Clients.ToDictionaryAsync(c => c.Name, c => c.Id, ct);
         foreach (var demo in DemoContracts.All.Where(c => c.Company == company))
         {

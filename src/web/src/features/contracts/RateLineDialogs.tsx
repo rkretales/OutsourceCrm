@@ -8,10 +8,10 @@ import { applyServerErrors } from '@/components/form/serverErrors'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
+import { isoDatePattern } from '@/lib/format'
 import { useMe } from '@/features/auth/session'
 import { billingModelLabel, useAddRateLine, useEndRateLine, type BillingModel, type RateLine } from './api'
 
-const isoDate = /^\d{4}-\d{2}-\d{2}$/
 
 const addSchema = z
   .object({
@@ -21,8 +21,8 @@ const addSchema = z
       .string()
       .regex(/^\d+(\.\d{1,2})?$/, 'Enter an amount, such as 4200 or 18.50.')
       .refine((v) => Number(v) > 0, 'The rate must be more than zero.'),
-    effectiveFrom: z.string().regex(isoDate, 'Enter the first day this rate applies.'),
-    effectiveTo: z.union([z.literal(''), z.string().regex(isoDate, 'Enter a date, or leave it empty.')]),
+    effectiveFrom: z.string().regex(isoDatePattern, 'Enter the first day this rate applies.'),
+    effectiveTo: z.union([z.literal(''), z.string().regex(isoDatePattern, 'Enter a date, or leave it empty.')]),
   })
   .refine((v) => !v.effectiveTo || v.effectiveTo >= v.effectiveFrom, {
     path: ['effectiveTo'],
@@ -89,7 +89,7 @@ export function AddRateDialog({ contractId, onClose }: { contractId: string; onC
 }
 
 const endSchema = z.object({
-  effectiveTo: z.string().regex(isoDate, 'Enter the last day this rate applies.'),
+  effectiveTo: z.string().regex(isoDatePattern, 'Enter the last day this rate applies.'),
 })
 
 /** Sets a rate's last day, usually the day before the role's new rate starts. */

@@ -59,6 +59,53 @@ public sealed class ContractApiTests(ApiFactory api)
     }
 
     [Fact]
+    public async Task Two_rates_for_one_role_sent_at_once_are_never_both_saved()
+    {
+        var (sales, client, _) = await ClientWithSalesAsync();
+        var contract = await CreateContractAsync(sales, client);
+        var rate = new { roleTitle = "Data Analyst", billingModel = "Hourly", rate = 22m, effectiveFrom = "2026-03-01" };
+
+        var responses = await Task.WhenAll(
+            sales.PostAsync($"/api/contracts/{contract}/rate-lines", rate),
+            sales.PostAsync($"/api/contracts/{contract}/rate-lines", rate));
+
+        responses.Count(r => r.StatusCode == HttpStatusCode.Created).ShouldBe(1);
+        (await RateLinesAsync(sales, contract)).Count(l => l.GetProperty("roleTitle").GetString() == "Data Analyst").ShouldBe(1);
+        sales.Dispose();
+    }
+
+    [Fact]
+    public async Task A_rate_on_a_new_contract_that_breaks_a_rule_is_reported_against_its_line()
+    {
+        var (sales, client, _) = await ClientWithSalesAsync();
+
+        var response = await sales.PostAsync("/api/contracts", new
+        {
+            clientId = client, startDate = "2026-01-01", paymentTermsDays = 30, autoRenew = false,
+            rateLines = new[] { new { roleTitle = "QA Analyst", billingModel = "Hourly", rate = 18.5m, effectiveFrom = "2025-12-01" } },
+        });
+
+        (await response.ShouldBeProblemAsync(HttpStatusCode.BadRequest)).GetProperty("errors").TryGetProperty("rateLines[0].effectiveFrom", out _).ShouldBeTrue();
+        sales.Dispose();
+    }
+
+    [Fact]
+    public async Task The_rate_card_of_an_ended_contract_cannot_change()
+    {
+        var (sales, client, _) = await ClientWithSalesAsync();
+        var created = await sales.PostAsync("/api/contracts", new { clientId = client, startDate = "2024-01-01", endDate = "2024-12-31", paymentTermsDays = 30, autoRenew = false });
+        var contract = (await created.ShouldBeJsonAsync(HttpStatusCode.Created)).GetProperty("id").GetGuid();
+
+        var response = await sales.PostAsync($"/api/contracts/{contract}/rate-lines", new
+        {
+            roleTitle = "QA Analyst", billingModel = "Hourly", rate = 18.5m, effectiveFrom = "2024-06-01",
+        });
+
+        await response.ShouldBeProblemAsync(HttpStatusCode.BadRequest);
+        sales.Dispose();
+    }
+
+    [Fact]
     public async Task Contracts_of_clients_outside_the_data_scope_are_not_found()
     {
         var company = await api.CreateCompanyAsync();

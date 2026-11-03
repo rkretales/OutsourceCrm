@@ -1,3 +1,6 @@
+/** A calendar date as the API sends and receives it, and as a date input's value: yyyy-mm-dd. */
+export const isoDatePattern = /^\d{4}-\d{2}-\d{2}$/
+
 const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 
 /** A calendar date from the API ("2027-12-31") as "31 Dec 2027": unambiguous whatever the reader's locale. */

@@ -9,6 +9,7 @@ internal sealed class ContractConfiguration : IEntityTypeConfiguration<Contract>
     public void Configure(EntityTypeBuilder<Contract> builder)
     {
         builder.Property(c => c.Reference).HasMaxLength(100);
+        builder.Property(c => c.Version).IsConcurrencyToken();
         builder.HasOne<Client>().WithMany().HasForeignKey(c => c.ClientId).OnDelete(DeleteBehavior.Restrict);
         // Renewals-due and the auto-renew job look contracts up by end date.
         builder.HasIndex(c => new { c.CompanyId, c.EndDate });

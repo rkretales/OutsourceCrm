@@ -513,6 +513,10 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("reference");
 
+                    b.Property<DateOnly?>("RenewalAnchor")
+                        .HasColumnType("date")
+                        .HasColumnName("renewal_anchor");
+
                     b.Property<int>("RenewalTermMonths")
                         .HasColumnType("integer")
                         .HasColumnName("renewal_term_months");
@@ -520,6 +524,11 @@ namespace OutsourceCrm.Api.Infrastructure.Persistence.Migrations
                     b.Property<DateOnly>("StartDate")
                         .HasColumnType("date")
                         .HasColumnName("start_date");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
 
                     b.HasKey("Id")
                         .HasName("pk_contracts");

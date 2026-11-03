@@ -50,19 +50,35 @@ public sealed class RenewalTests
         contract.EndDate.ShouldBe(new DateOnly(2025, 12, 31));
     }
 
-    [Theory]
-    [InlineData("2026-03-31", 30)] // last day
-    [InlineData("2026-03-01", 30)] // 30 days left
-    [InlineData("2026-02-28", 60)] // 31 days left
-    [InlineData("2026-01-30", 60)] // 60 days left
-    [InlineData("2026-01-29", 90)] // 61 days left
-    [InlineData("2025-12-31", 90)] // 90 days left
-    [InlineData("2025-12-30", null)] // 91 days left
-    [InlineData("2026-04-01", null)] // already ended
-    public void A_contract_ending_within_90_days_falls_into_the_30_60_or_90_day_window(string today, int? expectedWindow)
+    [Fact]
+    public void Monthly_renewals_keep_to_the_original_day_and_use_the_last_day_of_short_months()
     {
-        var contract = EndingOn(new DateOnly(2026, 3, 31), autoRenew: false);
+        var contract = EndingOn(new DateOnly(2027, 1, 29), autoRenew: true, termMonths: 1);
 
-        contract.RenewalWindowOn(DateOnly.Parse(today, System.Globalization.CultureInfo.InvariantCulture)).ShouldBe(expectedWindow);
+        var ends = new List<DateOnly>();
+        foreach (var today in new DateOnly[] { new(2027, 1, 30), new(2027, 3, 1), new(2027, 3, 30) })
+        {
+            contract.RenewIfDue(today);
+            ends.Add(contract.EndDate!.Value);
+        }
+
+        ends.ShouldBe([new(2027, 2, 28), new(2027, 3, 29), new(2027, 4, 29)]);
+    }
+
+    [Fact]
+    public void A_contract_ending_at_month_end_renews_to_month_ends()
+    {
+        var contract = EndingOn(new DateOnly(2026, 12, 31), autoRenew: true, termMonths: 1);
+
+        contract.RenewIfDue(new DateOnly(2027, 1, 1));
+        contract.RenewIfDue(new DateOnly(2027, 2, 1));
+
+        contract.EndDate.ShouldBe(new DateOnly(2027, 2, 28));
+    }
+
+    [Fact]
+    public void An_auto_renewing_contract_past_its_end_date_stays_active_until_the_job_renews_it()
+    {
+        EndingOn(new DateOnly(2025, 12, 31), autoRenew: true).StatusOn(new DateOnly(2026, 1, 1)).ShouldBe(ContractStatus.Active);
     }
 }

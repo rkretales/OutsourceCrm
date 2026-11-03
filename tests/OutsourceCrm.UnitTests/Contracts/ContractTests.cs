@@ -78,7 +78,7 @@ public sealed class ContractTests
         var contract = TwelveMonths();
         var line = contract.AddRateLine("Senior Developer", BillingModel.PerSeatMonthly, 4200m, Jan1, null);
 
-        contract.EndRateLine(line.Id, new DateOnly(2026, 3, 31));
+        contract.SetRateLineLastDay(line.Id, new DateOnly(2026, 3, 31));
         contract.AddRateLine("Senior Developer", BillingModel.PerSeatMonthly, 4400m, new DateOnly(2026, 4, 1), null);
 
         line.EffectiveTo.ShouldBe(new DateOnly(2026, 3, 31));
@@ -106,5 +106,53 @@ public sealed class ContractTests
     {
         Should.Throw<FieldValidationException>(() => Contract.Create(Guid.CreateVersion7(), Jan1, new DateOnly(2025, 12, 31), 30))
             .Field.ShouldBe("endDate");
+    }
+
+    [Theory]
+    [InlineData("0.004")]
+    [InlineData("10.005")]
+    [InlineData("10000000000000000")]
+    public void A_rate_has_at_most_two_decimals_and_fits_the_money_column(string rate)
+    {
+        Should.Throw<FieldValidationException>(() =>
+            TwelveMonths().AddRateLine("QA Analyst", BillingModel.Hourly, decimal.Parse(rate, System.Globalization.CultureInfo.InvariantCulture), Jan1, null))
+            .Field.ShouldBe("rate");
+    }
+
+    [Fact]
+    public void A_rate_line_needs_a_role()
+    {
+        Should.Throw<FieldValidationException>(() => TwelveMonths().AddRateLine("  ", BillingModel.Hourly, 18m, Jan1, null))
+            .Field.ShouldBe("roleTitle");
+    }
+
+    [Fact]
+    public void Moving_the_start_date_past_existing_rates_is_reported_on_the_start_date()
+    {
+        var contract = TwelveMonths();
+        contract.AddRateLine("QA Analyst", BillingModel.Hourly, 18m, Jan1, null);
+
+        Should.Throw<FieldValidationException>(() => contract.ChangeTerms(new DateOnly(2026, 2, 1), new DateOnly(2026, 12, 31), 30, null))
+            .Field.ShouldBe("startDate");
+    }
+
+    [Fact]
+    public void The_rate_card_of_an_ended_contract_is_kept_as_it_was()
+    {
+        var contract = TwelveMonths();
+
+        Should.Throw<DomainException>(() => contract.EnsureRateCardOpenOn(new DateOnly(2027, 1, 1)));
+        Should.NotThrow(() => contract.EnsureRateCardOpenOn(new DateOnly(2026, 12, 31)));
+    }
+
+    [Fact]
+    public void A_rate_line_can_be_reopened_to_run_with_the_contract()
+    {
+        var contract = TwelveMonths();
+        var line = contract.AddRateLine("QA Analyst", BillingModel.Hourly, 18m, Jan1, new DateOnly(2026, 3, 31));
+
+        contract.SetRateLineLastDay(line.Id, null);
+
+        line.EffectiveTo.ShouldBeNull();
     }
 }
