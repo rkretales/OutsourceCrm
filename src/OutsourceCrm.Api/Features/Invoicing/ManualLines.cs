@@ -33,7 +33,11 @@ internal static class ManualLines
             return TypedResults.NotFound();
         }
 
-        invoice.RemoveManualLine(lineId);
+        if (!invoice.RemoveManualLine(lineId))
+        {
+            return TypedResults.NotFound();
+        }
+
         await db.SaveChangesAsync(ct);
         return TypedResults.NoContent();
     }

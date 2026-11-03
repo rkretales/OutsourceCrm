@@ -118,26 +118,35 @@ public sealed class Invoice : ICompanyOwned, IClientOwned
         Recalculate();
     }
 
+    private const decimal MaxQuantity = 1_000_000m;
+
     public InvoiceLine AddManualLine(string description, decimal quantity, decimal unitPrice)
     {
         EnsureDraft();
-        if (quantity == 0)
+        // Credit notes are out of scope (SPEC §1), so a manual line only ever adds to the invoice.
+        if (quantity <= 0 || decimal.Round(quantity, 2) != quantity || quantity >= MaxQuantity)
         {
-            throw new FieldValidationException("quantity", ["The quantity cannot be zero."]);
+            throw new FieldValidationException("quantity", ["Enter a quantity above zero with at most two decimal places."]);
         }
 
+        Money.NonNegative(unitPrice, "unitPrice");
+        var amount = Money.NonNegative(Proration.Round(quantity * unitPrice), "unitPrice");
         var line = InvoiceLine.From(new InvoiceLineDraft(
-            InvoiceLineKind.Manual, Text.Required(description, "description"), quantity, unitPrice, Proration.Round(quantity * unitPrice), null, null));
+            InvoiceLineKind.Manual, Text.Required(description, "description"), quantity, unitPrice, amount, null, null));
         _lines.Add(line);
         Recalculate();
         return line;
     }
 
-    public void RemoveManualLine(Guid lineId)
+    /// <summary>Removes a line added by hand. Returns false when the invoice has no such line.</summary>
+    public bool RemoveManualLine(Guid lineId)
     {
         EnsureDraft();
-        var line = _lines.SingleOrDefault(l => l.Id == lineId)
-            ?? throw new FieldValidationException("lineId", ["This invoice has no such line."]);
+        if (_lines.SingleOrDefault(l => l.Id == lineId) is not { } line)
+        {
+            return false;
+        }
+
         if (line.Kind != InvoiceLineKind.Manual)
         {
             throw new DomainException("Only lines added by hand can be removed. Other lines come from deployments and hours.");
@@ -145,6 +154,7 @@ public sealed class Invoice : ICompanyOwned, IClientOwned
 
         _lines.Remove(line);
         Recalculate();
+        return true;
     }
 
     public bool HasManualLines => _lines.Any(l => l.Kind == InvoiceLineKind.Manual);

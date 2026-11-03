@@ -63,6 +63,39 @@ public sealed class InvoiceTests
         invoice.Lines.Select(l => (l.Kind, l.Amount)).ShouldBe([(InvoiceLineKind.Manual, 85m), (InvoiceLineKind.Seat, 2900m)], ignoreOrder: true);
     }
 
+    [Theory]
+    [InlineData(-1, 85, "quantity")]
+    [InlineData(0, 85, "quantity")]
+    [InlineData(0.335, 100, "quantity")]
+    [InlineData(1, -85, "unitPrice")]
+    [InlineData(1, 85.001, "unitPrice")]
+    [InlineData(999_999, 9_999_999_999_999_999, "unitPrice")]
+    public void A_manual_line_is_a_positive_quantity_at_a_price_that_fits(decimal quantity, decimal unitPrice, string field)
+    {
+        var invoice = Draft();
+
+        Should.Throw<FieldValidationException>(() => invoice.AddManualLine("Equipment shipping", quantity, unitPrice))
+            .Field.ShouldBe(field);
+    }
+
+    [Fact]
+    public void A_manual_line_multiplies_out_to_its_amount()
+    {
+        var invoice = Draft();
+
+        var line = invoice.AddManualLine("Overtime", 2.5m, 33.33m);
+
+        (line.Quantity, line.UnitPrice, line.Amount).ShouldBe((2.5m, 33.33m, 83.33m));
+    }
+
+    [Fact]
+    public void Removing_a_line_the_invoice_does_not_have_is_not_found()
+    {
+        var invoice = Draft();
+
+        invoice.RemoveManualLine(Guid.CreateVersion7()).ShouldBeFalse();
+    }
+
     [Fact]
     public void Issuing_numbers_the_invoice_sets_the_due_date_and_freezes_it()
     {

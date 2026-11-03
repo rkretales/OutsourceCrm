@@ -82,6 +82,15 @@ public sealed class InvoiceApiTests(ApiFactory api)
     }
 
     [Fact]
+    public async Task A_month_that_has_not_started_cannot_be_run()
+    {
+        var placements = await Placements.StartAsync(api);
+
+        await (await placements.Admin.PostAsync("/api/invoice-runs", new { month = MonthOf(Placements.Today.AddMonths(1)) }))
+            .ShouldBeProblemAsync(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
     public async Task Voiding_releases_the_hours_so_the_next_run_bills_them_again_under_a_new_number()
     {
         var placements = await Placements.StartHourlyAsync(api);

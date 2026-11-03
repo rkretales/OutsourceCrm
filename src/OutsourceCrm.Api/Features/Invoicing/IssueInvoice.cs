@@ -21,7 +21,7 @@ internal static class IssueInvoice
         var today = await calendar.TodayAsync(ct);
         var terms = await db.Contracts.Where(c => c.Id == invoice.ContractId).Select(c => c.PaymentTermsDays).SingleAsync(ct);
         // The sequence's version (and its key, for the first issue of a year) stops two issues taking one number; the loser gets a 409.
-        invoice.Issue(await InvoiceNumbers.NextAsync(db, invoice.CompanyId, today.Year, ct), today, terms);
+        invoice.Issue(await InvoiceNumbers.NextAsync(db, today.Year, ct), today, terms);
         await db.SaveChangesAsync(ct);
         return TypedResults.Ok(new Response(invoice.Number!, invoice.IssuedOn!.Value, invoice.DueOn!.Value));
     }

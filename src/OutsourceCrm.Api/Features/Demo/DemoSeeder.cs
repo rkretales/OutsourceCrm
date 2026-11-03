@@ -350,7 +350,7 @@ public sealed partial class DemoSeeder(
             var terms = await db.Contracts.Where(c => drafts.Select(d => d.ContractId).Contains(c.Id)).ToDictionaryAsync(c => c.Id, c => c.PaymentTermsDays, ct);
             foreach (var invoice in drafts.OrderBy(i => i.Id))
             {
-                invoice.Issue(await InvoiceNumbers.NextAsync(db, company.Id, issuedOn.Year, ct), issuedOn, terms[invoice.ContractId]);
+                invoice.Issue(await InvoiceNumbers.NextAsync(db, issuedOn.Year, ct), issuedOn, terms[invoice.ContractId]);
                 var unpaid = monthsAgo <= 2 || (monthsAgo == 4 && invoice.ClientId == slowPayer);
                 if (!unpaid)
                 {

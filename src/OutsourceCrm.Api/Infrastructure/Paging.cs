@@ -11,7 +11,8 @@ namespace OutsourceCrm.Api.Infrastructure;
 public sealed class PageRequest
 {
     // Named explicitly so the OpenAPI document (and the generated client) uses the same camelCase as every other parameter.
-    [Range(1, int.MaxValue)]
+    // Bounded so the offset (page - 1) x size always fits an int.
+    [Range(1, 1_000_000)]
     [FromQuery(Name = "page")]
     public int? Page { get; set; }
 

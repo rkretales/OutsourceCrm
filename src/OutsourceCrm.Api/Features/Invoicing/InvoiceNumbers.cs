@@ -5,7 +5,7 @@ using OutsourceCrm.Api.Infrastructure.Persistence;
 namespace OutsourceCrm.Api.Features.Invoicing;
 
 /// <summary>The next invoice number for a company and year. Numbers are never reused, voided ones included.</summary>
-public sealed class InvoiceNumberSequence
+public sealed class InvoiceNumberSequence : ICompanyOwned
 {
     public Guid CompanyId { get; private set; }
     public int Year { get; private set; }
@@ -14,7 +14,8 @@ public sealed class InvoiceNumberSequence
 
     private InvoiceNumberSequence() { }
 
-    public static InvoiceNumberSequence Start(Guid companyId, int year) => new() { CompanyId = companyId, Year = year };
+    /// <summary>A new sequence for the year; the company is stamped from the scope on save.</summary>
+    public static InvoiceNumberSequence Start(int year) => new() { Year = year };
 
     /// <summary>Takes the next number, INV-2026-0001 style. The version check stops two issues taking the same one.</summary>
     public string Take()
@@ -28,15 +29,16 @@ public sealed class InvoiceNumberSequence
 
 public static class InvoiceNumbers
 {
-    /// <summary>Takes the company's next number for <paramref name="year"/>, starting the year's sequence if needed. Saved with the caller's changes.</summary>
-    public static async Task<string> NextAsync(CrmDbContext db, Guid companyId, int year, CancellationToken ct)
+    /// <summary>Takes the current company's next number for <paramref name="year"/>, starting the year's sequence if needed. Saved with the caller's changes.</summary>
+    public static async Task<string> NextAsync(CrmDbContext db, int year, CancellationToken ct)
     {
         // A sequence added earlier in this unit of work, not saved yet, is shared by every issue before the save.
-        var sequence = db.Set<InvoiceNumberSequence>().Local.SingleOrDefault(s => s.CompanyId == companyId && s.Year == year)
-            ?? await db.Set<InvoiceNumberSequence>().SingleOrDefaultAsync(s => s.CompanyId == companyId && s.Year == year, ct);
+        // A unit of work belongs to one company, so the tracked sequences are all the current company's.
+        var sequence = db.Set<InvoiceNumberSequence>().Local.SingleOrDefault(s => s.Year == year)
+            ?? await db.Set<InvoiceNumberSequence>().SingleOrDefaultAsync(s => s.Year == year, ct);
         if (sequence is null)
         {
-            sequence = InvoiceNumberSequence.Start(companyId, year);
+            sequence = InvoiceNumberSequence.Start(year);
             db.Add(sequence);
         }
 
