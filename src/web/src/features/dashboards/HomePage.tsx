@@ -49,9 +49,10 @@ function Panel({ title, children, link }: { title: string; children: ReactNode; 
 
 function Figure({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
-    <div>
+    // Tiles wrap to the next row before a figure is squeezed; a very long amount breaks rather than overlapping its neighbour.
+    <div className="min-w-0">
       <dt className="text-xs text-muted">{label}</dt>
-      <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
+      <dd className="text-2xl font-semibold break-words tabular-nums">{value}</dd>
       {hint && <dd className="text-xs text-muted">{hint}</dd>}
     </div>
   )
@@ -72,7 +73,7 @@ function WorkforcePanel() {
         <p className="text-sm text-muted">Loading…</p>
       ) : (
         <>
-          <dl className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <dl className="mb-4 grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-4">
             <Figure label="Placed" value={data.placed} hint={`${data.startingSoon} starting soon`} />
             <Figure label="On the bench" value={data.onBench} hint={`${data.averageDaysOnBench} days on average`} />
             <Figure label="Utilisation" value={`${data.utilisationPercent}%`} />
@@ -104,7 +105,7 @@ function AccountsPanel() {
         <p className="text-sm text-muted">Loading…</p>
       ) : (
         <>
-          <dl className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <dl className="mb-4 grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-4">
             <Figure label="Open requests" value={data.openRequests} hint={`${data.requestsAtRiskOrBreached} at risk or breached`} />
             <Figure label="SLA breaches, 30 days" value={data.breaches30Days} />
             <Figure label="Renewals due, 90 days" value={data.renewalsDue90Days} />
@@ -145,7 +146,7 @@ function FinancePanel() {
         <p className="text-sm text-muted">Loading…</p>
       ) : (
         <>
-          <dl className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <dl className="mb-4 grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-4">
             <Figure label="Outstanding" value={money(data.outstanding)} />
             <Figure label="Overdue" value={money(data.overdue)} />
             <Figure label={`Seat billing, ${shortMonth(data.lastMonth.month)}`} value={money(data.lastMonth.billable)} />
@@ -180,7 +181,7 @@ function SalesPanel() {
       {!data ? (
         <p className="text-sm text-muted">Loading…</p>
       ) : (
-        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <dl className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-4">
           <Figure label="Weighted forecast" value={money(data.weightedForecast)} hint="a month" />
           <Figure label="Open deals" value={data.openDeals} hint={`${money(data.openMonthlyValue)} a month`} />
           <Figure label="Won, 90 days" value={data.won90Days} hint={`${money(data.wonMonthlyValue90Days)} a month`} />
