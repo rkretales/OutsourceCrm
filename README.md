@@ -13,6 +13,20 @@ Each client gets a portal for its own slice of the data.
 
 It is multi-tenant: several outsourcing companies share one database, each sees only its own records, and a user whose role is limited to *assigned* clients sees only the clients on their account team.
 
+## Screenshots
+
+The operations home for an internal owner: workforce, account health, finance and sales at a glance.
+
+![Operations dashboard, light theme](docs/screenshots/dashboard-light.png)
+
+The same dashboard in the dark theme.
+
+![Operations dashboard, dark theme](docs/screenshots/dashboard-dark.png)
+
+A client's view of the same company: the portal home lists only what needs them, in the portal's own colours.
+
+![Client portal home for Brightwater Logistics](docs/screenshots/client-portal.png)
+
 ## What it does
 
 | Area | What you can do |
