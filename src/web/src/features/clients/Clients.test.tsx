@@ -45,14 +45,37 @@ function clientsApi(permissions = ['clients.view', 'clients.manage']) {
   return { queries, created }
 }
 
-test('lists clients with their status and account manager', async () => {
+test('lists clients with their status, full country name and account manager', async () => {
   clientsApi()
 
   render(<App initialPath="/clients" />)
 
   const row = await screen.findByRole('row', { name: /Northgate Health/ })
   expect(within(row).getByText('Prospect')).toBeInTheDocument()
+  expect(within(row).getByText('United Kingdom')).toBeInTheDocument()
   expect(within(row).getByText('Tom Whitaker')).toBeInTheDocument()
+})
+
+test('shows a single active sort chevron only on the currently sorted column', async () => {
+  clientsApi()
+  const user = userEvent.setup()
+  render(<App initialPath="/clients" />)
+
+  const table = await screen.findByRole('table', { name: 'Clients' })
+  const headers = within(table).getAllByRole('columnheader')
+  expect(headers.every((th) => th.querySelector('svg') === null)).toBe(true)
+
+  await user.click(within(table).getByRole('button', { name: 'Country' }))
+  const countryHeader = within(table).getByRole('columnheader', { name: 'Country' })
+  expect(countryHeader).toHaveAttribute('aria-sort', 'ascending')
+  expect(headers.filter((th) => th.querySelector('svg') !== null)).toEqual([countryHeader])
+
+  const bodyRows = within(table).getAllByRole('row').slice(1)
+  expect(bodyRows.map((r) => r.textContent)).toEqual([
+    expect.stringContaining('Australia'),
+    expect.stringContaining('United Kingdom'),
+    expect.stringContaining('United States'),
+  ])
 })
 
 test('searching asks the API for matching clients', async () => {

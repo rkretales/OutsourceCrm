@@ -118,7 +118,7 @@ test('the contract page shows the rate card in the company currency', async () =
 
   const card = await screen.findByRole('table', { name: 'Rate card' })
   const senior = within(card).getByRole('row', { name: /Senior Developer/ })
-  expect(within(senior).getByText('$4,200.00')).toBeInTheDocument()
+  expect(within(senior).getByText('$4,200')).toBeInTheDocument()
   expect(within(senior).getByText('Per seat, monthly')).toBeInTheDocument()
   expect(within(within(card).getByRole('row', { name: /QA Analyst/ })).getByText('Hourly')).toBeInTheDocument()
 })

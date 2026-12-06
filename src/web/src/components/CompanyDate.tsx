@@ -1,8 +1,15 @@
 import { useMe } from '@/features/auth/session'
-import { dateIn, formatDate } from '@/lib/format'
+import { dateIn, formatDate, formatShortDate } from '@/lib/format'
 
 /** The date an instant falls on in the company's time zone, so "raised on" agrees with the company's own calendar. */
-export function CompanyDate({ instant }: { instant: string }) {
+export function CompanyDate({ instant, compact = false }: { instant: string; compact?: boolean }) {
   const { company } = useMe()
-  return <>{formatDate(dateIn(instant, company.timeZoneId))}</>
+  const iso = dateIn(instant, company.timeZoneId)
+  const full = formatDate(iso)
+  if (!compact) return <>{full}</>
+  return (
+    <time dateTime={iso} title={full} className="whitespace-nowrap tabular-nums">
+      {formatShortDate(iso)}
+    </time>
+  )
 }

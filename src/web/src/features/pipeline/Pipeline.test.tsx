@@ -108,7 +108,7 @@ test('the list view shows every deal in a table, and the view is kept in the add
   await user.click(await screen.findByRole('radio', { name: 'List' }))
 
   const row = await screen.findByRole('row', { name: /Claims team expansion/ })
-  expect(within(row).getByText('$11,250.00')).toBeInTheDocument()
+  expect(within(row).getByText('$11,250')).toBeInTheDocument()
   await waitFor(() => expect(queries.at(-1)?.get('open')).toBeNull())
 })
 
@@ -119,7 +119,7 @@ test('a deal’s page shows its value, and its stage can be changed', async () =
 
   await user.click(await screen.findByRole('link', { name: 'Claims team expansion' }))
   expect(await screen.findByRole('heading', { name: 'Claims team expansion' })).toBeInTheDocument()
-  expect(screen.getByText('$11,250.00 a month')).toBeInTheDocument()
+  expect(screen.getByText('$11,250 a month')).toBeInTheDocument()
 
   await user.click(screen.getByRole('button', { name: /Stage/ }))
   await user.click(await screen.findByRole('option', { name: 'Proposal' }))

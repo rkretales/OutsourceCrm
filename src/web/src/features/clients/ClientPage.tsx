@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { useCan } from '@/features/auth/permissions'
+import { formatCountry } from '@/lib/format'
 import { ClientContractsSection } from '@/features/contracts/ClientContractsSection'
 import { ClientTeamSection } from '@/features/staff/ClientTeamSection'
 import { AccountTeamDialog } from './AccountTeamDialog'
@@ -49,7 +50,7 @@ export function ClientPage({ clientId }: { clientId: string }) {
             <dt className="text-muted">Industry</dt>
             <dd>{client.industry ?? '—'}</dd>
             <dt className="text-muted">Country</dt>
-            <dd>{client.country ?? '—'}</dd>
+            <dd>{formatCountry(client.country) ?? '—'}</dd>
             <dt className="text-muted">Website</dt>
             <dd>
               {client.website ? (

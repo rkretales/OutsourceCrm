@@ -75,8 +75,8 @@ export function RequestPage({ requestId }: { requestId: string }) {
             <dd>{categoryLabel[request.category]}</dd>
           </dl>
           <div className="grid grid-cols-2 gap-4">
-            <SlaDetail label="Response" sla={request.firstResponse} />
-            <SlaDetail label="Resolution" sla={request.resolution} />
+            <SlaDetail label="Response" sla={request.firstResponse} paused={request.status === 'WaitingOnClient'} />
+            <SlaDetail label="Resolution" sla={request.resolution} paused={request.status === 'WaitingOnClient'} />
           </div>
           {canManage && (
             <>

@@ -61,7 +61,8 @@ test('the home page shows the dashboards the user can open', async () => {
   render(<App initialPath="/" />)
 
   const workforce = await screen.findByRole('region', { name: 'Workforce' })
-  await waitFor(() => expect(workforce).toHaveTextContent('58'))
+  await waitFor(() => expect(screen.getByText('58')).toBeInTheDocument())
+  await waitFor(() => expect(workforce).toHaveTextContent('93.5%'))
   await waitFor(() => expect(screen.getByRole('region', { name: 'Sales' })).toHaveTextContent('66.7%'))
   expect(screen.queryByRole('region', { name: 'Finance' })).not.toBeInTheDocument()
 })

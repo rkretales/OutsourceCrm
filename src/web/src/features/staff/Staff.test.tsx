@@ -73,7 +73,7 @@ test('staff are listed with where they work, and their cost for people who can s
 
   const row = await screen.findByRole('row', { name: /Maya Lindqvist/ })
   expect(within(row).getByText(/Brightwater Logistics/)).toBeInTheDocument()
-  expect(within(row).getByText('$950.00')).toBeInTheDocument()
+  expect(within(row).getByText('$950')).toBeInTheDocument()
 })
 
 test('people who cannot see rates do not get a cost column', async () => {

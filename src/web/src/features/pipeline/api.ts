@@ -5,6 +5,7 @@ import type { components } from '@/api/schema'
 export type Deal = components['schemas']['DealResponse']
 export type DealStage = components['schemas']['DealStage']
 export type DealKind = components['schemas']['DealKind']
+export type Forecast = components['schemas']['Forecast']
 
 export const openStages = ['Lead', 'Qualified', 'Proposal', 'Negotiation'] as const satisfies DealStage[]
 
@@ -13,7 +14,7 @@ export const kindLabel: Record<DealKind, string> = { NewClient: 'New client', Ex
 export const stageTone = {
   Lead: 'neutral',
   Qualified: 'info',
-  Proposal: 'info',
+  Proposal: 'warn',
   Negotiation: 'accent',
   Won: 'ok',
   Lost: 'danger',

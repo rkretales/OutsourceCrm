@@ -21,7 +21,7 @@
 
 ## Aesthetic
 
-- Direction: Maritime Operations Ledger (bespoke direction selected over Generic Blue SaaS and High-Contrast Editorial Print strictly against Accountable, Calm, Maritime, and Structured adjectives)
+- Direction: Staff Augmentation Operations & Client Portal (coastal stone-slate operational ledger selected over Generic Blue SaaS and High-Contrast Editorial Print strictly against Accountable, Calm, Maritime, and Structured adjectives)
 - Defining trait: Dual-workspace semantic framing: internal Operations uses Deep Pine Teal (H=172) while Client Portal sessions switch the top boundary rail, mode badge, active navigation, and focus ring to Slate Cerulean (H=222) paired with explicit text labels so workspace context is never ambiguous.
 - Signature move: The Workspace Boundary Rail: a 3px full-width top semantic strip (`--color-accent` in Operations, `--color-info` in Client Portal) paired with a labeled mode badge in the sidebar header (`Operations` vs `Client Portal`) and geometric status markers inside every `Badge`.
 
@@ -54,6 +54,7 @@
   - `canvas` (page bg): `oklch(0.982 0.004 240)` | `#f7f9fc`
   - `surface` (cards, sidebar, header, inputs): `oklch(0.996 0.002 240)` | `#fdfeff`
   - `subtle` (table header, hover rows, neutral badges): `oklch(0.956 0.006 240)` | `#edf1f4`
+  - `track` (meter & progress bar tracks, >= 1.6:1 on surface): `oklch(0.835 0.010 240)` | `#c3cacf`
   - `line` (1px hairline dividers): `oklch(0.892 0.009 240)` | `#d6dce1`
   - `line-strong` (input/button borders, >= 3:1 UI boundary): `oklch(0.630 0.014 240)` | `#828a91`
   - `ink` (primary foreground): `oklch(0.220 0.015 240)` | `#141c21`
@@ -70,14 +71,21 @@
   - `danger-ink`: `oklch(0.990 0.004 25)` | `#fefbfa`
   - `danger-soft`: `oklch(0.945 0.027 25)` | `#ffe6e4`
   - `info` (Pipeline / Recruitment / Client Portal boundary, Slate Cerulean H=222): `oklch(0.460 0.084 222)` | `#036279`
+  - `info-secondary` (Portal secondary share segment, >= 3.5:1 on surface): `oklch(0.615 0.075 222)` | `#4d8fa5`
   - `info-ink`: `oklch(0.990 0.004 222)` | `#f9fcfe`
   - `info-soft`: `oklch(0.940 0.026 222)` | `#d9f0f8`
+  - `stage-lead` (Pipeline Lead stage, Cool Medium Slate H=262, >= 3.41:1 on subtle/surface): `oklch(0.605 0.042 262)` | `#74829b`
+  - `stage-qualified` (Pipeline Qualified stage, Deep Royal Cerulean H=246, >= 5.35:1 on subtle/surface): `oklch(0.495 0.130 246)` | `#0066a6`
+  - `stage-proposal` (Pipeline Proposal stage, Warm Golden Ochre H=68, >= 3.24:1 on subtle/surface): `oklch(0.625 0.150 68)` | `#c17200`
+  - `stage-negotiation` (Pipeline Negotiation stage, Deep Pine Teal H=172, >= 8.86:1 on subtle/surface): `oklch(0.365 0.082 172)` | `#004c39`
+  - `chart-bar` (Prior-month bar chart fill, >= 3.7:1 on surface): `oklch(0.600 0.064 172)` | `#578d7c`
   - `focus`: `oklch(0.450 0.085 172)` | `#076450` (switches to `--color-info` in `[data-shell="portal"]`)
   - `scrim`: `oklch(0.140 0.010 240 / 0.45)` | `rgba(6, 10, 13, 0.45)`
 - Dark mode overrides (`[data-theme="dark"]`):
   - `canvas`: `oklch(0.165 0.010 240)` | `#0a0f12`
   - `surface`: `oklch(0.205 0.012 240)` | `#12181c`
   - `subtle`: `oklch(0.245 0.012 240)` | `#1b2126`
+  - `track`: `oklch(0.365 0.014 240)` | `#384045`
   - `line`: `oklch(0.310 0.013 240)` | `#2b3136`
   - `line-strong`: `oklch(0.530 0.015 240)` | `#646d74`
   - `ink`: `oklch(0.935 0.006 240)` | `#e6eaed`
@@ -94,30 +102,38 @@
   - `danger-ink`: `oklch(0.160 0.025 25)` | `#170908`
   - `danger-soft`: `oklch(0.270 0.055 25)` | `#3d1b18`
   - `info`: `oklch(0.730 0.105 222)` | `#50b6d7`
+  - `info-secondary`: `oklch(0.545 0.078 222)` | `#347a91`
   - `info-ink`: `oklch(0.160 0.025 222)` | `#021015`
   - `info-soft`: `oklch(0.260 0.044 222)` | `#042933`
+  - `stage-lead`: `oklch(0.545 0.040 262)` | `#637188`
+  - `stage-qualified`: `oklch(0.715 0.128 244)` | `#54abed`
+  - `stage-proposal`: `oklch(0.845 0.145 84)` | `#f9c34d`
+  - `stage-negotiation`: `oklch(0.585 0.105 172)` | `#209075`
+  - `chart-bar`: `oklch(0.555 0.078 172)` | `#3c826e`
   - `focus`: `oklch(0.720 0.110 172)` | `#4ebb9d`
   - `scrim`: `oklch(0.080 0.010 240 / 0.65)` | `rgba(1, 2, 3, 0.65)`
 
 ## Spacing, radius, shadow
 
 - Spacing base: 4px (`0.25rem`), scale: 4, 8, 12, 16, 20, 24, 32px
-- Radius: strictly 2 structural values (`--radius-sm: 4px` for badges, menu items, segmented buttons, checkboxes; `--radius-md: 8px` mapped to `rounded-md` and `rounded-lg` for cards, panels, tables, inputs, buttons, and overlays). `rounded-full` is reserved strictly for circular radio indicators and status dots.
-- Shadow approach: Flat surfaces (panels, tables, pipeline cards, sidebar) use 1px hairline borders (`border-line`) and zero drop shadows. Floating overlays (modals, popovers, mobile drawer) use soft shadow elevation (`--shadow-overlay` / `--shadow-popover`) paired with `border: 1px solid transparent` so `@media (forced-colors: active)` preserves crisp edges without stacking visible borders and diffuse shadows.
+- Radius: strictly 2 structural values (`--radius-sm: 4px` for badges, menu items, segmented buttons, checkboxes; `--radius-md: 8px` mapped to `rounded-md` and `rounded-lg` for cards, panels, tables, inputs, buttons, and overlays). `rounded-full` is reserved for circular controls and marks: radio indicators, status dots, avatars, the icon-only theme toggle, pills (workspace mode, trend, count and action pills) and progress/meter tracks.
+- Shadow approach: Single border-only elevation grammar on all resting surfaces (dashboard panels, KPI tiles, tables, metric strips, pipeline deal cards, portal cards, sign-in cards): flat `bg-surface` over `bg-canvas` framed by crisp 1px `border-line` in both light and dark modes, with zero resting card `box-shadow` so borders and diffuse drop shadows never stack. Floating overlays (modals, popovers, mobile drawer, chart tooltips) use soft shadow elevation (`--shadow-overlay` / `--shadow-popover`) paired with `border: 1px solid transparent` so `@media (forced-colors: active)` preserves crisp edges without stacking visible borders and diffuse shadows.
 
 ## Layout and composition
 
-- Grid: Fixed 240px (`w-60`) left navigation rail + fluid main ledger workspace (`flex-1 min-w-0`), 2-column dashboard grid on `xl`, 4-column stage board on `xl`, responsive auto-fit KPI metric grids (`minmax(10rem, 1fr)`).
+- Grid: Fixed 256px (`w-64`) left navigation rail whose outer `<aside>` stretches the full document height (`md:self-stretch` with `bg-surface` and `border-r-line`) around a sticky viewport-height inner nav wrapper (`md:sticky md:top-0 md:h-dvh`), so full-page captures never clip the sidebar + fluid main ledger workspace (`flex-1 min-w-0`, content capped at `max-w-7xl`). Home: a 4-up executive KPI strip (`grid-cols-2 lg:grid-cols-4`, stacking `TrendPill` below the figure on `<sm` and pairing share/stage bars with inline `12px` legends), then a 2-column dashboard grid on `xl` whose panels show complementary 2×2 operational metrics without repeating top KPIs. 4-column stage board on `xl` with `items-start` columns that size to their deal cards and per-deal metadata cards. List pages lead with `items-start` `PageHeader` alignment and a compact 3-up `MetricStrip` pairing value and hint on one baseline.
 - Spacing rhythm: Tight within groups (4-8px between label/input and table cells, 12px between metric tiles), generous between sections (20-24px card padding and inter-panel gaps).
-- Signature layout move: The 3px full-width Workspace Boundary Rail across the top of the viewport paired with the sidebar mode badge (`Operations` in Deep Pine Teal vs `Client Portal` in Slate Cerulean), immediately anchoring tenant and portal context on every route.
+- Signature layout move: The 3px Workspace Boundary Rail across the top of both the sticky sidebar and the sticky top bar, paired with the sidebar brand lockup (emblem tile + single-line `Outsource CRM` wordmark), the workspace mode pill (`Operations` in Deep Pine Teal vs `Client Portal` in Slate Cerulean), immediately anchoring tenant and portal context on every route.
 - Density: Dense operational dashboard | Scanning: F-pattern across navigation, page headers, and left-to-right ledger tables with right-aligned figures.
-- Responsive: Mobile-first (`md` at 768px reveals persistent sidebar; narrow viewports use a `>=44px` menu trigger, scrim backdrop, Escape-key close, and `overscroll-behavior: contain` drawer).
+- Responsive: Mobile-first (`md` at 768px reveals persistent sidebar; narrow viewports show a `>=44px` menu trigger plus compact brand mark, `Outsource CRM` wordmark, and workspace/short tenant label in the top bar, scrim backdrop, Escape-key close, and `overscroll-behavior: contain` drawer).
 
 ## Components and states
 
-- Button hierarchy: Primary filled (`bg-accent text-accent-ink`), Secondary outlined (`bg-surface border-line-strong`), Quiet text (`bg-transparent hover:bg-subtle`), Danger filled (`bg-danger text-danger-ink`). All interactive controls define rest, hover, active/pressed, focus-visible, and disabled states with constant font weight.
+- Button hierarchy: Primary filled (`bg-accent text-accent-ink`), Secondary outlined (`bg-surface border-line-strong`), Quiet text (`bg-transparent hover:bg-subtle`), Danger filled (`bg-danger text-danger-ink`). All bordered interactive controls (buttons, inputs, `SegmentedControl`, `ThemeToggle`, `PanelLink` section CTAs, `DemoAccounts` quick-login rows, mobile menu triggers) use `border-line-strong` (`>= 3.3:1` in both themes). `SegmentedControl` renders the selected segment in solid `bg-accent text-accent-ink font-semibold` (`>= 6.9:1`). All interactive controls define rest, hover, active/pressed, focus-visible, and disabled states.
 - Inputs: Always paired with visible `<Label>` elements above the control (never placeholder-as-label), inline `<FieldError>` below, `data-[invalid]:border-danger`, and `data-[focused]` ring without removing native keyboard accessibility.
-- Tables: Semantic HTML `<table>`/`<thead>`/`<tbody>`/`<th scope="col">`, text columns left-aligned, numeric columns right-aligned with `tabular-nums`, light 1px row separators (`border-line`), and `aria-live="polite"` result announcements.
+- Tables: Semantic HTML `<table>`/`<thead>`/`<tbody>`/`<th scope="col">`, 11px uppercase headers (with optional `aria-sort` sortable headers), `py-3` rows, text columns left-aligned, numeric columns right-aligned with `tabular-nums`, single-line `whitespace-nowrap` metadata cells with compact dates (`3 Nov` with full date tooltip) where density requires it, light 1px row separators (`border-line`), `aria-live="polite"` result announcements, and a `Showing X of Y` footer. Rows with a detail page highlight on hover/focus (`hover:bg-subtle focus-within:bg-subtle/80`), emphasize the primary name link, open on a pointer click anywhere in the row, and show a full-contrast `text-muted` chevron (`>= 7:1` at rest, shifting to `text-accent` on hover); the first-cell link stays the keyboard and screen-reader control. Search fields carry a leading search icon; Clients pairs search with an `All / Active / Prospect` segmented filter.
+- Charts: `BarChart` has two variants: `area` (monotone smoothed line over an accent gradient fill, zero-based Y-axis, dashed tick gridlines and a latest-point dot) for levels such as headcount, and `bar` (zero-based columns, prior months in `--color-chart-bar` >= 3.7:1 on surface, latest month emphasised in `--color-accent` with an inline bordered value callout directly above the active bar and an accented active month tick) for amounts per month. Axis ticks and legends stay `>= 12px` (`text-xs`). Both carry a caption, a latest-value readout and a signed trend pill, a `role="img"` summary, an `sr-only` data table, and a `role="slider"` overlay: hover shows a tooltip, and `ArrowLeft`/`ArrowRight`/`Home`/`End` step through months with the value in `aria-valuetext`. Sales stage breakdowns render each stage's full monthly value as a `border-line-strong bg-subtle` outlined track containing the solid stage-colored weighted fill (with explicit weighted and full figures per stage) paired with matching legend swatches.
+- SLA clock: every SLA badge sits over an opaque-bordered meter (`bg-track border border-line-strong`, >= 3.4:1 in both themes, solid opaque fill = time used against target, coloured by state) and a mono readout such as `3.4h / 4h · 36m left`; while a request waits on the client the elapsed fill stays 100% solid opaque with a crisp 2px `border-r-2 border-surface` split against the hatched unfilled track (`.sla-paused` using `--color-muted`, >= 4.2:1 against `--color-track` in both themes) and the readout says `paused`. Breached/missed meters where elapsed time exceeds target render a 2px vertical `bg-surface` target-threshold marker inside the bar to show overrun magnitude.
 - Badges: 6 semantic tones (`neutral`, `accent`, `info`, `ok`, `warn`, `danger`) with 6 distinct geometric markers (`neutral` hollow ring, `accent` concentric target dot, `info` filled rounded square, `ok` filled circle, `warn` filled triangle, `danger` filled diamond) rendered with `aria-hidden="true"` so meaning never relies on hue alone.
 - Overlays: React Aria `ModalOverlay`/`Dialog` and `Popover`/`Menu`/`ListBox` with `overscroll-behavior: contain`, `border border-transparent`, `--shadow-overlay`/`--shadow-popover`, Escape dismissal, focus trapping, and focus restoration.
 - Empty / loading / error: Dedicated inline loading copy (`Loading…`), contextual empty states in tables and boards, and `role="alert"` inline `Alert` banners with actionable recovery guidance.
@@ -131,6 +147,7 @@
 | `ActionMenu` & `UserMenu` | `Enter`/`Space` to open, `ArrowUp`/`ArrowDown` to navigate, `Enter` to invoke, `Esc` to close | React Aria `MenuTrigger` manages focus into menu and restores focus to trigger on close |
 | `Select` | `Enter`/`Space`/`ArrowDown` to open, `ArrowUp`/`ArrowDown` to highlight, `Enter` to select, `Esc` to dismiss | React Aria `Select` traps listbox navigation and restores trigger focus |
 | `SegmentedControl` | `Tab` to group, `ArrowLeft`/`ArrowRight` to switch selection, `Space`/`Enter` to confirm | React Aria `ToggleButtonGroup` (`selectionMode="single"`, `disallowEmptySelection`) |
+| `BarChart` explorer | `Tab` to focus, `ArrowLeft`/`ArrowRight` (or `Down`/`Up`) to step months, `Home`/`End` for first/last | `role="slider"` overlay; `aria-valuetext` announces month and exact value; blur clears the tooltip |
 | `Dialog` / `ConfirmDialog` | `Tab`/`Shift+Tab` trapped inside modal, `Esc` dismisses `dialog` (not `alertdialog` unless Cancel) | React Aria `ModalOverlay` traps focus and restores focus to opening button on close |
 
 ## Motion
@@ -142,8 +159,8 @@
 
 ## Iconography
 
-- Set: Minimal inline geometric status glyphs and directional chevrons drawn on integer viewBoxes with `currentColor` (zero hardcoded hex fills/strokes) and `aria-hidden="true"`.
-- Consistency: Stroke weights align to adjacent text weight (`1.5px` at 400, `2px` at 500-600) with `vector-effect: non-scaling-stroke`; directional icons respect logical layout.
+- Set: `src/web/src/components/ui/Icons.tsx`, a zero-dependency Lucide-style set (24-unit viewBox, `strokeWidth="1.75"`, round caps and joins, `currentColor`, `aria-hidden="true"`, 16px by default) used for every navigation item, panel header, metric well, action arrow and chevron; plus `BrandMark` (a ledger page crossed by entry lines) and `Monogram` (initials tile for clients and companies; avatars use initials in a circle). Badge tone markers stay the geometric glyphs above.
+- Consistency: Icons are always decorative and sit beside a text label; directional icons respect logical layout. The favicon (`src/web/public/favicon.svg`) is the same mark on a Pine Teal tile, with a `prefers-color-scheme: dark` variant.
 
 ## Imagery and illustration
 
@@ -206,6 +223,7 @@
   --color-canvas: oklch(0.982 0.004 240);
   --color-surface: oklch(0.996 0.002 240);
   --color-subtle: oklch(0.956 0.006 240);
+  --color-track: oklch(0.835 0.010 240);
   --color-line: oklch(0.892 0.009 240);
   --color-line-strong: oklch(0.630 0.014 240);
   --color-ink: oklch(0.220 0.015 240);
@@ -224,8 +242,14 @@
   --color-danger-ink: oklch(0.990 0.004 25);
   --color-danger-soft: oklch(0.945 0.027 25);
   --color-info: oklch(0.460 0.084 222);
+  --color-info-secondary: oklch(0.615 0.075 222);
   --color-info-ink: oklch(0.990 0.004 222);
   --color-info-soft: oklch(0.940 0.026 222);
+  --color-stage-lead: oklch(0.605 0.042 262);
+  --color-stage-qualified: oklch(0.495 0.130 246);
+  --color-stage-proposal: oklch(0.625 0.150 68);
+  --color-stage-negotiation: oklch(0.365 0.082 172);
+  --color-chart-bar: oklch(0.600 0.064 172);
 
   --color-focus: oklch(0.450 0.085 172);
   --color-scrim: oklch(0.140 0.010 240 / 0.45);
@@ -243,6 +267,7 @@
   --color-canvas: oklch(0.165 0.010 240);
   --color-surface: oklch(0.205 0.012 240);
   --color-subtle: oklch(0.245 0.012 240);
+  --color-track: oklch(0.365 0.014 240);
   --color-line: oklch(0.310 0.013 240);
   --color-line-strong: oklch(0.530 0.015 240);
   --color-ink: oklch(0.935 0.006 240);
@@ -261,8 +286,14 @@
   --color-danger-ink: oklch(0.160 0.025 25);
   --color-danger-soft: oklch(0.270 0.055 25);
   --color-info: oklch(0.730 0.105 222);
+  --color-info-secondary: oklch(0.545 0.078 222);
   --color-info-ink: oklch(0.160 0.025 222);
   --color-info-soft: oklch(0.260 0.044 222);
+  --color-stage-lead: oklch(0.545 0.040 262);
+  --color-stage-qualified: oklch(0.715 0.128 244);
+  --color-stage-proposal: oklch(0.845 0.145 84);
+  --color-stage-negotiation: oklch(0.585 0.105 172);
+  --color-chart-bar: oklch(0.555 0.078 172);
 
   --color-focus: oklch(0.720 0.110 172);
   --color-scrim: oklch(0.080 0.010 240 / 0.65);
@@ -284,7 +315,7 @@
 
 ## Cards and surfaces
 
-- Cards/surfaces: 1px hairline border (`border-line`) on `bg-surface` with `8px` radius and `16px-24px` padding; zero drop shadows on flat cards (never combine hairline borders with drop shadows). Overlays (`Dialog`, `Popover`, mobile drawer) use `--shadow-overlay`/`--shadow-popover` + `border border-transparent` (for `forced-colors`) and `overscroll-behavior: contain`.
+- Cards/surfaces: Single border-only elevation grammar (`1px` `border-line` on `bg-surface` with `8px` radius, `16px-24px` padding, zero resting drop shadows in light or dark mode). Urgent portal cards sit in their own `Needs your attention` section (separate from `Account overview`) and use a subtle semantic `border-warn/35` border with a bordered icon badge instead of thick left stripes or tinted fills. Overlays (`Dialog`, `Popover`, mobile drawer) use `--shadow-overlay`/`--shadow-popover` + `border border-transparent` (for `forced-colors`) and `overscroll-behavior: contain`.
 - Nesting: Avoid cards-in-cards; inner groupings use hairline dividers (`divide-y divide-line`) or surface shifts (`bg-subtle/50` stage columns containing flat bordered deal items).
 
 ## Slop audit
@@ -294,4 +325,9 @@
 
 ## Changelog
 
-- 2026-12-06: Established Maritime Operations Ledger design system in `DESIGN.md`, replacing generic blue (`H=255`) defaults with Deep Pine Teal (`H=172`) operations accent, Slate Cerulean (`H=222`) portal/pipeline semantics, self-hosted Archivo + IBM Plex Sans + IBM Plex Mono typography, flash-free dark mode initialization, and WCAG 2.2 AA craft fixes.
+- 2026-12-06: Established coastal stone-slate ledger design system in `DESIGN.md`, replacing generic blue (`H=255`) defaults with Deep Pine Teal (`H=172`) operations accent, Slate Cerulean (`H=222`) portal/pipeline semantics, self-hosted Archivo + IBM Plex Sans + IBM Plex Mono typography, flash-free dark mode initialization, and WCAG 2.2 AA craft fixes.
+- 2026-12-06: 9.5/10 UI/UX overhaul. Added `--shadow-card` (deliberately reversing the earlier zero-card-shadow rule, kept below 8% alpha), the `Icons.tsx` set, `BrandMark`/`Monogram`, and an SVG favicon (fixing the `/favicon.ico` 404). Fixed the sidebar height cutoff (`min-h-dvh` shell, sticky `h-dvh` sidebar) and the active-rail corner clipping (rail now a `::before` bar). Rebuilt Home as an executive bento (KPI strip with trend pills and sparklines, 2×2 figure grids, area and column chart variants, weighted pipeline-by-stage breakdown), the portal home as greeting band + attention cards + account summary, and sign-in as a split layout with per-account Operations/Client Portal badges (fixing a group-level badge mislabel). Added the visual SLA meter, the pipeline stage funnel and enriched deal cards, and `MetricStrip` + table footers on Clients and Requests.
+- 2026-12-06: Flagship polish pass. Rebranded sign-in subtitle to "Staff Augmentation Operations & Client Portal", removed decorative double wrapper frames, added top-right `ThemeToggle`, realistic input placeholders, and balanced two-column sign-in/demo heights. Eliminated Home KPI duplication across Workforce, Finance, and Sales panels, added inline legends on KPI share/stage bars, switched Sales legend to theme-agnostic swatches, anchored `BarChart` area Y-axis at `0` without a floating peak line, and standardized `formatMoneyCompact` (`$10.0k`) and `/mo` suffixes. Stretched desktop sidebar full document height (`md:self-stretch` + sticky inner nav), added compact brand/workspace/tenant header on mobile, and aligned mobile KPI `TrendPill` stacking. Tightened Requests single-line metadata with compact dates and `items-start` `PageHeader` actions, split Portal Home into `Needs your attention` vs `Account overview` with subtle `border-warn/35` framing and labeled Account summary split bars (separating requests from billing), replaced repeated Pipeline stage bars with per-deal metadata (kind pill, seats/role, owner, close date), and added `All / Active / Prospect` filtering and sortable column headers on Clients.
+- 2026-12-07: v6 WCAG 1.4.11 & visual craft pass. Added calibrated `--color-track`, `--color-chart-bar`, `--color-info-secondary`, and `--color-stage-lead` tokens in both themes (`>= 3.5:1` graphical contrast), switched `SegmentedControl` selected state to solid `bg-accent text-accent-ink font-semibold`, upgraded bordered interactive controls (`PanelLink`, `ThemeToggle`, mobile menu buttons) to `border-line-strong` (`>= 3.3:1`), rebuilt `Pipeline by stage` with outlined full-value tracks (`border-line-strong bg-subtle`) + solid stage-colored weighted fills + explicit full figures + accurate legend swatches, removed `--shadow-card` for a single border-only resting card elevation grammar, raised clickable table row chevrons to full `text-muted` contrast with group-hover affordances, added bordered `bg-track` SLA meter tracks, separated Portal `Team & placements` share segments with a `2px` card-background gap and `bg-info-secondary`, compacted `MetricStrip`, set `items-start` on the Pipeline Kanban board, balanced Sign-in left/right column alignment with unambiguous empty-state placeholders, and raised Home chart/legend micro-labels to `12px` (`text-xs`).
+- 2026-12-07: v7 WCAG 1.4.11 & craft polish pass. Upgraded `ShareBar` and `SlaMeter` track outlines plus clickable `DemoAccounts` quick-login button borders/dividers to opaque `border-line-strong` (`>= 3.4:1` in both themes) and strengthened `.sla-paused` diagonal hatching to `var(--color-muted)` (`>= 4.2:1` against `--color-track` in both themes); bumped `/mo` suffixes on Weighted forecast and Pipeline deal cards to `font-medium text-muted` (`> 7:1` stroke contrast); added a resting inline bordered accent value label directly above the active column bar plus accented active month tick on `BarChart`; switched Sign-in columns to `lg:items-start` with natural `mt-4` Demo accounts footnote spacing; locked the Weighted forecast stage legend to a clean 2×2 grid on mobile, standardized 2-line mobile stage value stacking across all `Pipeline by stage` rows, and added consistent `border-line` hairlines to neutral Home `Figure` sub-tiles; widened Portal `Split` stacked bar segment gaps to `gap-1` (`4px`).
+- 2026-12-07: v8 final surgical polish pass. Kept paused `SlaMeter` elapsed fills 100% solid opaque with a `border-r-2 border-surface` split against `.sla-paused` hatching and added a 2px vertical `bg-surface` target-threshold marker on breached/missed meters when elapsed exceeds target; introduced dedicated calibrated 4-stage pipeline tokens (`--color-stage-lead`, `--color-stage-qualified`, `--color-stage-proposal`, `--color-stage-negotiation`) across light and dark themes (`>= 1.54:1` pairwise luminance separation + deuteranopia distinction) and upgraded the Weighted forecast KPI legend to directly pair each stage swatch with its weighted value; moved Sign-in `Operations`/`Client Portal` badges to tenant group headers and restored balanced `lg:items-stretch` two-column height parity with aligned bottom footers; standardized typographic ellipsis (`…`) on search and password placeholders and widened Portal `AttentionCard` figure-to-label spacing with `inline-flex flex-wrap items-baseline gap-x-2`.
