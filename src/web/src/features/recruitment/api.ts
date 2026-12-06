@@ -15,7 +15,7 @@ export const requestStatusLabel: Record<HeadcountRequestStatus, string> = {
   Cancelled: 'Cancelled',
 }
 
-export const requestStatusTone = { AwaitingContract: 'warn', Open: 'accent', Filled: 'ok', Cancelled: 'neutral' } as const
+export const requestStatusTone = { AwaitingContract: 'warn', Open: 'info', Filled: 'ok', Cancelled: 'neutral' } as const
 
 /** The stages an application moves through, in order. Hired, Rejected and Withdrawn have their own actions. */
 export const forwardStages = ['Sourced', 'Screening', 'InternalInterview', 'SubmittedToClient', 'ClientInterview', 'Offer'] as const
@@ -34,8 +34,8 @@ export const stageLabel: Record<ApplicationStage, string> = {
 
 export const stageTone = {
   Sourced: 'neutral',
-  Screening: 'neutral',
-  InternalInterview: 'neutral',
+  Screening: 'info',
+  InternalInterview: 'info',
   SubmittedToClient: 'accent',
   ClientInterview: 'accent',
   Offer: 'warn',

@@ -3,6 +3,6 @@ import type { components } from '@/api/schema'
 
 export const userStatusTone: Record<components['schemas']['UserStatus'], BadgeTone> = {
   Active: 'ok',
-  Invited: 'accent',
+  Invited: 'info',
   Deactivated: 'neutral',
 }

@@ -7,7 +7,7 @@ const variants: Record<Variant, string> = {
   primary: 'bg-accent text-accent-ink hover:bg-accent-hover border-transparent',
   secondary: 'bg-surface text-ink border-line-strong hover:bg-subtle',
   quiet: 'bg-transparent text-ink border-transparent hover:bg-subtle',
-  danger: 'bg-danger text-white border-transparent hover:opacity-90',
+  danger: 'bg-danger text-danger-ink border-transparent hover:opacity-90',
 }
 
 // `sm` is for actions inside table rows, so a row with buttons is no taller than one without.
@@ -27,8 +27,9 @@ export function Button({ variant = 'secondary', size = 'md', className, ...props
       {...props}
       className={[
         'inline-flex items-center justify-center gap-2 rounded-md border text-sm font-medium',
-        'cursor-default transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-        'data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-accent',
+        'cursor-default transition-colors disabled:cursor-not-allowed disabled:opacity-50 data-[pressed]:opacity-90',
+        'focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
+        'data-[focus-visible]:outline-solid data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-focus',
         sizes[size],
         variants[variant],
         typeof className === 'string' ? className : '',

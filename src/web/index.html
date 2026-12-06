@@ -3,7 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f9fc" data-light-color="#f7f9fc" data-dark-color="#0a0f12" />
     <title>Outsource Company CRM</title>
+    <script>
+      ;(function () {
+        var key = 'outsourcecrm.theme'
+        var theme = null
+        try {
+          var saved = localStorage.getItem(key)
+          if (saved === 'light' || saved === 'dark') theme = saved
+        } catch {
+          // Storage can be unavailable in restricted contexts.
+        }
+        if (!theme) {
+          theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+        document.documentElement.dataset.theme = theme
+        document.documentElement.style.colorScheme = theme
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) {
+          meta.setAttribute('content', theme === 'dark' ? meta.dataset.darkColor || '#0a0f12' : meta.dataset.lightColor || '#f7f9fc')
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

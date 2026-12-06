@@ -27,7 +27,7 @@ export function Thread({ messages }: { messages: RequestDetail['messages'] }) {
                 ? 'border-warn/40 bg-warn-soft'
                 : m.fromCompany
                   ? 'border-line bg-surface'
-                  : 'border-accent/20 bg-accent-soft',
+                  : 'border-info/25 bg-info-soft',
             ].join(' ')}
           >
             <header className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-muted">

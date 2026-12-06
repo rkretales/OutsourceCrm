@@ -17,11 +17,14 @@ export function Dialog({ title, isOpen, onOpenChange, children, role = 'dialog' 
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       isDismissable={role === 'dialog'}
-      className="fixed inset-0 z-20 flex items-start justify-center overflow-y-auto bg-black/40 px-4 py-16"
+      className="fixed inset-0 z-20 flex items-start justify-center overflow-y-auto overscroll-contain bg-scrim px-4 py-16"
     >
-      <Modal className="w-full max-w-lg rounded-lg border border-line bg-surface shadow-lg">
-        <AriaDialog role={role} className="p-6 outline-none">
-          <Heading slot="title" className="mb-4 text-lg font-semibold">
+      <Modal className="w-full max-w-lg overscroll-contain rounded-lg border border-transparent bg-surface shadow-overlay">
+        <AriaDialog
+          role={role}
+          className="rounded-lg p-6 focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          <Heading slot="title" className="mb-4 font-display text-lg font-semibold">
             {title}
           </Heading>
           {children}

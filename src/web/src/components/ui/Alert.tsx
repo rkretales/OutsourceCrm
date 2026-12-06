@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 const tones = {
   danger: 'border-danger/40 bg-danger-soft text-ink',
   warn: 'border-warn/40 bg-warn-soft text-ink',
-  info: 'border-accent/30 bg-accent-soft text-ink',
+  info: 'border-info/35 bg-info-soft text-ink',
 }
 
 /** A message the user must notice; `role="alert"` makes screen readers announce it when it appears. */

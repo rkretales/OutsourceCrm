@@ -47,12 +47,23 @@ function Panel({ title, children, link }: { title: string; children: ReactNode; 
   )
 }
 
-function Figure({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
+function Figure({
+  label,
+  value,
+  hint,
+  tone = 'default',
+}: {
+  label: string
+  value: ReactNode
+  hint?: string
+  tone?: 'default' | 'warn' | 'danger'
+}) {
+  const toneClass = tone === 'danger' ? 'text-danger' : tone === 'warn' ? 'text-warn' : 'text-ink'
   return (
     // Tiles wrap to the next row before a figure is squeezed; a very long amount breaks rather than overlapping its neighbour.
     <div className="min-w-0">
       <dt className="text-xs text-muted">{label}</dt>
-      <dd className="text-2xl font-semibold break-words tabular-nums">{value}</dd>
+      <dd className={`font-display text-2xl font-semibold break-words tabular-nums ${toneClass}`}>{value}</dd>
       {hint && <dd className="text-xs text-muted">{hint}</dd>}
     </div>
   )
@@ -107,8 +118,8 @@ function AccountsPanel() {
         <>
           <dl className="mb-4 grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-4">
             <Figure label="Open requests" value={data.openRequests} hint={`${data.requestsAtRiskOrBreached} at risk or breached`} />
-            <Figure label="SLA breaches, 30 days" value={data.breaches30Days} />
-            <Figure label="Renewals due, 90 days" value={data.renewalsDue90Days} />
+            <Figure label="SLA breaches, 30 days" value={data.breaches30Days} tone={data.breaches30Days > 0 ? 'danger' : 'default'} />
+            <Figure label="Renewals due, 90 days" value={data.renewalsDue90Days} tone={data.renewalsDue90Days > 0 ? 'warn' : 'default'} />
           </dl>
           <ul aria-label="Client health" className="divide-y divide-line text-sm">
             {data.clients.map((c) => (
@@ -148,7 +159,7 @@ function FinancePanel() {
         <>
           <dl className="mb-4 grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-4">
             <Figure label="Outstanding" value={money(data.outstanding)} />
-            <Figure label="Overdue" value={money(data.overdue)} />
+            <Figure label="Overdue" value={money(data.overdue)} tone={data.overdue > 0 ? 'danger' : 'default'} />
             <Figure label={`Seat billing, ${shortMonth(data.lastMonth.month)}`} value={money(data.lastMonth.billable)} />
             {data.lastMonth.marginPercent != null && (
               <Figure label="Gross margin" value={`${data.lastMonth.marginPercent}%`} hint={money(data.lastMonth.margin ?? 0)} />

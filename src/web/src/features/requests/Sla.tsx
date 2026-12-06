@@ -22,7 +22,7 @@ export function SlaDetail({ label, sla }: { label: string; sla: SlaView }) {
     <div className="flex flex-col gap-1">
       <span className="text-xs text-muted">{label}</span>
       <SlaBadge label={label} sla={sla} />
-      <span className="text-xs text-muted tabular-nums">
+      <span className="font-mono text-xs text-muted tabular-nums">
         {sla.elapsedHours} of {sla.targetHours} hours
       </span>
     </div>

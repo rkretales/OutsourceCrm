@@ -18,6 +18,12 @@ export function initialTheme(): Theme {
 
 export function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme
+  document.documentElement.style.colorScheme = theme
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+  if (meta) {
+    const color = theme === 'dark' ? meta.dataset.darkColor : meta.dataset.lightColor
+    if (color) meta.setAttribute('content', color)
+  }
   try {
     localStorage.setItem(storageKey, theme)
   } catch {

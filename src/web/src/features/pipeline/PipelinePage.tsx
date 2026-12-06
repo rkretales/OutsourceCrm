@@ -116,7 +116,7 @@ function Board() {
 
 function DealCard({ deal, currency }: { deal: Deal; currency: string }) {
   return (
-    <li className="rounded-md border border-line bg-surface p-3 text-sm shadow-xs">
+    <li className="rounded-md border border-line bg-surface p-3 text-sm">
       <Link to="/deals/$dealId" params={{ dealId: deal.id }} className="font-medium hover:text-accent hover:underline">
         {deal.title}
       </Link>

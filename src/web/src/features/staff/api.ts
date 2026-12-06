@@ -8,7 +8,7 @@ export type DeploymentStatus = components['schemas']['DeploymentStatus']
 export type EndReason = NonNullable<components['schemas']['EndReason']>
 export type BenchEntry = components['schemas']['BenchEntry']
 
-export const deploymentStatusTone = { Pending: 'accent', Active: 'ok', Ended: 'neutral', Cancelled: 'neutral' } as const
+export const deploymentStatusTone = { Pending: 'info', Active: 'ok', Ended: 'neutral', Cancelled: 'neutral' } as const
 
 export const endReasonLabel: Record<EndReason, string> = {
   Resigned: 'Resigned',

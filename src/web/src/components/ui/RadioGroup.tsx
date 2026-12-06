@@ -13,8 +13,8 @@ export function RadioGroup({ label, options, ...props }: RadioGroupProps) {
         {options.map((option) => (
           <Radio key={option.value} value={option.value} className="group flex cursor-default items-start gap-2 py-0.5 text-sm">
             <span
-              aria-hidden
-              className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border border-line-strong bg-surface group-data-[focus-visible]:outline-2 group-data-[focus-visible]:outline-offset-2 group-data-[focus-visible]:outline-accent group-data-[selected]:border-accent"
+              aria-hidden="true"
+              className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border border-line-strong bg-surface group-data-[focus-visible]:outline-2 group-data-[focus-visible]:outline-offset-2 group-data-[focus-visible]:outline-focus group-data-[selected]:border-accent"
             >
               <span className="hidden size-2 rounded-full bg-accent group-data-[selected]:block" />
             </span>

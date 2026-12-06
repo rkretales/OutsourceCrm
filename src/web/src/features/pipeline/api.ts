@@ -12,8 +12,8 @@ export const kindLabel: Record<DealKind, string> = { NewClient: 'New client', Ex
 
 export const stageTone = {
   Lead: 'neutral',
-  Qualified: 'neutral',
-  Proposal: 'accent',
+  Qualified: 'info',
+  Proposal: 'info',
   Negotiation: 'accent',
   Won: 'ok',
   Lost: 'danger',

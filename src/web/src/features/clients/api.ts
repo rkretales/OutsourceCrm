@@ -124,4 +124,4 @@ export function useInvitePortalUser(clientId: string) {
   })
 }
 
-export const statusTone = { Prospect: 'accent', Active: 'ok', Former: 'neutral' } as const
+export const statusTone = { Prospect: 'info', Active: 'ok', Former: 'neutral' } as const

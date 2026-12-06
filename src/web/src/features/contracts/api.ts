@@ -90,7 +90,7 @@ export function useEndRateLine(contractId: string) {
 }
 
 export const contractStatusTone = {
-  Upcoming: 'accent',
+  Upcoming: 'info',
   Active: 'ok',
   Ended: 'neutral',
 } as const

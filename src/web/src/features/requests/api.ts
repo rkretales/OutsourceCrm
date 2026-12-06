@@ -17,7 +17,7 @@ export const statusLabel: Record<RequestStatus, string> = {
   Closed: 'Closed',
 }
 
-export const statusTone = { Open: 'accent', InProgress: 'accent', WaitingOnClient: 'warn', Resolved: 'ok', Closed: 'neutral' } as const
+export const statusTone = { Open: 'info', InProgress: 'accent', WaitingOnClient: 'warn', Resolved: 'ok', Closed: 'neutral' } as const
 
 export const priorityTone = { P1: 'danger', P2: 'warn', P3: 'neutral', P4: 'neutral' } as const
 

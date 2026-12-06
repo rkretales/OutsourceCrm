@@ -7,7 +7,7 @@ export type InvoiceDetail = components['schemas']['InvoiceDetail']
 export type InvoiceLine = components['schemas']['InvoiceLineResponse']
 export type InvoiceStatus = components['schemas']['InvoiceStatus']
 
-export const invoiceStatusTone = { Draft: 'neutral', Issued: 'accent', Paid: 'ok', Void: 'neutral' } as const
+export const invoiceStatusTone = { Draft: 'neutral', Issued: 'info', Paid: 'ok', Void: 'neutral' } as const
 
 /** "2026-10" as "October 2026". */
 export const monthLabel = (month: string) =>

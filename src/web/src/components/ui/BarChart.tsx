@@ -16,14 +16,14 @@ export function BarChart({ title, bars, format }: { title: string; bars: Bar[]; 
 
   return (
     <figure className="flex flex-col gap-2">
-      <div role="img" aria-label={summary} className="flex h-32 items-end gap-1.5">
+      <div role="img" aria-label={summary} className="flex h-32 items-end gap-1.5 border-b border-line pb-1">
         {bars.map((bar) => (
           <div key={bar.label} className="flex h-full flex-1 flex-col justify-end">
-            <div className="rounded-t-sm bg-accent/80" style={{ height: `${Math.max((bar.value / max) * 100, bar.value > 0 ? 2 : 0)}%` }} />
+            <div className="rounded-t-sm bg-accent/85" style={{ height: `${Math.max((bar.value / max) * 100, bar.value > 0 ? 2 : 0)}%` }} />
           </div>
         ))}
       </div>
-      <div aria-hidden className="flex gap-1.5 text-[11px] text-muted">
+      <div aria-hidden="true" className="flex gap-1.5 font-mono text-label text-muted tabular-nums">
         {bars.map((bar) => (
           <span key={bar.label} className="flex-1 text-center">
             {bar.label.slice(0, 3)}

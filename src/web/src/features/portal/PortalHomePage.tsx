@@ -63,7 +63,7 @@ export function PortalHomePage() {
               <Link
                 to={item.to}
                 className={[
-                  'block rounded-lg border p-4 text-sm font-medium hover:border-accent',
+                  'block rounded-lg border p-4 text-sm font-medium hover:border-info',
                   item.urgent ? 'border-warn/50 bg-warn-soft' : 'border-line bg-surface',
                 ].join(' ')}
               >

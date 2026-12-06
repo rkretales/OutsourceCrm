@@ -5,7 +5,7 @@ import type { components } from '@/api/schema'
 export type Timesheet = components['schemas']['TimesheetResponse']
 export type TimesheetStatus = components['schemas']['TimesheetStatus']
 
-export const timesheetStatusTone = { Draft: 'neutral', Submitted: 'accent', Approved: 'ok', Rejected: 'danger' } as const
+export const timesheetStatusTone = { Draft: 'neutral', Submitted: 'info', Approved: 'ok', Rejected: 'danger' } as const
 
 export const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const
 

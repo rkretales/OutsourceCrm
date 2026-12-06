@@ -48,11 +48,14 @@ function SignInPage() {
   })
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 py-10">
-      <div className="grid w-full max-w-3xl items-start gap-6 md:grid-cols-2">
-        <p className="text-sm font-semibold tracking-wide text-muted md:col-span-2">Outsource Company CRM</p>
+    <main className="workspace-rail flex min-h-screen items-center justify-center border-accent px-4 py-10">
+      <div className="grid w-full max-w-4xl items-start gap-6 md:grid-cols-2">
+        <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-3 md:col-span-2">
+          <p className="font-display text-base font-semibold tracking-tight text-ink">Outsource Company CRM</p>
+          <p className="text-xs text-muted">Operations ledger &amp; client portal</p>
+        </header>
         <div className="rounded-lg border border-line bg-surface p-6">
-          <h1 className="mb-5 text-lg font-semibold">Sign in</h1>
+          <h1 className="mb-5 font-display text-lg font-semibold">Sign in</h1>
           <Form onSubmit={submit} validationBehavior="aria" className="flex flex-col gap-4">
             {sso === 'failed' && (
               <Alert>Company SSO did not sign you in. Your SSO email must be verified and match an active staff account here.</Alert>
@@ -69,7 +72,7 @@ function SignInPage() {
               {/* A full page load: the browser goes to the identity provider and back. */}
               <a
                 href="/api/auth/sso/authentik"
-                className="flex h-9 items-center justify-center rounded-md border border-line-strong text-sm font-medium hover:bg-subtle"
+                className="flex min-h-11 items-center justify-center rounded-md border border-line-strong text-sm font-medium text-ink hover:bg-subtle"
               >
                 Sign in with company SSO
               </a>

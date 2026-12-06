@@ -25,7 +25,7 @@ export function SegmentedControl({ label, options, value, onChange }: SegmentedC
         <ToggleButton
           key={option.value}
           id={option.value}
-          className="cursor-default rounded px-2.5 py-1 text-xs font-medium text-muted outline-none data-[focus-visible]:outline-2 data-[focus-visible]:outline-accent data-[hovered]:text-ink data-[selected]:bg-accent-soft data-[selected]:text-accent"
+          className="segmented-item cursor-default rounded-sm px-2.5 py-1 text-xs font-medium text-muted focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-[focus-visible]:outline-solid data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-focus data-[hovered]:text-ink data-[selected]:bg-accent-soft data-[selected]:text-accent"
         >
           {option.label}
         </ToggleButton>

@@ -43,7 +43,7 @@ export function InvoiceView({
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold">{invoice.number ?? `Draft for ${monthLabel(invoice.month)}`}</h1>
+        <h1 className="font-display text-xl font-semibold tabular-nums">{invoice.number ?? `Draft for ${monthLabel(invoice.month)}`}</h1>
         <InvoiceStatusBadge status={invoice.status} isOverdue={invoice.isOverdue} />
       </div>
       {invoice.warnings.map((warning) => (
@@ -79,7 +79,7 @@ export function InvoiceView({
         </dl>
       </section>
       <DataTable label="Invoice lines" columns={columns} rows={invoice.lines} rowKey={(l) => l.id} empty="No lines." />
-      <dl className="mt-4 ml-auto grid w-full max-w-xs grid-cols-2 gap-y-1 text-sm tabular-nums">
+      <dl className="mt-4 ml-auto grid w-full max-w-xs grid-cols-2 gap-y-1 font-mono text-sm tabular-nums">
         <dt className="text-muted">Subtotal</dt>
         <dd className="text-right">{formatMoney(invoice.subtotal, currency)}</dd>
         <dt className="text-muted">Tax ({invoice.taxRatePercent}%)</dt>

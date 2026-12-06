@@ -30,7 +30,7 @@ export const Route = createFileRoute('/portal')({
     if (me.kind !== 'Portal') throw redirect({ to: '/' })
   },
   component: () => (
-    <AppShell navLabel="Portal" sections={sections}>
+    <AppShell navLabel="Portal" mode="portal" sections={sections}>
       <Outlet />
     </AppShell>
   ),
